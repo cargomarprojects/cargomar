@@ -152,7 +152,7 @@ export class EdijobEditComponent {
     }
 
     OnBlur(field: string) {
-      
+
         switch (field) {
 
             case 'job_ref_no':
@@ -328,10 +328,22 @@ export class EdijobEditComponent {
                     this.Record.shipping_bill_no = this.Record.shipping_bill_no.toUpperCase();
                     break;
                 }
+            case 'to_order_city':
+                {
+                    this.Record.to_order_city = this.Record.to_order_city.toUpperCase();
+                    break;
+                }
+
+            case 'to_order_pincode':
+                {
+                    this.Record.to_order_pincode = this.Record.to_order_pincode.toUpperCase();
+                    break;
+                }
+
 
         }
-         
-         
+
+
     }
 
 }

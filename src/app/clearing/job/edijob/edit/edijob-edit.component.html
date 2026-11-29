@@ -136,6 +136,24 @@
                                         maxlength="500" />
                                 </div>
                             </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label col-form-label-sm">ToOrdCity</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="Record.to_order_city" (blur)="OnBlur('to_order_city')" required
+                                        maxlength="60" />
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label col-form-label-sm">ToOrdPincode</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="Record.to_order_pincode" (blur)="OnBlur('to_order_pincode')" required
+                                        maxlength="20" />
+                                </div>
+                            </div>
+
 
                             <div class="form-group row">
                                 <label class="col-sm-2 col-form-label col-form-label-sm">AD.Code</label>

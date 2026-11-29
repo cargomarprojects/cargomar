@@ -72,7 +72,8 @@ export class EdiJob {
 
   to_order_name: string;
   to_order_address: string;
-
+  to_order_city: string;
+  to_order_pincode: string;
   PackingList: EdiJobPacking[] = [];
   rec_mode: string;
   _globalvariables: GlobalVariables;
