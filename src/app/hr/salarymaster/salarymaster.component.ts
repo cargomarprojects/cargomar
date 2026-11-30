@@ -21,52 +21,52 @@ export class SalaryMasterComponent {
   @Input() type: string = '';
   InitCompleted: boolean = false;
   menu_record: any;
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   bChanged: boolean;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
   bPrint: boolean = false;
-  searchstring = '';
+  /// searchstring = '';
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
   lock_record: boolean = false;
   porttype = 'PORT';
-  radio_emp: string = 'EMPLOYEE';
-  csvamt: string;
+  /// radio_emp: string = 'EMPLOYEE';
+  /// csvamt: string;
 
-  search_branch_code: string = "";
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// search_branch_code: string = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
   bDocs: boolean = false;
   modal: any;
   bImport = false;
   bCompany: boolean = false;
   SalDetails: any[] = [];
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
   // Array For Displaying List
-  RecordList: Salarym[] = [];
+  /// RecordList: Salarym[] = [];
   // Single Record for add/edit/view details
   Record: Salarym = new Salarym;
-  Recorddet: SalDet = new SalDet;
+  /// Recorddet: SalDet = new SalDet;
 
   constructor(
     private modalService: NgbModal,
-    private mainService: SalaryMasterService,
+    public ms: SalaryMasterService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    // this.page_count = 0;
+    // this.page_rows = 30;
+    // this.page_current = 0;
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -84,6 +84,17 @@ export class SalaryMasterComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('LIST', '', '');
+
+    if(!this.ms.state.Initialized){
+        this.List('NEW');
+        this.ms.state.Initialized = true;
+    }
   }
 
   InitComponent() {
@@ -91,7 +102,7 @@ export class SalaryMasterComponent {
     this.bDocs = false;
     this.bImport = false;
      this.bCompany = false;
-    this.search_branch_code = this.gs.globalVariables.branch_code;
+    /// this.search_branch_code = this.gs.globalVariables.branch_code;
     this.menu_record = this.gs.getMenu(this.menuid);
     if (this.menu_record) {
       this.title = this.menu_record.menu_name;
@@ -105,12 +116,33 @@ export class SalaryMasterComponent {
         this.bImport = true;
     }
     this.InitLov();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
   }
 
   InitLov() {
@@ -119,17 +151,18 @@ export class SalaryMasterComponent {
 
   LovSelected(_Record: any) {
     if (_Record.controlname == "BRANCH") {
-      this.search_branch_code = _Record.code;
+      this.ms.state.search_branch_code = _Record.code;
     }
   }
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string, empid: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
       //this.currentTab = 'DETAILS';
@@ -138,10 +171,10 @@ export class SalaryMasterComponent {
       //this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(empid);
     }
   }
@@ -153,11 +186,11 @@ export class SalaryMasterComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
-    if (this.mode == "EDIT")
+    if (this.ms.state.mode == "EDIT")
       return this.disableSave;
   }
 
@@ -174,43 +207,45 @@ export class SalaryMasterComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       report_folder: this.gs.globalVariables.report_folder,
-      empstatus: this.radio_emp,
-      csvamt: this.gs.isBlank(this.csvamt) ? '0' : this.csvamt,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      empstatus: this.ms.state.radio_emp,
+      csvamt: this.gs.isBlank(this.ms.state.csvamt) ? '0' : this.ms.state.csvamt,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
     if (_type == "EXCEL")
-      SearchData.branch_code = this.search_branch_code;
+      SearchData.branch_code = this.ms.state.search_branch_code;
     else
       SearchData.branch_code = this.gs.globalVariables.branch_code;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();    
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL' || _type == 'CSV')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
-          this.Recorddet = response.record;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
+          this.ms.state.Recorddet = response.record;
         }
 
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -224,25 +259,25 @@ export class SalaryMasterComponent {
       empid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.mode = response.mode;
+        this.ms.state.mode = response.mode;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: Salarym) {
     this.Record = _Record;
     this.InitLov();
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.lock_record = true;
     if (this.Record.sal_edit_code.indexOf("{S}") >= 0)
@@ -256,29 +291,29 @@ export class SalaryMasterComponent {
     if (!this.allvalid())
       return;
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record._globalvariables = this.gs.globalVariables;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     //if (this.Record.job_date.trim().length <= 0) {
     //  bret = false;
     //  sError = " | Job Date Cannot Be Blank";
@@ -334,11 +369,12 @@ export class SalaryMasterComponent {
   }
 
   RefreshList() {
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.sal_emp_id == this.Record.sal_emp_id);
+    var REC = this.ms.state.RecordList.find(rec => rec.sal_emp_id == this.Record.sal_emp_id);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.sal_emp_code = this.Record.sal_emp_code;
@@ -624,7 +660,7 @@ export class SalaryMasterComponent {
   }
 
   ShowDocuments(doc: any) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.open(doc);
   }
   open(content: any) {

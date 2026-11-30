@@ -311,3 +311,53 @@ export class SalMasImportDet {
   sal_net: number;
 
 }
+
+export interface iSalarymModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Salarym[];
+  Recorddet: SalDet;
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  searchstring: string;
+  radio_emp: string;
+  csvamt: string;
+  search_branch_code: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iSalarymModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  Recorddet: new SalDet(),
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+  radio_emp: '',
+  csvamt: '',
+  search_branch_code: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
