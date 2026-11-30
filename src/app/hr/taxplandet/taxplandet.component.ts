@@ -24,46 +24,46 @@ export class TaxplanDetComponent {
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  searchstring = '';
+  /// searchstring = '';
   branch_id = '';
   company_id = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
   ageinyears = '';
 
   sub: any;
   urlid: string;
   // type: string;
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
   bAdmin = false;
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
   new_userid = '';
   new_usercode = '';
   new_username = '';
 
   // Array For Displaying List
-  RecordList: TaxPlanm[] = [];
+  /// RecordList: TaxPlanm[] = [];
   // Single Record for add/edit/view details
   Record: TaxPlanm = new TaxPlanm;
   USERRECORD: SearchTable = new SearchTable();
 
   constructor(
-    private mainService: TaxplanDetService,
+    public ms: TaxplanDetService,
     private location: Location,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 10;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 10;
+    /// this.page_current = 0;
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
         this.InitCompleted = true;
@@ -81,6 +81,18 @@ export class TaxplanDetComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    /// for edit mode list is shown due to issue in saving previous
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('LIST', '', '');
+
+    if(!this.ms.state.Initialized){
+        this.List('NEW');
+        this.ms.state.Initialized = true;
+    }
   }
 
   InitComponent() {
@@ -97,7 +109,7 @@ export class TaxplanDetComponent {
     }
     this.InitLov();
     this.LoadCombo();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   InitLov() {
@@ -123,7 +135,7 @@ export class TaxplanDetComponent {
 
       if (bchange) {
         if (this.new_userid != '')
-          this.GetRecord(this.pkid, this.new_userid, this.new_username);
+          this.GetRecord(this.ms.state.pkid, this.new_userid, this.new_username);
       }
     }
   }
@@ -132,34 +144,56 @@ export class TaxplanDetComponent {
     this.sub.unsubscribe();
   }
 
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
+  }
+
   LoadCombo() {
 
   }
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string, userid: string, user_name: string = '') {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
-      id = this.pkid;
+      id = this.ms.state.pkid;
       userid = this.new_userid;
       this.GetRecord(id, userid, '');
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
       this.title2 = user_name + '@' + this.gs.globalVariables.year_name;
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id, userid, '');
     }
   }
@@ -172,9 +206,9 @@ export class TaxplanDetComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -190,16 +224,16 @@ export class TaxplanDetComponent {
 
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       user_pkid: this.gs.globalVariables.user_pkid,
       user_code: this.gs.globalVariables.user_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
       is_admin: this.bAdmin ? "Y" : "N",
 
       report_folder: this.gs.globalVariables.report_folder,
@@ -209,35 +243,36 @@ export class TaxplanDetComponent {
 
 
     };
-
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   NewRecord() {
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.Record = new TaxPlanm();
-    this.Record.tpm_pkid = this.pkid;
+    this.Record.tpm_pkid = this.ms.state.pkid;
     this.Record.tpm_user_id = "";
     this.Record.tpm_user_name = "";
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.InitLov();
     this.Initdefault();
   }
@@ -255,7 +290,7 @@ export class TaxplanDetComponent {
 
     let SearchData = {
       pkid: Id,
-      action: this.mode,
+      action: this.ms.state.mode,
       comp_code: this.gs.globalVariables.comp_code,
       branch_name: this.gs.globalVariables.branch_name,
       year: this.gs.globalVariables.year_code,
@@ -267,17 +302,17 @@ export class TaxplanDetComponent {
       year_name: this.gs.globalVariables.year_name
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
-    this.mainService.GetRecord(SearchData)
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
           this.LoadData(response.record);
-          if (this.mode == "ADD" && response.record.rec_mode == "EDIT") {
+          if (this.ms.state.mode == "ADD" && response.record.rec_mode == "EDIT") {
             alert("INVESTMENTS FOR " + this.new_username + " ALREADY EXISTS, CREATED BY " + response.record.rec_created_by)
             this.NewRecord();
           }
@@ -285,8 +320,8 @@ export class TaxplanDetComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -302,28 +337,28 @@ export class TaxplanDetComponent {
     if (!this.allvalid())
       return;
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record._globalvariables = this.gs.globalVariables;
 
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        if (this.mode == 'ADD') {
+        this.ms.state.InfoMessage = "Save Complete";
+        if (this.ms.state.mode == 'ADD') {
           this.title2 = this.new_username + '@' + this.gs.globalVariables.year_name;
           this.new_userid = '';
           this.new_usercode = '';
           this.new_username = '';
         }
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
 
         });
   }
@@ -332,8 +367,8 @@ export class TaxplanDetComponent {
 
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.Record.DetailList.length <= 0) {
 
@@ -342,15 +377,15 @@ export class TaxplanDetComponent {
     }
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
   }
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
 
     //var REC = this.RecordList.find(rec => rec.tpm_pkid == this.Record.tpm_pkid);
