@@ -51,6 +51,8 @@
           <th>BOLD</th>
         </tr>
       </thead>
+  <!-- <tbody class="page-body-tbody" *ngFor="let rec of RecordList">
+        <tr (click)="ActionHandler('EDIT',rec.tp_pkid)"> -->
       <tbody class="page-body-tbody">
         <tr (click)="ActionHandler('EDIT',rec.tp_pkid)" *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i"
             [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
