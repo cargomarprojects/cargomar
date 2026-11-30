@@ -1,15 +1,43 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Salarym } from '../models/salarym';
+import { iPayRollModel, Salarym, initialState, initialStatePayroll } from '../models/salarym';
 import { GlobalService } from '../../core/services/global.service';
 import { Deductm } from '../models/deductm';
 
 @Injectable()
 export class PayRollService {
 
+  private screen_id = '';
+  private screen_type = '';
+  public state: iPayRollModel = { ...initialStatePayroll };
+
   constructor(
     private http2: HttpClient,
     private gs: GlobalService) {
+  }
+
+  public init(_screen_id: string, _screen_type: string) {
+    this.screen_id = _screen_id;
+    this.screen_type = _screen_type;
+    this.loadState();
+  }
+
+  private loadState() {
+    if (this.gs.appStates[this.screen_id])
+      this.state = this.gs.appStates[this.screen_id];
+    else {
+      this.state = { ...initialStatePayroll };
+
+      if (this.gs.defaultValues.today.trim() != "") {
+        var tempdt = this.gs.defaultValues.today.split('-');
+        this.state.salyear = +tempdt[0];
+        this.state.salmonth = +tempdt[1];
+      }
+      this.state.empstatus = 'BOTH';
+      this.state.searchstring = '';
+
+      this.gs.appStates[this.screen_id] = this.state;
+    }
   }
 
   List(SearchData: any) {

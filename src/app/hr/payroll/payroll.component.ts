@@ -25,7 +25,7 @@ export class PayRollComponent {
   InitCompleted: boolean = false;
   menu_record: any;
 
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   bPayrollSave: boolean = false;
   lock_record: boolean = false;
@@ -35,15 +35,15 @@ export class PayRollComponent {
   bDocs: boolean = false;
   chkallselected: boolean = false;
   selectdeselect: boolean = false;
-  allbranch: boolean = false;
+  /// allbranch: boolean = false;
   bRemove: boolean = false;
   bChanged: boolean;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
   bapprovalstatus = "";
-  searchstring = '';
+  /// searchstring = '';
   salh_jvno = 0;
   salh_jvno_ho = 0;
 
@@ -51,48 +51,49 @@ export class PayRollComponent {
   pf_jvno_ho = 0;
   lwf_jvno = 0;
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   modal: any;
   sub: any;
   urlid: string;
 
-  salyear = 0;
-  salmonth = 0;
+  /// salyear = 0;
+  /// salmonth = 0;
   payment_date: string = '';
   payment_date_pkid: string = '';
   payment_date_remark: string = '';
   payment_date_all: boolean = false;
 
-  empstatus = "BOTH";
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// empstatus = "BOTH";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
   csvamt: string;
   docpkid: string;
   FileList: any[] = [];
   SalDetails: any[] = [];
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
   // Array For Displaying List
-  RecordList: Salarym[] = [];
+  /// RecordList: Salarym[] = [];
   RecordList2: Salarym[] = [];
   // Single Record for add/edit/view details
   Record: Salarym = new Salarym;
-  Recorddet: SalDet = new SalDet;
+  /// Recorddet: SalDet = new SalDet;
   RecordList3: Deductd[] = [];
 
   constructor(
+    /// Changed MainService to ms and private to public
     private modalService: NgbModal,
-    private mainService: PayRollService,
+    public ms: PayRollService,
     private route: ActivatedRoute,
     public gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 100;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 100;
+    /// this.page_current = 0;
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -110,11 +111,17 @@ export class PayRollComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+    /// for both case add/edit -> list page is shown (as per instruction)
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('LIST', '');
   }
 
   InitComponent() {
     this.bapprovalstatus = "";
-    this.empstatus = 'BOTH';
+    /// this.empstatus = 'BOTH';
     this.bRemove = true;
     this.bAdmin = false;
     this.bEmail = false;
@@ -139,16 +146,37 @@ export class PayRollComponent {
         this.bDocs = true;
     }
     this.InitLov();
-    if (this.gs.defaultValues.today.trim() != "") {
-      var tempdt = this.gs.defaultValues.today.split('-');
-      this.salyear = +tempdt[0];
-      this.salmonth = +tempdt[1];
-    }
+    /// if (this.gs.defaultValues.today.trim() != "") {
+    ///   var tempdt = this.gs.defaultValues.today.split('-');
+    ///   this.ms.state.salyear = +tempdt[0];
+    ///   this.ms.state.salmonth = +tempdt[1];
+    /// }
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
   }
 
   InitLov() {
@@ -157,13 +185,15 @@ export class PayRollComponent {
 
 
   //function for handling LIST/NEW/EDIT Buttons
-  ActionHandler(action: string, id: string, empid: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+  /// ActionHandler(action: string, id: string, empid: string) { removed unused empid
+  ActionHandler(action: string, id: string) {
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
       //this.currentTab = 'DETAILS';
@@ -172,10 +202,10 @@ export class PayRollComponent {
       //this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -187,28 +217,28 @@ export class PayRollComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
-    if (this.mode == "EDIT")
+    if (this.ms.state.mode == "EDIT")
       return this.disableSave;
   }
 
   // Query List Data
   List(_type: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    if (this.salyear <= 0) {
-      this.ErrorMessage += " | Invalid Year";
-    } else if (this.salyear < 100) {
-      this.ErrorMessage += " | YEAR FORMAT : - YYYY ";
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    if (this.ms.state.salyear <= 0) {
+      this.ms.state.ErrorMessage += " | Invalid Year";
+    } else if (this.ms.state.salyear < 100) {
+      this.ms.state.ErrorMessage += " | YEAR FORMAT : - YYYY ";
     }
-    if (this.salmonth > 12) { //this.salmonth <= 0 ||
-      this.ErrorMessage += " | Invalid Month";
+    if (this.ms.state.salmonth > 12) { //this.salmonth <= 0 ||
+      this.ms.state.ErrorMessage += " | Invalid Month";
     }
-    if (this.ErrorMessage.length > 0) {
-      alert(this.ErrorMessage);
+    if (this.ms.state.ErrorMessage.length > 0) {
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -216,29 +246,31 @@ export class PayRollComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
-      salmonth: this.salmonth,
-      salyear: this.salyear,
-      empstatus: this.empstatus,
+      searchstring: this.ms.state.searchstring.toUpperCase(),
+      salmonth: this.ms.state.salmonth,
+      salyear: this.ms.state.salyear,
+      empstatus: this.ms.state.empstatus,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
-        this.page_count = response.page_count;
-        this.page_current = response.page_current;
-        this.page_rowcount = response.page_rowcount;
-        this.Recorddet = response.record;
+        this.ms.state.RecordList = response.list;
+        this.ms.state.page_count = response.page_count;
+        this.ms.state.page_current = response.page_current;
+        this.ms.state.page_rowcount = response.page_rowcount;
+        this.ms.state.Recorddet = response.record;
         this.salh_jvno = response.saljvno;
         this.salh_jvno_ho = response.saljvno_ho;
         this.pf_jvno = response.pfjvno;
@@ -249,8 +281,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -262,25 +294,25 @@ export class PayRollComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.mode = response.mode;
+        this.ms.state.mode = response.mode;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: Salarym) {
     this.Record = _Record;
     this.InitLov();
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.lock_record = true;
     if (this.Record.sal_edit_code.indexOf("{S}") >= 0)
@@ -293,29 +325,29 @@ export class PayRollComponent {
       return;
     this.loading = true;
     this.FindNetAmt();
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record._globalvariables = this.gs.globalVariables;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     //if (this.Record.job_date.trim().length <= 0) {
     //  bret = false;
     //  sError = " | Job Date Cannot Be Blank";
@@ -338,7 +370,7 @@ export class PayRollComponent {
 
 
     //if (bret === false)
-    //  this.ErrorMessage = sError;
+    //  this.ms.state.ErrorMessage = sError;
     if (bret) {
       this.Record.a01 = this.Record.DetList[0].e_amt1; this.Record.a13 = this.Record.DetList[0].e_amt2;
       this.Record.a02 = this.Record.DetList[1].e_amt1; this.Record.a14 = this.Record.DetList[1].e_amt2;
@@ -371,11 +403,12 @@ export class PayRollComponent {
   }
 
   RefreshList() {
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.sal_emp_id == this.Record.sal_emp_id);
+    var REC = this.ms.state.RecordList.find(rec => rec.sal_emp_id == this.Record.sal_emp_id);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.sal_emp_code = this.Record.sal_emp_code;
@@ -580,18 +613,18 @@ export class PayRollComponent {
 
   // Query List Data
   Generate(_type: string, generatemodal: any) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.bRemove = true;
     let EmpIds = "";
 
-    if (this.salyear <= 0) {
-      this.ErrorMessage += " | Invalid Year";
-    } else if (this.salyear < 100) {
-      this.ErrorMessage += " | YEAR FORMAT : - YYYY ";
+    if (this.ms.state.salyear <= 0) {
+      this.ms.state.ErrorMessage += " | Invalid Year";
+    } else if (this.ms.state.salyear < 100) {
+      this.ms.state.ErrorMessage += " | YEAR FORMAT : - YYYY ";
     }
-    if (this.salmonth <= 0 || this.salmonth > 12) {
-      this.ErrorMessage += " | Invalid Month";
+    if (this.ms.state.salmonth <= 0 || this.ms.state.salmonth > 12) {
+      this.ms.state.ErrorMessage += " | Invalid Month";
     }
 
     if (_type == 'SAVE') {
@@ -608,7 +641,7 @@ export class PayRollComponent {
 
     let SalPkids: string = "";//Main List
     let ListMonth: number = 0;
-    for (let rec of this.RecordList) {
+    for (let rec of this.ms.state.RecordList) {
       this.bRemove = false; //Payroll exist so cannot delete
       ListMonth = rec.sal_month;
       if (rec.sal_selected) {
@@ -618,21 +651,21 @@ export class PayRollComponent {
       }
     }
 
-    if (ListMonth != 0 && ListMonth != this.salmonth) {
-      this.ErrorMessage += " | Invalid List, Please Search And Continue.....";
-      alert(this.ErrorMessage);
+    if (ListMonth != 0 && ListMonth != this.ms.state.salmonth) {
+      this.ms.state.ErrorMessage += " | Invalid List, Please Search And Continue.....";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
-    if (this.ErrorMessage.length > 0)
+    if (this.ms.state.ErrorMessage.length > 0)
       return;
 
     this.loading = true;
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
-      salmonth: this.salmonth,
-      salyear: this.salyear,
+      searchstring: this.ms.state.searchstring.toUpperCase(),
+      salmonth: this.ms.state.salmonth,
+      salyear: this.ms.state.salyear,
       year_start_date: this.gs.globalVariables.year_start_date,
       year_end_date: this.gs.globalVariables.year_end_date,
       company_code: this.gs.globalVariables.comp_code,
@@ -644,9 +677,9 @@ export class PayRollComponent {
       origion: 'PAYROLL-LIST-PAGE'
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.Generate(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.Generate(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == "LIST") {
@@ -659,8 +692,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -669,8 +702,8 @@ export class PayRollComponent {
   }
 
   //ShowEmpList(salgenerate: any) {
-  //  this.ErrorMessage = '';
-  //  this.InfoMessage = '';
+  //  this.ms.state.ErrorMessage = '';
+  //  this.ms.state.InfoMessage = '';
   //  this.open(salgenerate);
   //}
   Save2() {
@@ -696,13 +729,13 @@ export class PayRollComponent {
       user_code: this.gs.globalVariables.user_code,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.DeleteRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.DeleteRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == "PAYROLL") {
-          this.RecordList.splice(this.RecordList.findIndex(rec => rec.sal_emp_id == Id), 1);
+          this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.sal_emp_id == Id), 1);
         } else {
           this.RecordList2.splice(this.RecordList2.findIndex(rec => rec.sal_emp_id == Id), 1);
         }
@@ -710,18 +743,18 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   folder_id: string;
   PrintSalarySheet(_type: string = '', _filetype: string = '') {
-    this.ErrorMessage = ''
+    this.ms.state.ErrorMessage = ''
     let SalPkids: string = "";
     let empbrgrp: number = 0;
     let ismultigrp: boolean = false;
-    for (let rec of this.RecordList.filter(rec => rec.sal_selected == true)) {
+    for (let rec of this.ms.state.RecordList.filter(rec => rec.sal_selected == true)) {
       if (SalPkids != "")
         SalPkids += ",";
       SalPkids += rec.sal_pkid;
@@ -733,16 +766,16 @@ export class PayRollComponent {
 
     if (_type == "SALSHEET") {
       if (ismultigrp) {
-        this.ErrorMessage = "Please Select Single Group and Continue.....";
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = "Please Select Single Group and Continue.....";
+        alert(this.ms.state.ErrorMessage);
         return;
       }
     }
 
     if (_type == "PAYSLIP") {
       if (SalPkids == "") {
-        this.ErrorMessage = "Please Select and Continue.....";
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = "Please Select and Continue.....";
+        alert(this.ms.state.ErrorMessage);
         return;
       }
     }
@@ -775,14 +808,14 @@ export class PayRollComponent {
       psadmin: 'N',
       ssadmin: 'N',
       csvamt: this.csvamt,
-      allbranch: this.allbranch
+      allbranch: this.ms.state.allbranch
     }
 
     SearchData.type = _type;
     SearchData.pkid = SalPkids;
-    SearchData.salmonth = this.salmonth;
-    SearchData.salyear = this.salyear;
-    SearchData.empstatus = this.empstatus;
+    SearchData.salmonth = this.ms.state.salmonth;
+    SearchData.salyear = this.ms.state.salyear;
+    SearchData.empstatus = this.ms.state.empstatus;
     SearchData.report_folder = this.gs.globalVariables.report_folder;
     SearchData.company_code = this.gs.globalVariables.comp_code;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
@@ -794,10 +827,10 @@ export class PayRollComponent {
     SearchData.psadmin = (this.bapprovalstatus.indexOf('PS-ADMIN') >= 0 || this.gs.globalVariables.user_code == "ADMIN") ? 'Y' : 'N';
     SearchData.ssadmin = (this.bapprovalstatus.indexOf('SS-ADMIN') >= 0 || this.gs.globalVariables.user_code == "ADMIN") ? 'Y' : 'N';
     SearchData.csvamt = this.gs.isBlank(this.csvamt) ? '0' : this.csvamt;
-    SearchData.allbranch = this.allbranch;
+    SearchData.allbranch = this.ms.state.allbranch;
 
-    this.ErrorMessage = '';
-    this.mainService.PrintSalarySheet(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.PrintSalarySheet(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.FileList = response.filelist;
@@ -815,8 +848,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
   Downloadfile(filename: string, filetype: string, filedisplayname: string) {
@@ -825,7 +858,7 @@ export class PayRollComponent {
 
   SelectDeselect() {
     this.selectdeselect = !this.selectdeselect;
-    for (let rec of this.RecordList) {
+    for (let rec of this.ms.state.RecordList) {
       rec.sal_selected = this.selectdeselect;
     }
   }
@@ -833,7 +866,7 @@ export class PayRollComponent {
   Mail(_type: string) {
     let Msg: string = "";
     let SalPkids: string = "";
-    for (let rec of this.RecordList.filter(rec => rec.sal_selected == true)) {
+    for (let rec of this.ms.state.RecordList.filter(rec => rec.sal_selected == true)) {
       if (SalPkids != "")
         SalPkids += ",";
       SalPkids += rec.sal_pkid;
@@ -841,13 +874,13 @@ export class PayRollComponent {
 
     if (_type == "PAYSLIP-ALL") {
       let str: string = "";
-      if (this.empstatus == "BOTH")
+      if (this.ms.state.empstatus == "BOTH")
         str = "Employees";
-      else if (this.empstatus == "CONFIRMED")
+      else if (this.ms.state.empstatus == "CONFIRMED")
         str = "Confirmed Employees";
-      else if (this.empstatus == "UNCONFIRM")
+      else if (this.ms.state.empstatus == "UNCONFIRM")
         str = "Unconfirmed Employees";
-      else if (this.empstatus == "APPRENTICE")
+      else if (this.ms.state.empstatus == "APPRENTICE")
         str = "Apprentice";
       else
         str = "Consultant";
@@ -871,14 +904,14 @@ export class PayRollComponent {
       year_code: this.gs.globalVariables.year_code,
       email_type: _type,
       report_folder: this.gs.globalVariables.report_folder,
-      salmonth: this.salmonth,
-      salyear: this.salyear,
-      empstatus: this.empstatus,
+      salmonth: this.ms.state.salmonth,
+      salyear: this.ms.state.salyear,
+      empstatus: this.ms.state.empstatus,
       salpkid: SalPkids
     };
 
 
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.gs.SendEmail(eSearchData)
       .subscribe(response => {
         this.loading = false;
@@ -892,8 +925,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -918,15 +951,15 @@ export class PayRollComponent {
       year_prefix: this.gs.globalVariables.year_prefix,
       year_start_date: this.gs.globalVariables.year_start_date,
       year_end_date: this.gs.globalVariables.year_end_date,
-      sal_year: this.salyear,
-      sal_month: this.salmonth,
+      sal_year: this.ms.state.salyear,
+      sal_month: this.ms.state.salmonth,
       report_folder: this.gs.globalVariables.report_folder
     };
 
 
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
 
-    this.mainService.PostPayRoll(SearchData)
+    this.ms.PostPayRoll(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.salh_jvno = response.jvno;
@@ -935,8 +968,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
 
   }
@@ -949,7 +982,7 @@ export class PayRollComponent {
       Msg = "Re-Generate PF JV";
 
 
-    if (this.salyear < 2020 && this.salmonth < 5) {
+    if (this.ms.state.salyear < 2020 && this.ms.state.salmonth < 5) {
       alert('Invalid Payroll Year And Month');
       return;
     }
@@ -970,15 +1003,15 @@ export class PayRollComponent {
       year_prefix: this.gs.globalVariables.year_prefix,
       year_start_date: this.gs.globalVariables.year_start_date,
       year_end_date: this.gs.globalVariables.year_end_date,
-      sal_year: this.salyear,
-      sal_month: this.salmonth,
+      sal_year: this.ms.state.salyear,
+      sal_month: this.ms.state.salmonth,
       report_folder: this.gs.globalVariables.report_folder
     };
 
 
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
 
-    this.mainService.PostPFJV(SearchData)
+    this.ms.PostPFJV(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.pf_jvno = response.jvno;
@@ -987,8 +1020,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
 
   }
@@ -1000,7 +1033,7 @@ export class PayRollComponent {
       Msg = "Re-Generate LWF JV";
 
 
-    if (this.salyear < 2020 && this.salmonth < 5) {
+    if (this.ms.state.salyear < 2020 && this.ms.state.salmonth < 5) {
       alert('Invalid Payroll Year And Month');
       return;
     }
@@ -1021,15 +1054,15 @@ export class PayRollComponent {
       year_prefix: this.gs.globalVariables.year_prefix,
       year_start_date: this.gs.globalVariables.year_start_date,
       year_end_date: this.gs.globalVariables.year_end_date,
-      sal_year: this.salyear,
-      sal_month: this.salmonth,
+      sal_year: this.ms.state.salyear,
+      sal_month: this.ms.state.salmonth,
       report_folder: this.gs.globalVariables.report_folder
     };
 
 
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
 
-    this.mainService.PostLWFJV(SearchData)
+    this.ms.PostLWFJV(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.lwf_jvno = response.jvno;
@@ -1037,8 +1070,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
 
   }
@@ -1058,21 +1091,21 @@ export class PayRollComponent {
       year_code: this.gs.globalVariables.year_code,
       report_folder: this.gs.globalVariables.report_folder,
       salmonth: _rec.sal_month,
-      salyear: this.salyear,
-      empstatus: this.empstatus,
+      salyear: this.ms.state.salyear,
+      empstatus: this.ms.state.empstatus,
       salpkid: _rec.sal_pkid
     };
 
-    this.ErrorMessage = '';
-    this.mainService.PayslipDownload(eSearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.PayslipDownload(eSearchData)
       .subscribe(response => {
         this.loading = false;
         this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -1087,7 +1120,7 @@ export class PayRollComponent {
   ShowPayDate(_salid: string, paydate: any) {
     this.payment_date_all = false;
     this.payment_date_pkid = _salid;
-    var REC = this.RecordList.find(rec => rec.sal_pkid == this.payment_date_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.sal_pkid == this.payment_date_pkid);
     if (REC != null) {
       this.payment_date_remark = REC.sal_emp_name;
     }
@@ -1105,25 +1138,25 @@ export class PayRollComponent {
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      sal_year: this.salyear,
-      sal_month: this.salmonth,
+      sal_year: this.ms.state.salyear,
+      sal_month: this.ms.state.salmonth,
       payment_date: this.payment_date,
       sal_pkid: this.payment_date_pkid,
       payment_date_all: this.payment_date_all
     };
 
 
-    this.ErrorMessage = '';
-    this.mainService.UpdatePaymentDate(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.UpdatePaymentDate(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (response.retval == true) {
           if (this.payment_date_all) {
-            for (let rec of this.RecordList) {
+            for (let rec of this.ms.state.RecordList) {
               rec.sal_pay_date = response.paydate;
             }
           } else {
-            var REC = this.RecordList.find(rec => rec.sal_pkid == this.payment_date_pkid);
+            var REC = this.ms.state.RecordList.find(rec => rec.sal_pkid == this.payment_date_pkid);
             if (REC != null) {
               REC.sal_pay_date = response.paydate;
             }
@@ -1134,24 +1167,24 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
 
   }
 
   DeductionsList(deductmodal: any) {
-    this.ErrorMessage = '';
-    if (this.salyear <= 0) {
-      this.ErrorMessage += " | Invalid Year";
-    } else if (this.salyear < 100) {
-      this.ErrorMessage += " | YEAR FORMAT : - YYYY ";
+    this.ms.state.ErrorMessage = '';
+    if (this.ms.state.salyear <= 0) {
+      this.ms.state.ErrorMessage += " | Invalid Year";
+    } else if (this.ms.state.salyear < 100) {
+      this.ms.state.ErrorMessage += " | YEAR FORMAT : - YYYY ";
     }
-    if (this.salmonth <= 0 || this.salmonth > 12) {
-      this.ErrorMessage += " | Invalid Month";
+    if (this.ms.state.salmonth <= 0 || this.ms.state.salmonth > 12) {
+      this.ms.state.ErrorMessage += " | Invalid Month";
     }
-    if (this.ErrorMessage.length > 0) {
-      alert(this.ErrorMessage);
+    if (this.ms.state.ErrorMessage.length > 0) {
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -1164,14 +1197,14 @@ export class PayRollComponent {
       year_code: this.gs.globalVariables.year_code,
       user_code: this.gs.globalVariables.user_code,
       report_folder: this.gs.globalVariables.report_folder,
-      salyear: this.salyear,
-      salmonth: this.salmonth,
+      salyear: this.ms.state.salyear,
+      salmonth: this.ms.state.salmonth,
       searchstring: '',
       empid: this.Record.sal_emp_id
     };
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.DeductionList(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.DeductionList(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.RecordList3 = response.list;//Modal List
@@ -1179,8 +1212,8 @@ export class PayRollComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -1191,30 +1224,30 @@ export class PayRollComponent {
       return;
     }
     let Rec: Deductm = new Deductm;
-    Rec.ded_sal_pkid = this.pkid;
+    Rec.ded_sal_pkid = this.ms.state.pkid;
     Rec.ded_emp_id = this.Record.sal_emp_id;
     Rec.dedList = this.RecordList3;
     Rec._globalvariables = this.gs.globalVariables;
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.UpdateDeduction(Rec)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.UpdateDeduction(Rec)
       .subscribe(response => {
         this.loading = false;
         this.Close2();
-        this.GetRecord(this.pkid);
+        this.GetRecord(this.ms.state.pkid);
         // alert('Save Complete');
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   ShowDocuments(doc: any) {
     this.docpkid = this.Record.sal_emp_id.toString() + this.Record.sal_year.toString().substring(2) + this.Record.sal_month.toString();
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.open(doc);
   }
 }

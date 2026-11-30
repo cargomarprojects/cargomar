@@ -361,3 +361,53 @@ export const initialState: iSalarymModel = {
   page_rows: 30,
   page_rowcount: 0
 }
+
+export interface iPayRollModel {
+  // filter Values
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Salarym[];
+  Recorddet: SalDet;
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  salyear : number;
+  salmonth : number;
+  empstatus: string;
+  searchstring: string;
+  allbranch: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStatePayroll: iPayRollModel = {
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  Recorddet: new SalDet(),
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  salyear : 0,
+  salmonth : 0,
+  empstatus: '',
+  searchstring: '',
+  allbranch: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 100,
+  page_rowcount: 0
+}
