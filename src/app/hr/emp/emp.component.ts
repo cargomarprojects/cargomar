@@ -1111,6 +1111,32 @@ export class EmpComponent {
         });
   }
 
+  DownloadConfirmationLetter() {
+    this.loading = true;
+    let SearchData = {
+      branch_id: this.gs.globalVariables.branch_pkid,
+      company_id: this.gs.globalVariables.comp_pkid,
+      branch_code: this.gs.globalVariables.branch_code,
+      company_code: this.gs.globalVariables.comp_code,
+      report_folder: this.gs.globalVariables.report_folder,
+      location: this.gs.globalVariables.branch_location,
+      emp_id: this.Record.emp_pkid
+    };
+
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GenerateConfirmationLetter(SearchData)
+      .subscribe(response => {
+        this.loading = false;
+        this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
+      },
+        error => {
+          this.loading = false;
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
+        });
+  }
+
   getDepartment(_id: string) {
     let str = "";
     if (!this.gs.isBlank(this.DepartmentList)) {

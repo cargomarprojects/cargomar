@@ -66,5 +66,9 @@ export class EmpService {
   GenerateDocs(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Hr/Emp/GenerateDocs', SearchData, this.gs.headerparam2('authorized'));
   }
+
+  GenerateConfirmationLetter(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Hr/Emp/GenerateConfirmationLetter', SearchData, this.gs.headerparam2('authorized'));
+  }
 }
 
