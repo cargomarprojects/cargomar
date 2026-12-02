@@ -75,6 +75,7 @@ export class EdiJob {
   to_order_city: string;
   to_order_pincode: string;
   PackingList: EdiJobPacking[] = [];
+  InvoiceList: EdiJobInvoicem[] = [];
   rec_mode: string;
   _globalvariables: GlobalVariables;
 }
@@ -90,3 +91,37 @@ export class EdiJobPacking {
   _globalvariables: GlobalVariables;
 }
 
+export class EdiJobInvoicem {
+  pkid: string;
+  inv_slno: string;
+  inv_no: string;
+  inv_date: string;
+  inv_amt: string;
+  inv_currency: string;
+  inv_ex_rate: string;
+  inv_payment_type: string;
+  inv_valid_days: string;
+  inv_contract_nature: string;
+  inv_frt_amt: string;
+  inv_frt_currency: string;
+  inv_insurance_rate: string;
+  inv_insurance_amt: string;
+  inv_insurance_currency: string;
+  inv_packing_amt: string;
+  inv_packing_currency: string;
+  inv_commission_rate: string;
+  inv_commission_amt: string;
+  inv_commission_currency: string;
+  inv_fob_discount_rate: string;
+  inv_fob_discount_amt: string;
+  inv_fob_discount_currency: string;
+  inv_other_deduction_rate: string;
+  inv_other_deduction_amt: string;
+  inv_other_deduction_currency: string;
+  buyersameasconsignee: string;
+  buyer_name: string;
+  buyer_address: string;
+
+  rec_mode: string;
+  _globalvariables: GlobalVariables;
+}

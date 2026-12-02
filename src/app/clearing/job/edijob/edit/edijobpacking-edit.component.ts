@@ -22,6 +22,7 @@ export class EdiJobpackingEditComponent {
     @Input() menuid: string = '';
     @Input() type: string = '';
     @Input() RecordList: EdiJobPacking[] = [];
+
     InitCompleted: boolean = false;
     menu_record: any;
 
@@ -122,7 +123,31 @@ export class EdiJobpackingEditComponent {
         this.mainService.UpdatePackingRecord(_rec)
             .subscribe(response => {
                 this.loading = false;
+                this.FindMissingData();
                 alert("Record Updated");
+            },
+                error => {
+                    this.loading = false;
+                    this.ErrorMessage = this.gs.getError(error);
+                    alert(this.ErrorMessage);
+                });
+    }
+
+
+    FindMissingData() {
+        this.loading = true;
+        let eSearchData = {
+            pkid: '',
+            company_code: this.gs.globalVariables.comp_code,
+            branch_code: this.gs.globalVariables.branch_code
+        };
+
+        this.ErrorMessage = '';
+        this.mainService.FindMissingData(eSearchData)
+            .subscribe(response => {
+                this.loading = false;
+                if (response.error)
+                    alert(response.error);
             },
                 error => {
                     this.loading = false;

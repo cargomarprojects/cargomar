@@ -1,0 +1,103 @@
+<div class="page-box">
+    <div class="page-body table-responsive">
+        <table class="table table-hover table-sm table-bordered table-striped">
+            <thead class="page-body-thead">
+                <tr>
+                    <th>INV.SL#</th>
+                    <th>INVOICE#</th>
+                    <th>INVOICE.DATE</th>
+                    <th>INVOICE.AMT</th>
+                    <th>INV.CURR</th>
+                    <th>INV.EXRATE</th>
+                    <th>PAYMENT.TYPE</th>
+                    <th>VALID.DAYS</th>
+                    <th>CONTRACT.NATURE</th>
+                    <th>FREIGHT.AMT</th>
+                    <th>FREIGHT.CURR</th>
+                    <th>INSURANCE.RATE</th>
+                    <th>INSURANCE.AMT</th>
+                    <th>INSURANCE.CURR</th>
+                    <th>PKG.AMT</th>
+                    <th>PKG.CURR</th>
+                    <th>COMM.RATE</th>
+                    <th>COMM.AMT</th>
+                    <th>COMM.CURR</th>
+                    <th>FOB.RATE</th>
+                    <th>FOB_AMT</th>
+                    <th>FOB.CURR</th>
+                    <th>OTH.RATE</th>
+                    <th>OTH.AMT</th>
+                    <th>OTH.CURR</th>
+                    <th>BUYER.CONS.SAME</th>
+                    <th>BUYER</th>
+                    <th>ADDRESS</th>
+                    <th>UPDATE</th>
+                </tr>
+            </thead>
+            <tbody class="page-body-tbody">
+                <tr *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex"
+                    (mousedown)="selectedRowIndex=i">
+                   <td>{{rec.inv_slno}}</td>
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_no" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_date" required maxlength="61" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_amt" required maxlength="62" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_currency" required maxlength="63" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_ex_rate" required maxlength="64" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_payment_type" required maxlength="65" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_valid_days" required maxlength="66" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_contract_nature" required maxlength="67" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_frt_amt" required maxlength="68" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_frt_currency" required maxlength="69" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_insurance_rate" required maxlength="70" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_insurance_amt" required maxlength="71" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_insurance_currency" required maxlength="72" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_packing_amt" required maxlength="73" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_packing_currency" required maxlength="74" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_commission_rate" required maxlength="75" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_commission_amt" required maxlength="76" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_commission_currency" required maxlength="77" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_fob_discount_rate" required maxlength="78" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_fob_discount_amt" required maxlength="79" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_fob_discount_currency" required maxlength="80" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_other_deduction_rate" required maxlength="81" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_other_deduction_amt" required maxlength="82" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.inv_other_deduction_currency" required maxlength="83" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.buyersameasconsignee" required maxlength="84" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.buyer_name" required maxlength="85" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.buyer_address" required maxlength="86" />
+
+                    <td class="hlink" (click)="UpdateRecord(rec)">
+                        UPDATE
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

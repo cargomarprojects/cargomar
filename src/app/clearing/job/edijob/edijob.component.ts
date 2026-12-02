@@ -426,6 +426,7 @@ export class EdijobComponent {
       }
     }
 
+    this.FindMissingData('');
     this.modal.close();
   }
 
