@@ -23,18 +23,18 @@ export class IncentiveComponent {
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
   bAdmin = false;
   bEdit = false;
 
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
-  searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// searchstring = '';
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
@@ -49,14 +49,14 @@ export class IncentiveComponent {
   csvall = false;
 
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
   // Array For Displaying List
-  RecordList: sal_incentivem[] = [];
+  /// RecordList: sal_incentivem[] = [];
   // Single Record for add/edit/view details
   Record: sal_incentivem = new sal_incentivem;
 
@@ -64,14 +64,14 @@ export class IncentiveComponent {
 
 
   constructor(
-    private mainService: SalIncentiveService,
+    public ms: SalIncentiveService,
     private route: ActivatedRoute,
     public gs: GlobalService
 
   ) {
-    this.page_count = 0;
-    this.page_rows = 50;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 50;
+    /// this.page_current = 0;
 
 
     // URL Query Parameter 
@@ -91,6 +91,18 @@ export class IncentiveComponent {
   ngOnInit() {
     if (!this.InitCompleted) {
       this.InitComponent();
+    }
+
+    this.ms.init(this.menuid, this.type);
+    /// for both case add/edit -> list page is shown (as per instruction)
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
     }
   }
 
@@ -113,30 +125,52 @@ export class IncentiveComponent {
     this.sub.unsubscribe();
   }
 
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
+  }
+
   LovSelected(_Record: any) {
   }
 
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -149,9 +183,9 @@ export class IncentiveComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
     return this.disableSave;
   }
@@ -164,32 +198,34 @@ export class IncentiveComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
-        this.page_count = response.page_count;
-        this.page_current = response.page_current;
-        this.page_rowcount = response.page_rowcount;
+        this.ms.state.RecordList = response.list;
+        this.ms.state.page_count = response.page_count;
+        this.ms.state.page_current = response.page_current;
+        this.ms.state.page_rowcount = response.page_rowcount;
 
 
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -206,18 +242,18 @@ export class IncentiveComponent {
     SearchData.comp_code = this.gs.globalVariables.comp_code;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.LoadDefault(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.LoadDefault(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.IncentiveTypeList = response.incentivelist;
-        this.List("NEW");
+        /// this.List("NEW");
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -227,12 +263,12 @@ export class IncentiveComponent {
 
   NewRecord() {
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.Record = new sal_incentivem();
-    this.Record.salh_pkid = this.pkid;
+    this.Record.salh_pkid = this.ms.state.pkid;
     this.Record.salh_due_months = "";
     this.Record.salh_arears_nos = 0;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.Record.salh_edit_code = '{S}';
 
     this.jvno = 0;
@@ -253,9 +289,9 @@ export class IncentiveComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
@@ -265,14 +301,14 @@ export class IncentiveComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: sal_incentivem) {
     this.Record = _Record;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.jvno = _Record.salh_jvno;
     this.jvno_ho = _Record.salh_jvno_ho;
@@ -300,23 +336,23 @@ export class IncentiveComponent {
     })
 
 
-    let _caption = this.mode == "ADD" ? "Process" : "Re-Process"
+    let _caption = this.ms.state.mode == "ADD" ? "Process" : "Re-Process"
     if (!confirm(_caption + ' Records')) {
       return;
     }
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     this.Record._globalvariables = this.gs.globalVariables;
 
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
 
         this.ActionHandler('EDIT', this.Record.salh_pkid)
@@ -332,8 +368,8 @@ export class IncentiveComponent {
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.gs.isBlank(this.Record.salh_date)) {
       bret = false;
@@ -352,11 +388,12 @@ export class IncentiveComponent {
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.salh_pkid == this.Record.salh_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.salh_pkid == this.Record.salh_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.salh_date = this.Record.salh_date;
@@ -446,19 +483,19 @@ export class IncentiveComponent {
       return;
     }
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     _rec.sald_date = this.Record.salh_date;
     _rec._globalvariables = this.gs.globalVariables;
-    this.mainService.UpdateRecord(_rec)
+    this.ms.UpdateRecord(_rec)
       .subscribe(response => {
         this.loading = false;
         //alert("Record Updated");
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -466,10 +503,10 @@ export class IncentiveComponent {
   UpdateHeaderRecord(_rec: sal_incentivem) {
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     _rec._globalvariables = this.gs.globalVariables;
-    this.mainService.UpdateHeaderRecord(_rec)
+    this.ms.UpdateHeaderRecord(_rec)
       .subscribe(response => {
         this.loading = false;
         _rec.row_displayed = false;
@@ -479,8 +516,8 @@ export class IncentiveComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -501,13 +538,13 @@ export class IncentiveComponent {
       user_code: this.gs.globalVariables.user_code,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.Delete(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.Delete(SearchData)
       .subscribe(response => {
         this.loading = false;
         alert("Deleted Successfully");
-        this.RecordList.splice(this.RecordList.findIndex(rec => rec.salh_pkid == Id), 1);
+        this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.salh_pkid == Id), 1);
       },
         error => {
           this.loading = false;
@@ -521,7 +558,7 @@ export class IncentiveComponent {
     this.loading = true;
 
     let SearchData = {
-      pkid: this.pkid,
+      pkid: this.ms.state.pkid,
       type: _type,
       excelall: this.excelall,
       csvall: this.csvall,
@@ -530,9 +567,9 @@ export class IncentiveComponent {
       report_folder: this.gs.globalVariables.report_folder
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.PrintList(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.PrintList(SearchData)
       .subscribe(response => {
         this.loading = false;
 
@@ -561,7 +598,7 @@ export class IncentiveComponent {
 
     this.loading = true;
     let SearchData = {
-      pkid: this.pkid,
+      pkid: this.ms.state.pkid,
       comp_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       report_folder: this.gs.globalVariables.report_folder,
@@ -569,9 +606,9 @@ export class IncentiveComponent {
       due_date: this.Record.salh_date
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.PrintBrSummary(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.PrintBrSummary(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
@@ -597,7 +634,7 @@ export class IncentiveComponent {
     this.loading = true;
 
     let SearchData = {
-      pkid: this.pkid,
+      pkid: this.ms.state.pkid,
       user_pkid: this.gs.globalVariables.user_pkid,
       user_code: this.gs.globalVariables.user_code,
       user_name: this.gs.globalVariables.user_name,
@@ -611,9 +648,9 @@ export class IncentiveComponent {
     };
 
 
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
 
-    this.mainService.PostIncentiveJV(SearchData)
+    this.ms.PostIncentiveJV(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.jvno = response.jvno;
@@ -628,8 +665,8 @@ export class IncentiveComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -650,18 +687,18 @@ export class IncentiveComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.ReleasePosting(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.ReleasePosting(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Successfully Released";
-        alert(this.InfoMessage);
+        this.ms.state.InfoMessage = "Successfully Released";
+        alert(this.ms.state.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 

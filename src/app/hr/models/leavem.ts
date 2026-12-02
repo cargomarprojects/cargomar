@@ -36,3 +36,99 @@ export class Leavem {
   rec_mode: string;
 _globalvariables: GlobalVariables;
 }
+
+export interface iLeavemModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Leavem[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  levyear : number;
+  levmonth : number;
+  searchstring: string;
+  allbranch: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iLeavemModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  levyear : 0,
+  levmonth : 0,
+  searchstring: '',
+  allbranch: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
+
+export interface iLeaveDetModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Leavem[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  levyear : number;
+  levmonth : number;
+  searchstring: string;
+  allbranch: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateDet: iLeaveDetModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  levyear : 0,
+  levmonth : 0,
+  searchstring: '',
+  allbranch: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}

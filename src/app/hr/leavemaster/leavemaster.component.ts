@@ -19,21 +19,21 @@ export class LeaveMasterComponent {
   InitCompleted: boolean = false;
   menu_record: any;
 
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  searchstring = '';
-  levyear = 0;
+  /// searchstring = '';
+  /// levyear = 0;
   levmonth = 0;
   tot_pl = 0;
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   bDelete = false;
   lock_record: boolean = false;
@@ -41,26 +41,26 @@ export class LeaveMasterComponent {
   sub: any;
   urlid: string;
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
   // Array For Displaying List
-  RecordList: Leavem[] = [];
+  /// RecordList: Leavem[] = [];
   // Single Record for add/edit/view details
   Record: Leavem = new Leavem;
   EMPRECORD: SearchTable = new SearchTable();
 
   constructor(
-    private mainService: LeaveMasterService,
+    public ms: LeaveMasterService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 30;
+    /// this.page_current = 0;
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -78,6 +78,13 @@ export class LeaveMasterComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+    /// for both case add/edit -> list page is shown (as per instruction)
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid);
+
   }
 
   InitComponent() {
@@ -88,12 +95,33 @@ export class LeaveMasterComponent {
     }
     this.InitLov();
     this.LoadCombo();
-    this.levyear = +this.gs.globalVariables.year_code;
+    /// this.levyear = +this.gs.globalVariables.year_code;
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
   }
 
   LoadCombo() {
@@ -105,9 +133,9 @@ export class LeaveMasterComponent {
     //  branch_code: this.gs.globalVariables.branch_code
     //};
 
-    //this.ErrorMessage = '';
-    //this.InfoMessage = '';
-    //this.mainService.LoadDefault(SearchData)
+    //this.ms.state.ErrorMessage = '';
+    //this.ms.state.InfoMessage = '';
+    //this.ms.LoadDefault(SearchData)
     //  .subscribe(response => {
     //    this.loading = false;
     //    this.StatusList = response.statuslist;
@@ -116,10 +144,10 @@ export class LeaveMasterComponent {
     //  },
     //  error => {
     //    this.loading = false;
-    //    this.ErrorMessage = this.gs.getError(error);
+    //    this.ms.state.ErrorMessage = this.gs.getError(error);
     //  });
 
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
 
@@ -143,24 +171,25 @@ export class LeaveMasterComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       //this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -172,11 +201,11 @@ export class LeaveMasterComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
-    if (this.mode == "EDIT")
+    if (this.ms.state.mode == "EDIT")
       return this.disableSave;
   }
 
@@ -187,38 +216,39 @@ export class LeaveMasterComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       report_folder: this.gs.globalVariables.report_folder,
       levmonth: this.levmonth,
-      levyear: this.levyear,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      levyear: this.ms.state.levyear,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
-
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
 
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
   Downloadfile(filename: string, filetype: string, filedisplayname: string) {
@@ -258,17 +288,17 @@ export class LeaveMasterComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -278,7 +308,7 @@ export class LeaveMasterComponent {
     this.EMPRECORD.id = this.Record.lev_emp_id;
     this.EMPRECORD.code = this.Record.lev_emp_code;
     this.EMPRECORD.name = this.Record.lev_emp_name;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.FindTotPL();
 
     this.lock_record = true;
@@ -292,29 +322,29 @@ export class LeaveMasterComponent {
       return;
     this.FindTotPL();
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record._globalvariables = this.gs.globalVariables;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (this.Record.lev_year <= 0) {
       bret = false;
       sError = "\n\r | Invalid Year ";
@@ -336,18 +366,19 @@ export class LeaveMasterComponent {
     }
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
   }
 
   RefreshList() {
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.lev_pkid == this.Record.lev_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.lev_pkid == this.Record.lev_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.lev_emp_code = this.Record.lev_emp_code;
@@ -385,20 +416,20 @@ export class LeaveMasterComponent {
 
   // Query List Data
   Generate() {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
-    if (this.levyear <= 0) {
-      this.ErrorMessage += " | Invalid Year";
-    } else if (this.levyear < 100) {
-      this.ErrorMessage += " | YEAR FORMAT : - YYYY ";
+    if (this.ms.state.levyear <= 0) {
+      this.ms.state.ErrorMessage += " | Invalid Year";
+    } else if (this.ms.state.levyear < 100) {
+      this.ms.state.ErrorMessage += " | YEAR FORMAT : - YYYY ";
     }
-    if (this.levyear != +this.gs.globalVariables.year_code) {
-      this.ErrorMessage += " | Invalid Financial Year";
+    if (this.ms.state.levyear != +this.gs.globalVariables.year_code) {
+      this.ms.state.ErrorMessage += " | Invalid Financial Year";
     }
 
-    if (this.ErrorMessage.length > 0) {
-      alert(this.ErrorMessage);
+    if (this.ms.state.ErrorMessage.length > 0) {
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -406,30 +437,30 @@ export class LeaveMasterComponent {
     let SearchData = {
       type: '',
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
-      levyear: this.levyear,
+      searchstring: this.ms.state.searchstring.toUpperCase(),
+      levyear: this.ms.state.levyear,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       user_code: this.gs.globalVariables.user_code
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.Generate(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.Generate(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (response.error.length <= 0)
           this.List('NEW');
         else {
-          this.ErrorMessage = response.error;
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = response.error;
+          alert(this.ms.state.ErrorMessage);
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
   FindTotPL() {
@@ -450,18 +481,18 @@ export class LeaveMasterComponent {
       branch_code: this.gs.globalVariables.branch_code,
       user_code: this.gs.globalVariables.user_code,
     };
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.DeleteRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.DeleteRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList.splice(this.RecordList.findIndex(rec => rec.lev_pkid == _rec.lev_pkid), 1);
+        this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.lev_pkid == _rec.lev_pkid), 1);
         alert("Deleted Successfully");
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 }

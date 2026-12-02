@@ -55,3 +55,45 @@ export class sal_incentived {
   _globalvariables: GlobalVariables;
 
 }
+
+export interface iSal_incentivemModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: sal_incentivem[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  searchstring: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iSal_incentivemModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 50,
+  page_rowcount: 0
+}

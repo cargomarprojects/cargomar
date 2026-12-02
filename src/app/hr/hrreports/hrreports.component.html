@@ -5,7 +5,7 @@
     <i *ngIf="loading" class="fa fa-spinner"></i>
   </div>
 </div>
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
   <div class="page-search">
     <div class="row">
       <div class="col-sm-3">
@@ -13,12 +13,12 @@
           <label style="padding-right:0px" class="col-sm-2 col-form-label col-form-label-sm">Year</label>
           <div style="padding-right:0px;padding-left:0px" class="col-sm-3">
             <input type="number" class="col form-control form-control-sm" (blur)="OnBlur('salyear')"
-              [(ngModel)]="salyear" />
+              [(ngModel)]="ms.state.salyear" />
           </div>
           <label class="col-sm-2 col-form-label col-form-label-sm">Month</label>
           <div style="padding-right:0px;padding-left:5px" class="col-sm-3">
             <input type="text" class="col form-control form-control-sm" (blur)="OnBlur('salmonth')"
-              [(ngModel)]="salmonth" />
+              [(ngModel)]="ms.state.salmonth" />
           </div>
         </div>
       </div>
@@ -38,7 +38,7 @@
         <div class="form-group row">
           <label class="col-sm-1 col-form-label col-form-label-sm">Type</label>
           <div class="col-sm-5">
-            <select class="form-control form-control-sm" name="rtype" [(ngModel)]="reporttype"
+            <select class="form-control form-control-sm" name="rtype" [(ngModel)]="ms.state.reporttype"
               (change)="OnChange('reporttype')">
               <option [value]="'EPF'">EPF</option>
               <option *ngIf="bAdmin||bapprovalstatus.indexOf('EPF-S')>=0" [value]="'EPF-SOUTH'">EPF-SOUTH-BRANCHES
@@ -63,7 +63,7 @@
           </div>
           <label class="col-sm-2 col-form-label col-form-label-sm">Emp.Status</label>
           <div class="col-sm-4">
-            <select class="form-control form-control-sm" name="estatus" [(ngModel)]="empstatus">
+            <select class="form-control form-control-sm" name="estatus" [(ngModel)]="ms.state.empstatus">
               <option [value]="'BOTH'">Both</option>
               <option [value]="'CONFIRMED'">Confirmed</option>
               <option [value]="'UNCONFIRM'">Unconfirmed</option>
@@ -86,12 +86,12 @@
       </div>
     </div>
   </div>
-  <div *ngIf="reporttype=='EPF' || reporttype=='EPF-SOUTH' || reporttype=='EPF-NORTH'"
+  <div *ngIf="ms.state.reporttype=='EPF' || ms.state.reporttype=='EPF-SOUTH' || ms.state.reporttype=='EPF-NORTH'"
     class="page-body table-responsive">
-    <table class="table  table-hover table-sm">
+    <table class="table  table-hover table-sm table-bordered table-striped">
       <thead class="page-body-thead">
         <tr>
-          <th *ngIf="reporttype=='EPF-SOUTH' || reporttype=='EPF-NORTH'">BRANCH</th>
+          <th *ngIf="ms.state.reporttype=='EPF-SOUTH' || ms.state.reporttype=='EPF-NORTH'">BRANCH</th>
           <th>CODE</th>
           <th>NAME</th>
           <th>BASE.SALARY</th>
@@ -105,9 +105,9 @@
           <th>EPS</th>
         </tr>
       </thead>
-      <tbody class="page-body-tbody" *ngFor="let rec of RecordList; let i = index">
-        <tr [style.color]="rec.row_colour" [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i">
-          <td *ngIf="reporttype=='EPF-SOUTH' || reporttype=='EPF-NORTH'">{{rec.branch}}</td>
+      <tbody class="page-body-tbody" *ngFor="let rec of ms.state.RecordList; let i = index">
+        <tr [style.color]="rec.row_colour" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
+          <td *ngIf="ms.state.reporttype=='EPF-SOUTH' || ms.state.reporttype=='EPF-NORTH'">{{rec.branch}}</td>
           <td>{{rec.emp_no}}</td>
           <td>{{rec.emp_name}}</td>
           <td>{{rec.pf_base_salary}}</td>
@@ -123,12 +123,12 @@
       </tbody>
     </table>
   </div>
-  <div *ngIf="reporttype=='ESI' || reporttype=='ESI-SOUTH' || reporttype=='ESI-NORTH'"
+  <div *ngIf="ms.state.reporttype=='ESI' || ms.state.reporttype=='ESI-SOUTH' || ms.state.reporttype=='ESI-NORTH'"
     class="page-body table-responsive">
-    <table class="table  table-hover table-sm">
+    <table class="table  table-hover table-sm table-bordered table-striped">
       <thead class="page-body-thead">
         <tr>
-          <th *ngIf="reporttype=='ESI-SOUTH' || reporttype=='ESI-NORTH'">BRANCH</th>
+          <th *ngIf="ms.state.reporttype=='ESI-SOUTH' || ms.state.reporttype=='ESI-NORTH'">BRANCH</th>
           <th>CODE</th>
           <th>NAME</th>
           <th>SALARY</th>
@@ -137,9 +137,9 @@
           <th>TOTAL</th>
         </tr>
       </thead>
-      <tbody class="page-body-tbody" *ngFor="let rec of RecordList; let i = index">
-        <tr [style.color]="rec.row_colour" [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i">
-          <td *ngIf="reporttype=='ESI-SOUTH' || reporttype=='ESI-NORTH'">{{rec.branch}}</td>
+      <tbody class="page-body-tbody" *ngFor="let rec of ms.state.RecordList; let i = index">
+        <tr [style.color]="rec.row_colour" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
+          <td *ngIf="ms.state.reporttype=='ESI-SOUTH' || ms.state.reporttype=='ESI-NORTH'">{{rec.branch}}</td>
           <td>{{rec.emp_no}}</td>
           <td>{{rec.emp_name}}</td>
           <td>{{rec.sal_gross_earn}}</td>
@@ -150,12 +150,12 @@
       </tbody>
     </table>
   </div>
-  <div *ngIf="reporttype=='ECR' || reporttype=='ECR-SOUTH' || reporttype=='ECR-NORTH'"
+  <div *ngIf="ms.state.reporttype=='ECR' || ms.state.reporttype=='ECR-SOUTH' || ms.state.reporttype=='ECR-NORTH'"
     class="page-body table-responsive">
-    <table class="table  table-hover table-sm">
+    <table class="table  table-hover table-sm table-bordered table-striped">
       <thead class="page-body-thead">
         <tr>
-          <th *ngIf="reporttype=='ECR-SOUTH' || reporttype=='ECR-NORTH'">BRANCH</th>
+          <th *ngIf="ms.state.reporttype=='ECR-SOUTH' || ms.state.reporttype=='ECR-NORTH'">BRANCH</th>
           <th>UAN</th>
           <th>NAME</th>
           <th>GROSS</th>
@@ -168,9 +168,9 @@
           <th>NCP DAYS</th>
         </tr>
       </thead>
-      <tbody class="page-body-tbody" *ngFor="let rec of RecordList; let i = index">
-        <tr [style.color]="rec.row_colour" [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i">
-          <td *ngIf="reporttype=='ECR-SOUTH' || reporttype=='ECR-NORTH'">{{rec.branch}}</td>
+      <tbody class="page-body-tbody" *ngFor="let rec of ms.state.RecordList; let i = index">
+        <tr [style.color]="rec.row_colour" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
+          <td *ngIf="ms.state.reporttype=='ECR-SOUTH' || ms.state.reporttype=='ECR-NORTH'">{{rec.branch}}</td>
           <td>{{rec.emp_uan_no}}</td>
           <td>{{rec.emp_name}}</td>
           <td>{{rec.sal_gross_earn}}</td>
@@ -185,11 +185,11 @@
       </tbody>
     </table>
   </div>
-  <div *ngIf="reporttype=='JOIN-RELIVED' || reporttype=='JOIN-RELIVED-ALL'" class="page-body table-responsive">
-    <table class="table  table-hover table-sm">
+  <div *ngIf="ms.state.reporttype=='JOIN-RELIVED' || ms.state.reporttype=='JOIN-RELIVED-ALL'" class="page-body table-responsive">
+    <table class="table  table-hover table-sm table-bordered table-striped">
       <thead class="page-body-thead">
         <tr>
-          <th *ngIf="reporttype=='JOIN-RELIVED-ALL'">BRANCH</th>
+          <th *ngIf="ms.state.reporttype=='JOIN-RELIVED-ALL'">BRANCH</th>
           <th>NAME</th>
           <th>STATUS</th>
           <th>MONTH</th>
@@ -197,9 +197,9 @@
           <th>RELIVED</th>
         </tr>
       </thead>
-      <tbody class="page-body-tbody" *ngFor="let rec of RecordList; let i = index">
-        <tr [style.color]="rec.row_colour" [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i">
-          <td *ngIf="reporttype=='JOIN-RELIVED-ALL'">{{rec.branch}}</td>
+      <tbody class="page-body-tbody" *ngFor="let rec of ms.state.RecordList; let i = index">
+        <tr [style.color]="rec.row_colour" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
+          <td *ngIf="ms.state.reporttype=='JOIN-RELIVED-ALL'">{{rec.branch}}</td>
           <td>{{rec.emp_name}}</td>
           <td>{{rec.emp_status}}</td>
           <td>{{rec.emp_status_month}}</td>
@@ -212,9 +212,9 @@
 </div>
 <br />
 <App-Wait [visible]="loading" [msg]="'Please Wait'"></App-Wait>
-<div *ngIf="InfoMessage" class="alert alert-success">
-  {{InfoMessage}}
+<div *ngIf="ms.state.InfoMessage" class="alert alert-success">
+  {{ms.state.InfoMessage}}
 </div>
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+  {{ms.state.ErrorMessage}}
 </div>

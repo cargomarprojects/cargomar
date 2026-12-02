@@ -8,7 +8,7 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
   <div class="page-search">
     <div class="row">
       <!--<label class="col-sm-2">Search</label>
@@ -22,7 +22,7 @@
         <div class="form-group row">
           <label style="padding-right:0px" class="col-sm-4 col-form-label col-form-label-sm">Financial Year</label>
           <div style="padding-right:0px;padding-left:0px" class="col-sm-3">
-            <input type="number" class="col form-control form-control-sm" (blur)="OnBlur('levyear')" [(ngModel)]="levyear" />
+            <input type="number" class="col form-control form-control-sm" (blur)="OnBlur('levyear')" [(ngModel)]="ms.state.levyear" />
           </div>
           <div style="padding-right:0px;padding-left:0px" class="offset-1 col-sm-4">
             <button class="btn btn-primary btn-sm" (click)="Generate()">Generate</button>
@@ -33,7 +33,7 @@
         <div class="form-group row">
           <label style="padding-right:0px" class="col-sm-1 col-form-label col-form-label-sm">Search</label>
           <div class="col-sm-7">
-            <input type="text" class="col form-control form-control-sm" (blur)="OnBlur('Search')" name="Search" [(ngModel)]="searchstring" />
+            <input type="text" class="col form-control form-control-sm" (blur)="OnBlur('Search')" name="Search" [(ngModel)]="ms.state.searchstring" />
           </div>
           <div class="col-sm-4">
             <button [disabled]="loading" (click)="List('NEW')" class="btn btn-primary btn-sm">Search</button>
@@ -45,9 +45,9 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm mb-1">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}} (Records-{{page_rowcount}})</a></li>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}} (Records-{{ms.state.page_rowcount}})</a></li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('NEXT')"><span class="fa fa-arrow-right"></span></a></li>
@@ -77,7 +77,7 @@
         </tr>
       </thead>
       <tbody class="page-body-tbody">
-        <tr *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i">
+        <tr *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
           <td class="hlink" (click)="ActionHandler('EDIT',rec.lev_pkid)">{{rec.lev_emp_code}}</td>
           <td>{{rec.lev_emp_name}}</td>
           <td>{{rec.lev_year}}</td>
@@ -99,9 +99,9 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm mb-1">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}} (Records-{{page_rowcount}})</a></li>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}} (Records-{{ms.state.page_rowcount}})</a></li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('NEXT')"><span class="fa fa-arrow-right"></span></a></li>
@@ -111,7 +111,7 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='DETAILS'" class="page-details">
+<div *ngIf="ms.state.currentTab=='DETAILS'" class="page-details">
 
   <div class="page-box">
     <div class="row">
@@ -119,13 +119,13 @@
         <div class="form-group row">
           <label class="col-sm-4 col-form-label col-form-label-sm">Year</label>
           <div class="col-sm-3">
-            <input type="number" [disabled]="mode=='EDIT'" class="form-control form-control-sm" [(ngModel)]="Record.lev_year" (focus)="OnFocus('lev_year')" (change)="OnChange('lev_year')" (blur)="OnBlur('lev_year')" required maxlength="4" />
+            <input type="number" [disabled]="ms.state.mode=='EDIT'" class="form-control form-control-sm" [(ngModel)]="Record.lev_year" (focus)="OnFocus('lev_year')" (change)="OnChange('lev_year')" (blur)="OnBlur('lev_year')" required maxlength="4" />
           </div>
         </div>
         <div class="form-group row">
           <label class="col-4 col-form-label col-form-label-sm">Employee</label>
           <div class="col-8">
-            <app-autocomplete #UserLov [disabled]="mode=='EDIT'" [inputdata]="EMPRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete>
+            <app-autocomplete #UserLov [disabled]="ms.state.mode=='EDIT'" [inputdata]="EMPRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete>
           </div>
         </div>
         <div class="form-group row">
@@ -186,7 +186,7 @@
           <div class="offset-2 col-sm-10">
             <button [disabled]="loading || lock_record" (click)="Save()" class="btn btn-success btn-sm">Save</button>
             <button [disabled]="loading" (click)="ActionHandler('LIST','')" class="btn btn-success btn-sm">Return</button>
-            <label *ngIf="mode=='EDIT'" class="col-form-label col-form-label-sm">
+            <label *ngIf="ms.state.mode=='EDIT'" class="col-form-label col-form-label-sm">
               <font color="RED">
                   {{lock_record == true ? 'Details Closed, Cannot Edit' : ''}}
               </font>
@@ -200,10 +200,10 @@
 </div>
 <!-- <br /> -->
 <App-Wait [visible]="loading" [msg]="'Please Wait'"></App-Wait>
-<div *ngIf="InfoMessage" class="alert alert-success">
-  {{InfoMessage}}
+<div *ngIf="ms.state.InfoMessage" class="alert alert-success">
+  {{ms.state.InfoMessage}}
 </div>
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+  {{ms.state.ErrorMessage}}
 </div>
 
