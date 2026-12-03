@@ -935,7 +935,8 @@
   </div>
 </ng-template>
 
-<app-crlimit [visible]="showalert" [msg]="ErrorMessage" [RecordList]="CrList" (hidealert)="showalert=$event">
-</app-crlimit>
+<app-crlimit [visible]="showalert" [msg]="ErrorMessage" [RecordList]="CrList"
+[parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="" [shipperid]="Record.cust_pkid"
+ (hidealert)="showalert=$event"></app-crlimit>
 
 <app-warningalert #WarnMsg [showYesNo]="true"></app-warningalert>

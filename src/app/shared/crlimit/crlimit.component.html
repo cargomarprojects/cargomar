@@ -1,8 +1,8 @@
-<div class="modal-css" *ngIf="visible">
-  <div class="modal-body-css">
-    <div class="table-responsive fixedTableHead" [style.height]="RecordList.length>5?'250px':'auto'"
+<div class="modal-css2" *ngIf="visible">
+  <div class="modal-body-css2">
+    <div class="table-responsive fixedTableHead" [style.height]="RecordList.length>5?'170px':'auto'"
       [style.overflow-y]="RecordList.length>5?'scroll':'auto'">
-      <table class="table  table-hover table-sm table-bordered table-striped">
+      <table class="table table-hover table-sm table-bordered table-striped">
         <thead class="page-body-thead">
           <tr>
             <th>CUSTOMER</th>
@@ -26,14 +26,14 @@
           </tr>
         </tbody>
       </table>
-      <!-- <div class="center-content">
+      <div *ngIf="RecordList.length<=0" class="center-content">
         {{msg}}
-      </div> -->
-      <div *ngIf="!type" class="center-content">
-        <button class="btn btn-sm btn-primary" (click)="close1()">Close</button>
       </div>
+      <!-- <div *ngIf="!type" class="center-content">
+        <button class="btn btn-sm btn-primary" (click)="close1()">Close</button>
+      </div> -->
     </div>
-    <div *ngIf="type" style="background-color: beige;">
+    <div style="background-color: beige;">
       <hr class="mt-1">
       <div class="row mt-1">
         <label style="color:red;text-align: center; " class="col-12 col-form-label col-form-label-sm">UNLOCK REQUEST
@@ -43,6 +43,14 @@
       <hr class="mt-1">
       <div class="row mt-2">
         <div class="col-sm-6">
+          <div *ngIf="!type" class="form-group row pb-1">
+            <label class="col-sm-8 col-form-label col-form-label-sm">Type</label>
+            <div class="col-sm-4">
+              <select class="form-control form-control-sm" [(ngModel)]="job_type" (change)="OnChange('job_type')">
+                <option *ngFor="let rec of TypeList" [value]="rec.name">{{rec.name}}</option>
+              </select>
+            </div>
+          </div>
           <div class="form-group row">
             <label class="col-sm-8 col-form-label col-form-label-sm">Expected Billing Amount</label>
             <div class="col-sm-4">
@@ -67,6 +75,14 @@
           </div>
         </div>
         <div class="col-sm-6">
+          <div *ngIf="!type" class="form-group row">
+            <label class="col-sm-2 col-form-label col-form-label-sm">Consignee</label>
+            <div class="col-sm-10">
+              <app-autocomplete3 [controlname]="'CONSIGNEE'" [tabletype]="'CUSTOMER'" [where]="getSwhere('CONSIGNEE')"
+                [displaycolumn]="'NAME'" [displaydata]="job_consignee_name" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
+            </div>
+          </div>
           <div class="form-group row">
             <label class="col-sm-2 col-form-label col-form-label-sm">Remarks</label>
             <div class="col-sm-10">
@@ -86,39 +102,41 @@
         </div>
       </div>
       <hr class="mt-1">
-      <div class="center-content mt-1">
-        <label style="color:red;text-align: center; " class="col-12 col-form-label col-form-label-sm">PREVIOUS REQUEST
-        </label>
-      </div>
-      <hr class="mt-1">
-      <div class="row">
-        <div class="col-sm-12">
-          <div class="page-body table-responsive">
-            <table class="table  table-hover table-sm">
-              <thead class="page-body-thead">
-                <tr>
-                  <th>ISSUED-BY</th>
-                  <th>ISSUED-DATE</th>
-                  <th>BILL-AMT</th>
-                  <th>COMMIT-DATE</th>
-                  <th>APPROVED</th>
-                  <th>COMMENTS</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody class="page-body-tbody">
-                <tr *ngFor="let rec of RecordList2;let i = index" [class.active]="i == selectedRowIndex">
-                  <td>{{rec.rec_created_by}}</td>
-                  <td>{{rec.rec_created_date}}</td>
-                  <td>{{rec.ul_expected_bill_amt}}</td>
-                  <td>{{rec.ul_firm_commited_date}}</td>
-                  <td>{{rec.ul_locked=='P'?'NO':'YES'}}</td>
-                  <td>{{rec.ul_comments}}</td>
-                  <td><i *ngIf="rec.ul_locked=='P'" class="fa fa-trash  fa-lg pointer" aria-hidden="true"
-                      (click)="DeleteRow(rec.ul_pkid)"></i></td>
-                </tr>
-              </tbody>
-            </table>
+      <div *ngIf="RecordList2.length>0">
+        <div class="center-content mt-1">
+          <label style="color:red;text-align: center; " class="col-12 col-form-label col-form-label-sm">PREVIOUS REQUEST
+          </label>
+        </div>
+        <hr class="mt-1">
+        <div class="row">
+          <div class="col-sm-12">
+            <div class="page-body table-responsive">
+              <table class="tabletable-hover table-sm table-bordered table-striped">
+                <thead class="page-body-thead">
+                  <tr>
+                    <th>ISSUED-BY</th>
+                    <th>ISSUED-DATE</th>
+                    <th>BILL-AMT</th>
+                    <th>COMMIT-DATE</th>
+                    <th>APPROVED</th>
+                    <th>COMMENTS</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody class="page-body-tbody">
+                  <tr *ngFor="let rec of RecordList2;let i = index" [class.active]="i == selectedRowIndex">
+                    <td>{{rec.rec_created_by}}</td>
+                    <td>{{rec.rec_created_date}}</td>
+                    <td>{{rec.ul_expected_bill_amt}}</td>
+                    <td>{{rec.ul_firm_commited_date}}</td>
+                    <td>{{rec.ul_locked=='P'?'NO':'YES'}}</td>
+                    <td>{{rec.ul_comments}}</td>
+                    <td><i *ngIf="rec.ul_locked=='P'" class="fa fa-trash  fa-lg pointer" aria-hidden="true"
+                        (click)="DeleteRow(rec.ul_pkid)"></i></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
