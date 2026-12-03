@@ -32,7 +32,7 @@ export class CrLimitComponent {
   displayed: boolean = false;
   selectedRowIndex: number = -1;
   modalref: any;
-
+  TypeList: any[] = [];
   currentTab = 'LIST';
   hbl_exp_name = "";
   hbl_exp_name2 = "";
@@ -41,6 +41,9 @@ export class CrLimitComponent {
   InfoMessage = "";
   mode = 'ADD';
   pkid = '';
+  job_type: string = '';
+  job_consignee_id: string = '';
+  job_consignee_name: string = '';
   loading = false;
   // Array For Displaying List
   RecordList2: JobUnlock[] = [];
@@ -81,17 +84,50 @@ export class CrLimitComponent {
     for (let propName in changes) {
       if (propName == 'visible') {
         if (this.visible) {
+           this.Init();
+          this.LoadCombo();
           if (this.parentid)
             this.List('NEW');
-          this.ActionHandler("ADD", null);
+          this.ActionHandler("ADD", '');
         }
       }
     }
   }
 
+  Init() {
+    this.job_consignee_id = "";
+    this.job_consignee_name = "";
+  }
+
+  LoadCombo() {
+    this.TypeList = [{ "name": "JOB SEA EXPORT" }, { "name": "JOB AIR EXPORT" }, { "name": "SI SEA EXPORT" }, { "name": "SI AIR EXPORT" }, { "name": "SI SEA IMPORT" }, { "name": "SI AIR IMPORT" }];
+    this.setJobType();
+  }
+
   InitComponent() {
 
   }
+
+  setJobType() {
+
+    this.job_type = "JOB SEA EXPORT";
+    if (this.gs.globalVariables.branch_code == "BLRAF" || this.gs.globalVariables.branch_code == "DELAF" ||
+      this.gs.globalVariables.branch_code == "CHNAF" || this.gs.globalVariables.branch_code == "MBYAF" || this.gs.globalVariables.branch_code == "COKAF")
+      this.job_type = "JOB AIR EXPORT";
+    else if (this.gs.globalVariables.branch_code == "TUTSF")
+      this.job_type = "SI SEA EXPORT";
+
+  }
+
+  LovSelected(_Record: SearchTable) {
+
+    if (_Record.controlname == "CONSIGNEE") {
+      this.job_consignee_id = _Record.id;
+      this.job_consignee_name = _Record.name;
+    }
+
+  }
+
 
   open() {
     this.displayed = true;
@@ -130,7 +166,7 @@ export class CrLimitComponent {
       .subscribe(response => {
         this.loading = false;
         this.RecordList2 = response.list;
-        this.ActionHandler("ADD", null);
+        this.ActionHandler("ADD", '');
       },
         error => {
           this.loading = false;
@@ -209,7 +245,15 @@ export class CrLimitComponent {
     this.Record2.ul_overdue_amt = 0;
     this.Record2.ul_comments = this.getComments();
     this.Record2.ul_parent_id = this.parentid;
-    this.Record2.ul_consignee_id = this.consigneeid;
+    if (!this.gs.isBlank(this.type))
+      this.Record2.ul_type = this.type;
+    else
+      this.Record2.ul_type = this.job_type;
+
+    if (!this.gs.isBlank(this.consigneeid))
+      this.Record2.ul_consignee_id = this.consigneeid;
+    else
+      this.Record2.ul_consignee_id = this.job_consignee_id;
     this.Record2.ul_shipper_id = this.shipperid;
     this.Record2._globalvariables = this.gs.globalVariables;
     this.mainService.Save(this.Record2)
@@ -347,7 +391,7 @@ export class CrLimitComponent {
       .subscribe(response => {
         this.loading = false;
         this.RecordList2.splice(this.RecordList2.findIndex(rec => rec.ul_pkid == Id), 1);
-        this.ActionHandler("ADD", null);
+        this.ActionHandler("ADD", '');
         alert("Removed Successfully");
       },
         error => {
@@ -365,6 +409,29 @@ export class CrLimitComponent {
 
   }
 
+  OnChange(field: string) {
+
+    if (field == "job_type") {
+      this.job_consignee_id = '';
+      this.job_consignee_name = '';
+      this.getSwhere("CONSIGNEE");
+    }
+
+  }
+
+
+  getSwhere(_type: string) {
+    let _retstr = "";
+
+    if (_type == "CONSIGNEE") {
+      if (this.job_type.includes("IMPORT"))
+        _retstr = " CUST_IS_SHIPPER = 'Y' ";
+      else
+        _retstr = " CUST_IS_CONSIGNEE = 'Y' ";
+    }
+
+    return _retstr;
+  }
 
 }
 

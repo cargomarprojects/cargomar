@@ -751,6 +751,28 @@ a {
   background-color: beige;
 }
 
+.modal-css2 {
+  z-index: 1;
+  position: fixed;
+  background-color: rgba(255, 255, 255, 0.6);
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.modal-body-css2 {
+  position: absolute;
+  width: 50%;
+  max-height: 85%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid black;
+  background-color: beige;
+  padding: 5px;
+  box-sizing: border-box;
+}
 
 .dropdown-menu {
   height: auto;

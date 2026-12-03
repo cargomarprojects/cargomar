@@ -76,6 +76,8 @@ export class CustomerComponent {
   emailPerRow: number = 50;
   mode = '';
   pkid = '';
+  unlockcustomername = '';
+  unlockparentid = '';
 
   cust_linked: boolean = false;
   Is_Shipper: boolean = false;
@@ -910,12 +912,16 @@ export class CustomerComponent {
         this.loading = false;
         this.CrList = response.list;
         this.bCreditLimit = response.retvalue;
+        this.unlockparentid = response.unlockparentid;
+        this.unlockcustomername = response.unlockcustomername;
 
         if (!this.bCreditLimit) {
           this.ErrorMessage = response.message;
 
           this.showalert = true;
-          //alert(response.message);
+
+          // if (this.ErrorMessage)
+          //   alert(this.ErrorMessage);
 
         }
       },
