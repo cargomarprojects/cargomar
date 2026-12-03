@@ -1,0 +1,73 @@
+<div class="profile-page">
+  <div class="profile-header">
+    <i class="fa fa-arrow-left pointer back" (click)="Back()"></i>
+    <span class="profile-title">Profile</span>
+  </div>
+
+  <div *ngIf="loading" class="p-3">Loading...</div>
+  <div *ngIf="ErrorMessage" class="alert alert-danger m-3">{{ErrorMessage}}</div>
+
+  <div class="profile-body" *ngIf="!loading && !ErrorMessage">
+    <div class="prow">
+      <div class="pcard pcard-main">
+        <div class="avatar">
+          <img *ngIf="!PhotoFailed" [src]="Record.emp_image_src" (error)="onPhotoError($event)"
+            (contextmenu)="$event.preventDefault()" draggable="false" alt="Photo">
+          <span *ngIf="PhotoFailed">{{Initials}}</span>
+        </div>
+        <div class="main-details">
+          <h2 class="emp-name">{{Record.emp_name}}</h2>
+          <div class="kv"><span class="k">Employee Code</span><span class="v">{{Record.emp_no || '—'}}</span></div>
+          <div class="kv"><span class="k">Father's Name</span><span class="v">{{Record.emp_father_name || '—'}}</span></div>
+          <div class="kv"><span class="k">Spouse Name</span><span class="v">{{Record.emp_spouse_name || '—'}}</span></div>
+          <div class="kv"><span class="k">Marital Status</span><span class="v">{{Record.emp_marital_status || '—'}}</span></div>
+          <div class="kv"><span class="k">Date of Birth</span><span class="v">{{Record.emp_do_birth || '—'}}</span></div>
+        </div>
+      </div>
+
+      <div class="pcard pcard-contact">
+        <h3>Contact Details</h3>
+        <div class="kv"><span class="k">Mobile</span><span class="v">{{Record.emp_mobile || Record.emp_mobile_office || '—'}}</span></div>
+        <div class="kv"><span class="k">Email</span><span class="v">{{Record.emp_email_personal || Record.emp_email_office || '—'}}</span></div>
+      </div>
+
+      <div class="pcard pcard-bank">
+        <h3>Bank Details</h3>
+        <div class="kv"><span class="k">Bank A/C No</span><span class="v">{{Record.emp_bank_acno || '—'}}</span></div>
+        <div class="kv"><span class="k">Bank Name</span><span class="v">{{Record.emp_bank_name || '—'}}</span></div>
+        <div class="kv"><span class="k">Branch</span><span class="v">{{Record.emp_bank_branch || '—'}}</span></div>
+        <div class="kv"><span class="k">IFSC Code</span><span class="v">{{Record.emp_ifsc_code || '—'}}</span></div>
+      </div>
+    </div>
+
+    <div class="prow">
+      <div class="pcard pcard-address">
+        <div class="addr-col">
+          <h3>Current Address</h3>
+          <div class="kv"><span class="k">Address</span><span class="v addr">{{Address('emp_local') || '—'}}</span></div>
+          <div class="kv"><span class="k">City</span><span class="v">{{Record.emp_local_city || '—'}}</span></div>
+          <div class="kv"><span class="k">State</span><span class="v">{{Record.emp_local_state_name || '—'}}</span></div>
+          <div class="kv"><span class="k">PIN Code</span><span class="v">{{Record.emp_local_pin || '—'}}</span></div>
+          <div class="kv"><span class="k">Country</span><span class="v">{{Record.emp_local_country_name || '—'}}</span></div>
+        </div>
+        <div class="addr-col">
+          <h3>Permanent Address</h3>
+          <div class="kv"><span class="k">Address</span><span class="v addr">{{Address('emp_home') || '—'}}</span></div>
+          <div class="kv"><span class="k">City</span><span class="v">{{Record.emp_home_city || '—'}}</span></div>
+          <div class="kv"><span class="k">State</span><span class="v">{{Record.emp_home_state_name || '—'}}</span></div>
+          <div class="kv"><span class="k">PIN Code</span><span class="v">{{Record.emp_home_pin || '—'}}</span></div>
+          <div class="kv"><span class="k">Country</span><span class="v">{{Record.emp_home_country_name || '—'}}</span></div>
+        </div>
+      </div>
+
+      <div class="pcard pcard-docs">
+        <h3>ID and Documents</h3>
+        <div class="kv"><span class="k">Aadhaar</span><span class="v">{{Record.emp_adhar_no || '—'}}</span></div>
+        <div class="kv"><span class="k">PAN</span><span class="v">{{Record.emp_pan || '—'}}</span></div>
+        <div class="kv"><span class="k">PF</span><span class="v">{{Record.emp_pfno || '—'}}</span></div>
+        <div class="kv"><span class="k">ESI No</span><span class="v">{{Record.emp_esino || '—'}}</span></div>
+        <div class="kv"><span class="k">UAN</span><span class="v">{{Record.emp_uan_no || '—'}}</span></div>
+      </div>
+    </div>
+  </div>
+</div>

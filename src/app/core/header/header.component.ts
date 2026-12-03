@@ -140,6 +140,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.router.navigate(['home'], { replaceUrl: true });
   }
 
+  openProfile() {
+    this.router.navigate(['hr/profile'], { queryParams: { appid: this.gs.appid, deviceid: this.gs.deviceId } });
+  }
+
   openNewSoftware() {
     let _url: string = this.gs.defaultValues.comp_newsoftware_url;
     _url = _url.replace("{APPID}", this.gs.appid)

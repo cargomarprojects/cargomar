@@ -25,6 +25,7 @@ import { IncentiveComponent } from './incentive/incentive.component';
 import { LoanReportComponent } from './loanreport/loanreport.component';
 import { TravelExpenseComponent } from './travelexp/travelexp.component';
 import { SalMasImportComponent } from './salarymaster/salmasimport.component';
+import { ProfileComponent } from './profile/profile.component';
 
 @NgModule({
   imports: [
@@ -55,7 +56,8 @@ import { SalMasImportComponent } from './salarymaster/salmasimport.component';
     IncentiveComponent,
     LoanReportComponent,
     TravelExpenseComponent,
-    SalMasImportComponent
+    SalMasImportComponent,
+    ProfileComponent
   ],
   providers: [
   ],

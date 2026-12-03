@@ -51,6 +51,10 @@ export class EmpService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Hr/Emp/GetRecord', SearchData, this.gs.headerparam2('authorized'));
   }
 
+  GetProfile(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Hr/Emp/GetProfile', SearchData, this.gs.headerparam2('authorized'));
+  }
+
   Save(Record: Emp) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Hr/Emp/Save', Record, this.gs.headerparam2('authorized'));
   }

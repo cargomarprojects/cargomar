@@ -12,10 +12,10 @@
             </div>
       <div class="userAccount">
         <span class="userAC" *ngIf="gs.IsAuthenticated"><i class="fa fa-user"></i><a
-            (click)="openNewSoftware()">{{gs.globalVariables.user_name}}</a></span>
-        <span class="userAC" *ngIf="gs.IsAuthenticated&&gs.defaultValues.comp_newsoftware_url"><i
-            (click)="openNewSoftware()" class="fa fa-address-card pointer"></i><a
-            (click)="openNewSoftware()">Profile</a></span>
+            (click)="openProfile()">{{gs.globalVariables.user_name}}</a></span>
+        <span class="userAC" *ngIf="gs.IsAuthenticated"><i
+            (click)="openProfile()" class="fa fa-address-card pointer"></i><a
+            (click)="openProfile()">Profile</a></span>
         <span class="userAC" *ngIf="gs.IsAuthenticated"><i class="fa fa-exchange"></i><a
             (click)="Logout('BRANCH')">Change
             Branch</a></span>

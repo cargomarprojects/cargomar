@@ -22,6 +22,7 @@ import { CommonDeductComponent } from './deduction/commondeduct.component';
 import { IncentiveComponent } from './incentive/incentive.component';
 import { LoanReportComponent } from './loanreport/loanreport.component';
 import { TravelExpenseComponent } from './travelexp/travelexp.component';
+import { ProfileComponent } from './profile/profile.component';
 
 const routes: Routes = [
   { path: 'emp', component: EmpComponent },
@@ -45,6 +46,7 @@ const routes: Routes = [
   { path: 'incentive', component: IncentiveComponent},
   { path: 'loanreport', component: LoanReportComponent},
   { path: 'travelexp', component: TravelExpenseComponent},
+  { path: 'profile', component: ProfileComponent },
 ];
 
 @NgModule({
