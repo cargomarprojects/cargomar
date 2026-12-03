@@ -327,3 +327,26 @@ li.nav-item {
 */
 
 
+
+/* Home page marquee in top bar */
+.marqueeWrap {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    margin: 0 20px;
+    color: #e0e0e0;
+    font-weight: 700;
+    font-size: 18px;
+}
+.marqueeText {
+    display: inline-block;
+    padding-left: 100%;
+    animation: marquee 15s linear infinite;
+}
+.marqueeWrap:hover .marqueeText {
+    animation-play-state: paused;
+}
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}

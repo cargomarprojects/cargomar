@@ -3,6 +3,7 @@ import { Routes, RouterModule } from '@angular/router';
 
 import { ParamComponent } from './param/param.component';
 import { SysParamComponent } from './sysparam/sysparam.component';
+import { MarqueeComponent } from './marquee/marquee.component';
 import { CustomerComponent } from './customer/customer.component';
 
 import { AddbookComponent } from './customer/addbook.component';
@@ -40,6 +41,7 @@ import { LlmDocComponent } from './llmdoc/llmdoc.component';
 const routes: Routes = [
     { path: 'param', component: ParamComponent },
     { path: 'sysparam', component: SysParamComponent },
+    { path: 'marquee', component: MarqueeComponent },
     { path: 'customer', component: CustomerComponent },
     { path: 'addbook', component: AddbookComponent },
     { path: 'settings', component: SettingsComponent },
