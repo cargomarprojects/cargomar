@@ -22,10 +22,10 @@ export class BonusComponent {
   InitCompleted: boolean = false;
   menu_record: any;
 
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   lock_record: boolean = false;
-  bRelived = false;
+  /// bRelived = false;
   bPrint: boolean = false;
   bAdmin: boolean = false;
   bDelete: boolean = false;
@@ -34,17 +34,17 @@ export class BonusComponent {
   bChanged: boolean;
   disableSave = true;
   loading = false;
-  allbranch: boolean = false;
-  currentTab = 'LIST';
+  /// allbranch: boolean = false;
+  /// currentTab = 'LIST';
   modal: any;
-  searchstring = '';
-  displaydata = this.gs.globalVariables.branch_code;
-  branch_code: string = '';
+  /// searchstring = '';
+  /// displaydata = this.gs.globalVariables.branch_code;
+  /// branch_code: string = '';
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
@@ -54,27 +54,27 @@ export class BonusComponent {
   jvno_ho = 0;
 
   porttype = 'PORT';
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
   SalDetails: any[] = [];
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
   // Array For Displaying List
-  RecordList: Bonusm[] = [];
+  /// RecordList: Bonusm[] = [];
   RecordList2: Bonusm[] = [];
   // Single Record for add/edit/view details
   Record: Bonusm = new Bonusm;
 
   constructor(
     private modalService: NgbModal,
-    private mainService: BonusService,
+    public ms: BonusService,
     private route: ActivatedRoute,
     public gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    // this.page_count = 0;
+    // this.page_rows = 30;
+    // this.page_current = 0;
     this.jvno = 0;
     this.jvno_ho = 0;
     this.jvdesc = '';
@@ -95,11 +95,24 @@ export class BonusComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    //new change start
+    this.ms.init(this.menuid, this.type);
+
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid)
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+    //new change end
   }
 
   InitComponent() {
-    this.branch_code = this.gs.globalVariables.branch_code;
-    this.displaydata = this.branch_code;
+    /// this.branch_code = this.gs.globalVariables.branch_code;
+    /// this.displaydata = this.branch_code;
     this.bPrint = false;
     this.bAdmin = false;
     this.bDelete = false;
@@ -115,12 +128,33 @@ export class BonusComponent {
       this.bDelete = this.menu_record.rights_delete;
     }
     this.InitLov();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
   }
 
   InitLov() {
@@ -129,17 +163,18 @@ export class BonusComponent {
 
   LovSelected(_Record: SearchTable) {
     if (_Record.controlname == "BRANCH") {
-      this.branch_code = _Record.code;
+      this.ms.state.branch_code = _Record.code;
     }
   }
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
       //this.currentTab = 'DETAILS';
@@ -148,10 +183,10 @@ export class BonusComponent {
       //this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -163,25 +198,25 @@ export class BonusComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
-    if (this.mode == "EDIT")
+    if (this.ms.state.mode == "EDIT")
       return this.disableSave;
   }
 
   // Query List Data
   List(_type: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (!this.gs.isBlank(this.BrLovMulti))
       this.BrLovMulti.Close();
 
-    if (this.branch_code.trim().length <= 0) {
-      this.ErrorMessage = "Branch Code Cannot Be Blank";
-      alert(this.ErrorMessage);
+    if (this.ms.state.branch_code.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "Branch Code Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -194,26 +229,27 @@ export class BonusComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       company_name: this.gs.globalVariables.comp_name,
-      branch_code: this.branch_code,
+      branch_code: this.ms.state.branch_code,
       year_code: this.gs.globalVariables.year_code,
       year_start_date: this.gs.globalVariables.year_start_date,
       year_end_date: this.gs.globalVariables.year_end_date,
       report_folder: this.gs.globalVariables.report_folder,
       folderid: this.gs.getGuid(),
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
-      brelived: this.bRelived,
-      allbranch: this.allbranch,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
+      brelived: this.ms.state.bRelived,
+      allbranch: this.ms.state.allbranch,
       login_branch_code: this.gs.globalVariables.branch_code
     };
 
-
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL' || _type == 'CSV' || _type == 'SUMMARY') {
@@ -224,10 +260,12 @@ export class BonusComponent {
             this.Downloadfile(response.filename3, response.filetype3, response.filedisplayname3);
         }
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
+          /// to save selected branches list to sevice(displaydata)
+          this.ms.state.displaydata = this.ms.state.branch_code;
           this.chkallselected = false;
           this.selectdeselect = false;
 
@@ -243,8 +281,8 @@ export class BonusComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
   Downloadfile(filename: string, filetype: string, filedisplayname: string) {
@@ -258,24 +296,24 @@ export class BonusComponent {
       pkid: Id
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: Bonusm) {
     this.Record = _Record;
     this.InitLov();
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.lock_record = true;
     if (this.Record.bon_edit_code.indexOf("{S}") >= 0)
       this.lock_record = false;
@@ -287,38 +325,38 @@ export class BonusComponent {
     if (!this.allvalid())
       return;
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record.bon_save_type = _type;
     this.Record._globalvariables = this.gs.globalVariables;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
         if (_type == "UPDATE-ALL") {
           alert('Save Complete');
-          for (let rec of this.RecordList) {
+          for (let rec of this.ms.state.RecordList) {
             rec.bon_paid_date = this.gs.ConvertDate2DisplayFormat(this.Record.bon_paid_date);
           }
         } else {
-          this.InfoMessage = "Save Complete";
-          this.mode = 'EDIT';
-          this.Record.rec_mode = this.mode;
-          alert(this.InfoMessage);
+          this.ms.state.InfoMessage = "Save Complete";
+          this.ms.state.mode = 'EDIT';
+          this.Record.rec_mode = this.ms.state.mode;
+          alert(this.ms.state.InfoMessage);
           this.RefreshList();
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     //if (this.Record.job_date.trim().length <= 0) {
     //  bret = false;
     //  sError = " | Job Date Cannot Be Blank";
@@ -341,18 +379,19 @@ export class BonusComponent {
 
 
     //if (bret === false)
-    //  this.ErrorMessage = sError;
+    //  this.ms.state.ErrorMessage = sError;
     if (bret) {
     }
     return bret;
   }
 
   RefreshList() {
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.bon_pkid == this.Record.bon_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.bon_pkid == this.Record.bon_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.bon_emp_code = this.Record.bon_emp_code;
@@ -456,8 +495,8 @@ export class BonusComponent {
     this.Record.bon_net_amount = this.gs.roundNumber(this.Record.bon_net_amount, 0);
   }
   Generate(_type: string, generatemodal: any) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (_type == 'SAVE') {
       if (this.RecordList2.length <= 0) {
         alert("No Records Found");
@@ -492,9 +531,9 @@ export class BonusComponent {
       bonempids: BonEmpids
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.Generate(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.Generate(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == "LIST") {
@@ -507,8 +546,8 @@ export class BonusComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -540,18 +579,18 @@ export class BonusComponent {
       user_code: this.gs.globalVariables.user_code,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.DeleteRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.DeleteRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList.splice(this.RecordList.findIndex(rec => rec.bon_pkid == _bon_pkid), 1);
+        this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.bon_pkid == _bon_pkid), 1);
         alert("Removed Successfully");
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -570,7 +609,7 @@ export class BonusComponent {
     this.loading = true;
 
     let SearchData = {
-      pkid: this.pkid,
+      pkid: this.ms.state.pkid,
       user_pkid: this.gs.globalVariables.user_pkid,
       user_code: this.gs.globalVariables.user_code,
       user_name: this.gs.globalVariables.user_name,
@@ -583,8 +622,8 @@ export class BonusComponent {
       report_folder: this.gs.globalVariables.report_folder
     };
 
-    this.ErrorMessage = '';
-    this.mainService.PostBonusJV(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.PostBonusJV(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.jvno = response.jvno;
@@ -599,8 +638,8 @@ export class BonusComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 

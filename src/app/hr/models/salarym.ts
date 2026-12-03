@@ -411,3 +411,66 @@ export const initialStatePayroll: iPayRollModel = {
   page_rows: 100,
   page_rowcount: 0
 }
+
+export interface iConsolPayrollModel {
+  // filter Values
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Salarym[];
+  Recorddet: SalDet;
+
+  InfoMessage: string;
+  ErrorMessage: string;
+  
+  prtype: string;
+  empregion: string;
+  salyear: number;
+  salmonth: number;
+  fromdate: string;
+  todate: string;
+  branch_code: string;
+  reporttype: string;
+  empstatus: string;
+
+  searchstring: string;
+  allbranch: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateConsolePayroll: iConsolPayrollModel = {
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  Recorddet: new SalDet(),
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  prtype: '',
+  empregion: '',
+  salyear : 0,
+  salmonth : 0,
+  fromdate: '',
+  todate: '',
+  branch_code: '',
+  reporttype: '',
+  empstatus: '',
+  searchstring: '',
+  allbranch: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 100,
+  page_rowcount: 0
+}

@@ -5,18 +5,18 @@
     <i *ngIf="loading" class="fa fa-spinner"></i>
   </div>
 </div>
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
   <div class="page-search">
     <div class="row">
       <div class="col-sm-4">
         <div class="form-group row">
           <label class="col-sm-2 col-form-label col-form-label-sm">Date</label>
           <div class="col-sm-4">
-            <app-date [inputdate]="attendancedate" (ValueChanged)="attendancedate=$event"></app-date>
+            <app-date [inputdate]="ms.state.attendancedate" (ValueChanged)="ms.state.attendancedate=$event"></app-date>
           </div>
           <label class="col-sm-2 col-form-label col-form-label-sm">Search</label>
           <div class="col-sm-4">
-            <input type="text" class="col form-control form-control-sm" name="Search" [(ngModel)]="searchstring"
+            <input type="text" class="col form-control form-control-sm" name="Search" [(ngModel)]="ms.state.searchstring"
               (blur)="OnBlur('searchstring')" />
           </div>
         </div>
@@ -25,14 +25,17 @@
         <div class="form-group row">
           <label class="col-sm-2 col-form-label col-form-label-sm">Sort By</label>
           <div class="col-sm-4">
-            <select class="form-control form-control-sm" [(ngModel)]="sort_colname">
+            <select class="form-control form-control-sm" [(ngModel)]="ms.state.sort_colname">
               <option [value]="'user_name'">NAME</option>
               <option [value]="'log_date'">DATE</option>
             </select>
           </div>
           <label *ngIf="bCompany" class="col-sm-2 col-form-label col-form-label-sm">Branch</label>
           <div *ngIf="bCompany" class="col-sm-4">
-            <app-autocomplete #BrLov [inputdata]="BRRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete>
+            <!-- <app-autocomplete #BrLov [inputdata]="BRRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+            <app-autocomplete3 [controlname]="'BRANCH'" [tabletype]="'BRANCH'"
+              [displaycolumn]="'CODE'" [displaydata]="ms.state.branch_code" (ValueChanged)="LovSelected($event)">
+            </app-autocomplete3>
           </div>
         </div>
       </div>
@@ -51,7 +54,7 @@
   </div>
 
   <div class="page-body table-responsive">
-    <table class="table  table-hover table-sm">
+    <table class="table  table-hover table-sm table-bordered table-striped">
       <thead class="page-body-thead">
         <tr>
           <th>BRANCH</th>
@@ -60,8 +63,8 @@
           <th>DATE</th>
         </tr>
       </thead>
-      <tbody class="page-body-tbody" *ngFor="let rec of RecordList">
-        <tr>
+      <tbody class="page-body-tbody">
+        <tr  *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
           <td>{{rec.audit_branch_code}}</td>
           <td>{{rec.audit_user_code}}</td>
           <td>{{rec.audit_type}}</td>
@@ -73,9 +76,9 @@
 </div>
 <br />
 <App-Wait [visible]="loading" [msg]="'Please Wait'"></App-Wait>
-<div *ngIf="InfoMessage" class="alert alert-success">
-  {{InfoMessage}}
+<div *ngIf="ms.state.InfoMessage" class="alert alert-success">
+  {{ms.state.InfoMessage}}
 </div>
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+  {{ms.state.ErrorMessage}}
 </div>

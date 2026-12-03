@@ -24,7 +24,7 @@ export class LeaveReqComponent {
   menu_record: any;
   approvalstatus: string = '';
 
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   sDisplayName: string = '';
   sToids: string = '';
@@ -36,12 +36,12 @@ export class LeaveReqComponent {
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
 
-  searchstring = '';
-  fromdate: string;
-  todate: string;
+  /// searchstring = '';
+  /// fromdate: string;
+  /// todate: string;
 
   levcaption1: string = "Full Day";
   levcaption2: string = "Half Day";
@@ -56,10 +56,10 @@ export class LeaveReqComponent {
   lev_sl_tkn = 0;
   lev_sl_bal = 0;
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  // page_count = 0;
+  // page_current = 0;
+  // page_rows = 0;
+  // page_rowcount = 0;
 
   lock_record: boolean = false;
   bChanged: boolean = false;
@@ -72,30 +72,30 @@ export class LeaveReqComponent {
   bEmail: boolean = false;
 
   porttype = 'PORT';
-  mail_date: string;
+  /// mail_date: string;
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
   // emp_status = "CONFIRMED";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
   // Array For Displaying List
-  RecordList: LeaveReq[] = [];
+  /// RecordList: LeaveReq[] = [];
   // Single Record for add/edit/view details
   Record: LeaveReq = new LeaveReq;
   EMPRECORD: SearchTable = new SearchTable();
 
   constructor(
     private modalService: NgbModal,
-    private mainService: LeaveReqService,
+    public ms: LeaveReqService,
     private route: ActivatedRoute,
     public gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 30;
+    /// this.page_current = 0;
     // URL Query Parameter
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -104,7 +104,7 @@ export class LeaveReqComponent {
         this.menuid = options.menuid;
         this.type = options.type;
         if (!gs.isBlank(options.id)) {
-          this.pkid = options.id;
+          this.ms.state.pkid = options.id;
         }
         this.InitComponent();
       }
@@ -116,11 +116,20 @@ export class LeaveReqComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    //new change start
+    this.ms.init(this.menuid, this.type);
 
-  }
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
 
-  ngAfterViewInit() {
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid);
 
+    //new change end
   }
 
   InitComponent() {
@@ -128,9 +137,9 @@ export class LeaveReqComponent {
     this.bAdmin = false;
     this.bCompany = false;
     this.bEmail = false;
-    this.fromdate = this.gs.globalVariables.year_start_date;
-    this.todate = this.gs.defaultValues.today;
-    this.mail_date = this.todate;
+    /// this.fromdate = this.gs.globalVariables.year_start_date;
+    /// this.todate = this.gs.defaultValues.today;
+    /// this.mail_date = this.todate;
     this.menu_record = this.gs.getMenu(this.menuid);
     if (this.menu_record) {
       this.title = this.menu_record.menu_name;
@@ -156,6 +165,27 @@ export class LeaveReqComponent {
     this.sub.unsubscribe();
   }
 
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
+  }
+
   LoadCombo() {
 
     //this.loading = true;
@@ -165,9 +195,9 @@ export class LeaveReqComponent {
     //  branch_code: this.gs.globalVariables.branch_code
     //};
 
-    //this.ErrorMessage = '';
-    //this.InfoMessage = '';
-    //this.mainService.LoadDefault(SearchData)
+    //this.ms.state.ErrorMessage = '';
+    //this.ms.state.InfoMessage = '';
+    //this.ms.LoadDefault(SearchData)
     //  .subscribe(response => {
     //    this.loading = false;
     //    this.StatusList = response.statuslist;
@@ -176,13 +206,16 @@ export class LeaveReqComponent {
     //  },
     //  error => {
     //    this.loading = false;
-    //    this.ErrorMessage = this.gs.getError(error);
+    //    this.ms.state.ErrorMessage = this.gs.getError(error);
     //  });
-    if (this.type == 'EMAIL-APPROVAL') {
-      this.ActionHandler('EDIT', this.pkid)
-    } else {
-      this.List("NEW");
-    }
+
+    /// edit: sourav v 03/12/2026
+    /// reason: remarked since email-approval menu not used and to load add/edit/list screen saved in service
+    /// if (this.type == 'EMAIL-APPROVAL') {
+    ///   this.ActionHandler('EDIT', this.pkid)
+    /// } else {
+    ///   this.List("NEW");
+    /// }
   }
 
 
@@ -215,25 +248,26 @@ export class LeaveReqComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
       this.GetLeaveStatus("LOV");
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -245,11 +279,11 @@ export class LeaveReqComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
-    if (this.mode == "EDIT")
+    if (this.ms.state.mode == "EDIT")
       return this.disableSave;
   }
 
@@ -257,7 +291,7 @@ export class LeaveReqComponent {
   List(_type: string) {
 
     if (_type == "MAIL") {
-      if (this.gs.isBlank(this.mail_date)) {
+      if (this.gs.isBlank(this.ms.state.mail_date)) {
         alert('Mailing Date Cannot be Blank');
         return;
       }
@@ -270,28 +304,30 @@ export class LeaveReqComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       user_code: this.gs.globalVariables.user_code,
       emp_code: this.gs.globalVariables.emp_code,
       emp_id: this.gs.globalVariables.emp_id,
-      fromdate: this.fromdate,
-      todate: this.todate,
+      fromdate: this.ms.state.fromdate,
+      todate: this.ms.state.todate,
       is_admin: this.bAdmin,
       is_company: this.bCompany,
       report_folder: this.gs.globalVariables.report_folder,
-      lev_mail_date: this.mail_date,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      lev_mail_date: this.ms.state.mail_date,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
@@ -301,25 +337,25 @@ export class LeaveReqComponent {
             alert(response.msg);
         }
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
   Downloadfile(filename: string, filetype: string, filedisplayname: string) {
     this.gs.DownloadFile(this.gs.globalVariables.report_folder, filename, filetype, filedisplayname);
   }
   NewRecord() {
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.Record = new LeaveReq();
-    this.Record.lr_pkid = this.pkid;
+    this.Record.lr_pkid = this.ms.state.pkid;
     this.Record.lr_emp_id = this.gs.globalVariables.emp_id;
     this.Record.lr_emp_code = this.gs.globalVariables.emp_code;
     this.Record.lr_emp_name = this.gs.globalVariables.emp_name;
@@ -348,7 +384,7 @@ export class LeaveReqComponent {
     this.Record.lr_type = 'LEAVE';
     this.Record.lr_cancelled = false;
     this.InitLov();
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.lev_pl_tkn = 0;
     this.lev_pl_bal = 0;
     this.lev_cl_tkn = 0;
@@ -364,23 +400,23 @@ export class LeaveReqComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: LeaveReq) {
     this.Record = _Record;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.InitLov();
     this.EMPRECORD.id = this.Record.lr_emp_id;
     this.EMPRECORD.code = this.Record.lr_emp_code;
@@ -410,26 +446,26 @@ export class LeaveReqComponent {
         return;
     }
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record.lr_cancelled = _isLevCancel;
     this.Record._globalvariables = this.gs.globalVariables;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
         if (_isLevCancel)
-          this.InfoMessage = "Leave Cancelled";
+          this.ms.state.InfoMessage = "Leave Cancelled";
         else
-          this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+          this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
-        alert(this.InfoMessage);
+        alert(this.ms.state.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -438,8 +474,8 @@ export class LeaveReqComponent {
     let bret: boolean = true;
     let _num = 0;
     let _num2 = 0;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (this.gs.isBlank(this.Record.lr_emp_id)) {
       bret = false;
       sError += "\n\r | Emplyoee Cannot Be Blank";
@@ -491,18 +527,19 @@ export class LeaveReqComponent {
     }
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
   }
 
   RefreshList() {
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.lr_pkid == this.Record.lr_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.lr_pkid == this.Record.lr_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.lr_emp_code = this.Record.lr_emp_code;
@@ -623,9 +660,9 @@ export class LeaveReqComponent {
       type: _type
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetLeaveStatus(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetLeaveStatus(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.lev_pl_tkn = response.lev_pl_tkn;
@@ -642,13 +679,13 @@ export class LeaveReqComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   ModifiedRecords(params: any) {
-    var REC = this.RecordList.find(rec => rec.lr_pkid == params.sid);
+    var REC = this.ms.state.RecordList.find(rec => rec.lr_pkid == params.sid);
     if (REC != null) {
       REC.lr_approved_by = params.approved_by;
       REC.lr_sanctioned_by = params.sanctioned_by;
@@ -676,9 +713,9 @@ export class LeaveReqComponent {
       year_id: this.gs.globalVariables.year_pkid,
       hostname: window.location.protocol + "//" + window.location.host
     };
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.MailLeaveRequest(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.MailLeaveRequest(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (response.mailmsg)
@@ -689,14 +726,14 @@ export class LeaveReqComponent {
           // this.sSubject = response.subject;
           // this.sHtml = response.message;
           // this.open(_mailreq);
-          this.InfoMessage = response.mailmsg;
-          alert(this.InfoMessage);
+          this.ms.state.InfoMessage = response.mailmsg;
+          alert(this.ms.state.InfoMessage);
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
