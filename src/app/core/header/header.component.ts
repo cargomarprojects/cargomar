@@ -36,6 +36,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }, 5 * 60 * 1000);
   }
 
+
+
   ngOnDestroy() {
     if (this.marqueeTimer)
       clearInterval(this.marqueeTimer);

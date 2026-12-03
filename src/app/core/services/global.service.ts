@@ -36,7 +36,7 @@ export class GlobalService {
 
   public Topbar_Email = "";
   public Topbar_Mob = "";
-  public Topbar_Marquee = "Welcome to Cargoserve Online - replace this text with your announcement";
+  public Topbar_Marquee = "Welcome to Cargoserve Online";
 
   public software_version_string: string = '1.825';
 
@@ -1239,11 +1239,11 @@ export class GlobalService {
     if (_comp_code == 'DVT') {
       this.Topbar_Email = 'info@divitsoftlabs.com';
       this.Topbar_Mob = '+91-484-4131606';
-      this.Topbar_Marquee = 'Welcome to Divit Softlabs - replace this text with your announcement';
+      this.Topbar_Marquee = 'Welcome to Cargoserve Online';
     } else {
       this.Topbar_Email = 'softwaresupport@cargomar.in';
       this.Topbar_Mob = '+91-484-4131600';
-      this.Topbar_Marquee = 'Welcome to Cargoserve Online - replace this text with your announcement';
+      this.Topbar_Marquee = 'Welcome to Cargoserve Online';
     }
   }
 
