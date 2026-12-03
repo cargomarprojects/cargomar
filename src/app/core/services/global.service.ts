@@ -36,6 +36,7 @@ export class GlobalService {
 
   public Topbar_Email = "";
   public Topbar_Mob = "";
+  public Topbar_Marquee = "Welcome to Cargoserve Online";
 
   public software_version_string: string = '1.825';
 
@@ -623,6 +624,7 @@ export class GlobalService {
 
       this.InitdefaultValues();
       this.setTopbarContact(this.globalVariables.comp_code);
+      this.LoadMarquee();
       this.InitdefaultValues2(response.settings);
 
       //Air Export Job Default Loading
@@ -1217,13 +1219,31 @@ export class GlobalService {
       return false;
   };
 
+  // Loads the marquee text saved from the Marquee master screen; hard-coded text stays as fallback
+  public LoadMarquee() {
+    const SearchData = { company_code: this.globalVariables.comp_code };
+    this.http2.post<any>(this.baseUrl + '/api/Master/Marquee/GetText', SearchData, this.headerparam2('authorized')).subscribe(response => {
+      const rec = response.record;
+      if (!rec)
+        return;
+      if (rec.mq_active == 'N')
+        this.Topbar_Marquee = '';
+      else if (rec.mq_text)
+        this.Topbar_Marquee = rec.mq_text;
+    }, error => {
+      // Keep the default text if the marquee cannot be loaded
+    });
+  }
+
   public setTopbarContact(_comp_code: string) {
     if (_comp_code == 'DVT') {
       this.Topbar_Email = 'info@divitsoftlabs.com';
       this.Topbar_Mob = '+91-484-4131606';
+      this.Topbar_Marquee = 'Welcome to Cargoserve Online';
     } else {
       this.Topbar_Email = 'softwaresupport@cargomar.in';
       this.Topbar_Mob = '+91-484-4131600';
+      this.Topbar_Marquee = 'Welcome to Cargoserve Online';
     }
   }
 

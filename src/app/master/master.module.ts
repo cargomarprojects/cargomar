@@ -7,6 +7,7 @@ import { MasterComponent } from './master.component';
 import { ParamComponent } from './param/param.component';
 
 import { SysParamComponent } from './sysparam/sysparam.component';
+import { MarqueeComponent } from './marquee/marquee.component';
 
 import { CustomerComponent } from './customer/customer.component';
 
@@ -62,6 +63,7 @@ import { LlmDocComponent } from './llmdoc/llmdoc.component';
     MasterComponent,
     ParamComponent,
     SysParamComponent,
+    MarqueeComponent,
     CustomerComponent,
     AddbookComponent,
     AddressmComponent,

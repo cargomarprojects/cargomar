@@ -1,5 +1,5 @@
 import { HttpParams } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { letProto } from 'rxjs/operator/let';
 
@@ -13,7 +13,7 @@ import { LoginService } from '../services/login.service';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css']
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
   public isNavbarCollapsed = true;
   public gs: GlobalService;
   title = "Pls Login";
@@ -25,6 +25,24 @@ export class HeaderComponent {
     private loginservice: LoginService) {
     this.gs = gs1;
   }
+
+  private marqueeTimer: any;
+
+  ngOnInit() {
+    // Refresh the marquee text every 5 minutes so changes reach users who are already logged in
+    this.marqueeTimer = setInterval(() => {
+      if (this.gs.IsAuthenticated)
+        this.gs.LoadMarquee();
+    }, 5 * 60 * 1000);
+  }
+
+
+
+  ngOnDestroy() {
+    if (this.marqueeTimer)
+      clearInterval(this.marqueeTimer);
+  }
+
 
   LoadPage(rec: Menum) {
     let _replaceurl: boolean = true;
