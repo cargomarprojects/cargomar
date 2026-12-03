@@ -28,3 +28,53 @@ export class Bonusm {
   rec_mode: string;
   _globalvariables: GlobalVariables;
 }
+
+export interface iBonusmModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Bonusm[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  searchstring: string;
+  displaydata: string;
+  branch_code: string;
+  bRelived: boolean;
+  allbranch: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iBonusmModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+  displaydata: '',
+  branch_code: '',
+  bRelived: false,
+  allbranch: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}

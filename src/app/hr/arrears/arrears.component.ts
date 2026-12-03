@@ -29,21 +29,21 @@ export class ArrearsComponent {
   bChanged: boolean;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// searchstring = '';
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
 
   porttype = 'PORT';
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
   fromdate = "";
   todate = "";
@@ -51,22 +51,22 @@ export class ArrearsComponent {
 
   EMPRECORD: SearchTable = new SearchTable();
   SalDetails: any[] = [];
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
   // Array For Displaying List
-  RecordList: Arrearsm[] = [];
+  /// RecordList: Arrearsm[] = [];
   // Single Record for add/edit/view details
   Record: Arrearsm = new Arrearsm;
-  Recorddet: ArrDet = new ArrDet;
+  /// Recorddet: ArrDet = new ArrDet;
 
   constructor(
-    private mainService: ArrearsService,
+    public ms: ArrearsService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 30;
+    /// this.page_current = 0;
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -84,6 +84,19 @@ export class ArrearsComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    //new change start
+    this.ms.init(this.menuid, this.type);
+
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid)
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+    //new change end
   }
 
   InitComponent() {
@@ -91,12 +104,33 @@ export class ArrearsComponent {
     if (this.menu_record)
       this.title = this.menu_record.menu_name;
     this.InitLov();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
   }
 
   InitLov() {
@@ -118,25 +152,27 @@ export class ArrearsComponent {
   }
 
   //function for handling LIST/NEW/EDIT Buttons
-  ActionHandler(action: string, id: string, empid: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+  // ActionHandler(action: string, id: string, empid: string) {
+    ActionHandler(action: string, id: string) {
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -147,16 +183,16 @@ export class ArrearsComponent {
     let SearchData = {
       pkid: ''
     };
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.NewRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.NewRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.Record = response.record;
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
         });
   }
   ResetControls() {
@@ -166,11 +202,11 @@ export class ArrearsComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
-    if (this.mode == "EDIT")
+    if (this.ms.state.mode == "EDIT")
       return this.disableSave;
   }
 
@@ -181,33 +217,35 @@ export class ArrearsComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       from_date:'',
       to_date:'',
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
       category: 'MASTER'
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
-        this.page_count = response.page_count;
-        this.page_current = response.page_current;
-        this.page_rowcount = response.page_rowcount;
-        this.Recorddet = response.record;
+        this.ms.state.RecordList = response.list;
+        this.ms.state.page_count = response.page_count;
+        this.ms.state.page_current = response.page_current;
+        this.ms.state.page_rowcount = response.page_rowcount;
+        this.ms.state.Recorddet = response.record;
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
         });
   }
 
@@ -220,23 +258,23 @@ export class ArrearsComponent {
       category:'MASTER'
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
         });
   }
 
   LoadData(_Record: Arrearsm) {
     this.Record = _Record;
     this.InitLov();
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
    this.EMPRECORD.id= this.Record.arr_emp_id  ;
    this.EMPRECORD.code = this.Record.arr_emp_code ;
@@ -249,28 +287,28 @@ export class ArrearsComponent {
     if (!this.allvalid())
       return;
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record._globalvariables = this.gs.globalVariables;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     //if (this.Record.job_date.trim().length <= 0) {
     //  bret = false;
     //  sError = " | Job Date Cannot Be Blank";
@@ -292,7 +330,7 @@ export class ArrearsComponent {
     //}
 
     //if (bret === false)
-    //  this.ErrorMessage = sError;
+    //  this.ms.state.ErrorMessage = sError;
     if (bret) {
       this.Record.a01 = this.Record.DetList[0].e_amt1; this.Record.a13 = this.Record.DetList[0].e_amt2;
       this.Record.a02 = this.Record.DetList[1].e_amt1; this.Record.a14 = this.Record.DetList[1].e_amt2;
@@ -325,11 +363,12 @@ export class ArrearsComponent {
   }
 
   RefreshList() {
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.arr_pkid == this.Record.arr_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.arr_pkid == this.Record.arr_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       // REC.sal_emp_code = this.Record.sal_emp_code;

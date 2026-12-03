@@ -24,40 +24,40 @@ export class AttendanceRegComponent {
   bCompany: boolean = false;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  sort_colname: string = 'log_date';
-  searchstring = '';
-  attendancedate = '';
+  /// sort_colname: string = 'log_date';
+  /// searchstring = '';
+  /// attendancedate = '';
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
-  branch_code: string;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
+  /// branch_code: string;
   modal: any;
   sub: any;
   urlid: string;
 
-  ErrorMessage = "";
-  InfoMessage = "";
-  BRRECORD: SearchTable = new SearchTable();
-  mode = '';
-  pkid = '';
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
+  /// BRRECORD: SearchTable = new SearchTable();
+  /// mode = '';
+  /// pkid = '';
   // Array For Displaying List
-  RecordList: Auditlog[] = [];
+  /// RecordList: Auditlog[] = [];
   // Single Record for add/edit/view details
   Record: Auditlog = new Auditlog;
 
   constructor(
     private modalService: NgbModal,
-    private mainService: AttendanceRegService,
+    public ms: AttendanceRegService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 30;
+    /// this.page_current = 0;
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -75,13 +75,14 @@ export class AttendanceRegComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
     this.bPrint = false;
     this.bAdmin = false;
     this.bCompany = false;
-    this.branch_code = this.gs.globalVariables.branch_code;
+    /// this.branch_code = this.gs.globalVariables.branch_code;
     this.menu_record = this.gs.getMenu(this.menuid);
     if (this.menu_record) {
       this.title = this.menu_record.menu_name;
@@ -93,8 +94,8 @@ export class AttendanceRegComponent {
         this.bPrint = true;
     }
     this.InitLov();
-    this.attendancedate = this.gs.defaultValues.today.trim();
-    this.sort_colname = "log_date";
+    /// this.attendancedate = this.gs.defaultValues.today.trim();
+    /// this.sort_colname = "log_date";
   }
 
   // Destroy Will be called when this component is closed
@@ -102,31 +103,52 @@ export class AttendanceRegComponent {
     this.sub.unsubscribe();
   }
 
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
+  }
+
   InitLov() {
-    this.BRRECORD = new SearchTable();
-    this.BRRECORD.controlname = "BRANCH";
-    this.BRRECORD.displaycolumn = "CODE";
-    this.BRRECORD.type = "BRANCH";
-    this.BRRECORD.id = "";
-    this.BRRECORD.code = this.gs.globalVariables.branch_code;
+    /// this.BRRECORD = new SearchTable();
+    /// this.BRRECORD.controlname = "BRANCH";
+    /// this.BRRECORD.displaycolumn = "CODE";
+    /// this.BRRECORD.type = "BRANCH";
+    /// this.BRRECORD.id = "";
+    /// this.BRRECORD.code = this.gs.globalVariables.branch_code;
   }
 
   LovSelected(_Record: SearchTable) {
     // Company Settings
     if (_Record.controlname == "BRANCH") {
-      this.branch_code = _Record.code;
+      this.ms.state.branch_code = _Record.code;
     }
   }
 
   // Query List Data
   List(_type: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    if (this.attendancedate.trim().length <= 0) {
-      this.ErrorMessage += " | Date Cannot be Blank";
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    if (this.ms.state.attendancedate.trim().length <= 0) {
+      this.ms.state.ErrorMessage += " | Date Cannot be Blank";
     }
-    if (this.ErrorMessage.length > 0) {
-      alert(this.ErrorMessage);
+    if (this.ms.state.ErrorMessage.length > 0) {
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -134,41 +156,43 @@ export class AttendanceRegComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
-      sort_colname: this.sort_colname,
-      attendancedate: this.attendancedate,
+      searchstring: this.ms.state.searchstring.toUpperCase(),
+      sort_colname: this.ms.state.sort_colname,
+      attendancedate: this.ms.state.attendancedate,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       report_folder: this.gs.globalVariables.report_folder,
       branch_region: this.gs.defaultValues.pf_br_region,
       folderid: this.gs.getGuid(),
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
     if (this.bCompany) {
-      SearchData.branch_code = this.branch_code;
+      SearchData.branch_code = this.ms.state.branch_code;
     }
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
+          this.ms.state.RecordList = response.list;
         }
 
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -178,8 +202,8 @@ export class AttendanceRegComponent {
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     // if (this.Record.job_date.trim().length <= 0) {
     //  bret = false;
     //  sError = " | Job Date Cannot Be Blank";
@@ -221,12 +245,13 @@ export class AttendanceRegComponent {
     //}
 
     if (field == 'searchstring') {
-      this.searchstring = this.searchstring.toUpperCase();
+      this.ms.state.searchstring = this.ms.state.searchstring.toUpperCase();
     }
 
   }
   OnChange(field: string) {
-    this.RecordList = null;
+    /// this.RecordList = null;
+    this.ms.state.RecordList = [];
   }
 
   Close() {

@@ -28,57 +28,57 @@ export class ConsolPayrollComponent {
   bChanged: boolean;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
-  selectedRowIndex = 0;
-  searchstring = '';
+  /// currentTab = 'LIST';
+  /// selectedRowIndex = 0;
+  /// searchstring = '';
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   modal: any;
   sub: any;
   urlid: string;
 
-  branch_code: string;
+  /// branch_code: string;
   bCompany = false;
-  salyear = 0;
-  salmonth = 0;
+  /// salyear = 0;
+  /// salmonth = 0;
   bSalarySheet = false;
   bBranchSummary = false;
   bSalesIncentive = false;
   bDetails = false;
 
-  fromdate: string = '';
-  todate: string = '';
+  /// fromdate: string = '';
+  /// todate: string = '';
 
-  reporttype = "FORMAT1";
-  empstatus = "BOTH";
-  ErrorMessage = "";
-  InfoMessage = "";
-  empregion = "ALL";
-  prtype = "PAY ROLL";
+  /// reporttype = "FORMAT1";
+  /// empstatus = "BOTH";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
+  /// empregion = "ALL";
+  /// prtype = "PAY ROLL";
 
-  mode = '';
-  pkid = '';
-  BRRECORD: SearchTable = new SearchTable();
+  /// mode = '';
+  /// pkid = '';
+  /// BRRECORD: SearchTable = new SearchTable();
   // Array For Displaying List
-  RecordList: Salarym[] = [];
+  /// RecordList: Salarym[] = [];
 
   // Single Record for add/edit/view details
   Record: Salarym = new Salarym;
-  Recorddet: SalDet = new SalDet;
+  /// Recorddet: SalDet = new SalDet;
 
   constructor(
     private modalService: NgbModal,
-    private mainService: ConsolPayrollService,
+    public ms: ConsolPayrollService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 30;
+    /// this.page_current = 0;
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
       if (params["parameter"] != "") {
@@ -96,16 +96,17 @@ export class ConsolPayrollComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
-    this.fromdate = this.gs.defaultValues.today;
-    this.todate = this.gs.defaultValues.today;
-    this.branch_code = this.gs.globalVariables.branch_code;
-    this.reporttype = 'FORMAT1';
-    this.empstatus = 'BOTH';
-    this.empregion = 'ALL';
-    this.prtype = 'PAY ROLL'
+    /// this.fromdate = this.gs.defaultValues.today;
+    /// this.todate = this.gs.defaultValues.today;
+    /// this.branch_code = this.gs.globalVariables.branch_code;
+    /// this.reporttype = 'FORMAT1';
+    /// this.empstatus = 'BOTH';
+    /// this.empregion = 'ALL';
+    /// this.prtype = 'PAY ROLL'
     this.bRemove = true;
     this.bPrint = false;
     this.bAdmin = false;
@@ -121,11 +122,11 @@ export class ConsolPayrollComponent {
         this.bPrint = true;
     }
     this.InitLov();
-    if (this.gs.defaultValues.today.trim() != "") {
-      var tempdt = this.gs.defaultValues.today.split('-');
-      this.salyear = +tempdt[0];
-      this.salmonth = +tempdt[1];
-    }
+    /// if (this.gs.defaultValues.today.trim() != "") {
+    ///   var tempdt = this.gs.defaultValues.today.split('-');
+    ///   this.salyear = +tempdt[0];
+    ///   this.salmonth = +tempdt[1];
+    /// }
   }
 
   // Destroy Will be called when this component is closed
@@ -133,53 +134,74 @@ export class ConsolPayrollComponent {
     this.sub.unsubscribe();
   }
 
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
+  }
+
   InitLov() {
-    this.BRRECORD = new SearchTable();
-    this.BRRECORD.controlname = "BRANCH";
-    this.BRRECORD.displaycolumn = "CODE";
-    this.BRRECORD.type = "BRANCH";
-    this.BRRECORD.id = "";
-    this.BRRECORD.code = this.gs.globalVariables.branch_code;
+    /// this.BRRECORD = new SearchTable();
+    /// this.BRRECORD.controlname = "BRANCH";
+    /// this.BRRECORD.displaycolumn = "CODE";
+    /// this.BRRECORD.type = "BRANCH";
+    /// this.BRRECORD.id = "";
+    /// this.BRRECORD.code = this.gs.globalVariables.branch_code;
   }
 
   LovSelected(_Record: SearchTable) {
     // Company Settings
     if (_Record.controlname == "BRANCH") {
-      this.branch_code = _Record.code;
+      this.ms.state.branch_code = _Record.code;
     }
   }
   // Query List Data
   List(_type: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    if (this.prtype === 'PAY ROLL') {
-      if (this.salyear <= 0) {
-        this.ErrorMessage += " | Invalid Year";
-      } else if (this.salyear < 100) {
-        this.ErrorMessage += " | YEAR FORMAT : - YYYY ";
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    if (this.ms.state.prtype === 'PAY ROLL') {
+      if (this.ms.state.salyear <= 0) {
+        this.ms.state.ErrorMessage += " | Invalid Year";
+      } else if (this.ms.state.salyear < 100) {
+        this.ms.state.ErrorMessage += " | YEAR FORMAT : - YYYY ";
       }
-      if (this.salmonth <= 0 || this.salmonth > 12) {
-        this.ErrorMessage += " | Invalid Month";
+      if (this.ms.state.salmonth <= 0 || this.ms.state.salmonth > 12) {
+        this.ms.state.ErrorMessage += " | Invalid Month";
       }
     }
 
     if (this.bSalarySheet && this.bBranchSummary) {
-      this.ErrorMessage += " | Please select either Salary Sheet or Branch Summary and Continue.....";
+      this.ms.state.ErrorMessage += " | Please select either Salary Sheet or Branch Summary and Continue.....";
     }
 
-    if (this.bSalarySheet && this.prtype != 'PAY ROLL') {
-      this.ErrorMessage += " | To print Salary Sheet Please select type as Month Wise and Continue.....";
+    if (this.bSalarySheet && this.ms.state.prtype != 'PAY ROLL') {
+      this.ms.state.ErrorMessage += " | To print Salary Sheet Please select type as Month Wise and Continue.....";
     }
 
-    if (this.bBranchSummary && this.prtype != 'PAY ROLL') {
-      this.ErrorMessage += " | To print Branch Summary Please select type as Month Wise and Continue.....";
+    if (this.bBranchSummary && this.ms.state.prtype != 'PAY ROLL') {
+      this.ms.state.ErrorMessage += " | To print Branch Summary Please select type as Month Wise and Continue.....";
     }
 
-    if (this.bSalesIncentive && this.prtype != 'CONSOL PAY ROLL') {
-      this.ErrorMessage += " | To print Sales Incentive Please select type as Period Wise and Continue.....";
+    if (this.bSalesIncentive && this.ms.state.prtype != 'CONSOL PAY ROLL') {
+      this.ms.state.ErrorMessage += " | To print Sales Incentive Please select type as Period Wise and Continue.....";
     }
-    if (this.ErrorMessage.length > 0) {
-      alert(this.ErrorMessage);
+    if (this.ms.state.ErrorMessage.length > 0) {
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -187,52 +209,54 @@ export class ConsolPayrollComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
-      salmonth: this.salmonth,
-      salyear: this.salyear,
-      reporttype: this.reporttype,
-      empstatus: this.empstatus,
-      empregion: this.empregion,
-      prtype: this.prtype,
+      searchstring: this.ms.state.searchstring.toUpperCase(),
+      salmonth: this.ms.state.salmonth,
+      salyear: this.ms.state.salyear,
+      reporttype: this.ms.state.reporttype,
+      empstatus: this.ms.state.empstatus,
+      empregion: this.ms.state.empregion,
+      prtype: this.ms.state.prtype,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       report_folder: this.gs.globalVariables.report_folder,
       branch_region: this.gs.defaultValues.pf_br_region,
       folderid: this.gs.getGuid(),
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
       bsalarysheet: this.bSalarySheet,
       bbranchsummary: this.bBranchSummary,
-      fromdate: this.fromdate,
-      todate: this.todate,
+      fromdate: this.ms.state.fromdate,
+      todate: this.ms.state.todate,
       bsalesincentive: this.bSalesIncentive,
       bdetails: this.bDetails
     };
 
     if (this.bCompany) {
-      SearchData.branch_code = this.branch_code;
+      SearchData.branch_code = this.ms.state.branch_code;
     }
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.Recorddet = response.record;
-          this.RecordList = response.list;
+          this.ms.state.Recorddet = response.record;
+          this.ms.state.RecordList = response.list;
         }
 
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -242,8 +266,8 @@ export class ConsolPayrollComponent {
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     // if (this.Record.job_date.trim().length <= 0) {
     //  bret = false;
     //  sError = " | Job Date Cannot Be Blank";
@@ -280,7 +304,7 @@ export class ConsolPayrollComponent {
     //   this.FindNetAmt();
     // }
     if (field == 'searchstring') {
-      this.searchstring = this.searchstring.toUpperCase();
+      this.ms.state.searchstring = this.ms.state.searchstring.toUpperCase();
     }
   }
   OnChange(field: string) {
@@ -288,8 +312,9 @@ export class ConsolPayrollComponent {
     this.bBranchSummary = false;
     this.bSalesIncentive = false;
     this.bDetails = false;
-    this.RecordList = null;
-    this.searchstring = '';
+    /// this.ms.state.RecordList = null;
+    this.ms.state.RecordList = [];
+    this.ms.state.searchstring = '';
   }
 
   Close() {
