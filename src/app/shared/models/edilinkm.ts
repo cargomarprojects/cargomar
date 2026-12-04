@@ -15,6 +15,7 @@ export class EdiLinkm {
   targetdesc: string;
 
   tablename: string;
+  rec_created_by: string;
 
   branchcode: string;
   rec_branch_code: string;
