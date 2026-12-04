@@ -19,54 +19,54 @@ export class DeductmComponent {
     @Input() type: string = '';
     InitCompleted: boolean = false;
     menu_record: any;
-    selectedRowIndex = 0;
+    /// selectedRowIndex = 0;
 
-    bpending: boolean = false;
-    bmonthlydeduction: boolean = false;
+    /// bpending: boolean = false;
+    /// bmonthlydeduction: boolean = false;
     public hidemondeductList: boolean = false;
     bChanged: boolean;
     disableSave = true;
     loading = false;
-    currentTab = 'LIST';
+    /// currentTab = 'LIST';
     bPrint: boolean = false;
-    searchstring = '';
+    /// searchstring = '';
     searchstring2 = '';
 
-    page_count = 0;
-    page_current = 0;
-    page_rows = 0;
-    page_rowcount = 0;
+    /// page_count = 0;
+    /// page_current = 0;
+    /// page_rows = 0;
+    /// page_rowcount = 0;
 
     sub: any;
     urlid: string;
     lock_record: boolean = false;
     modal: any;
 
-    ErrorMessage = "";
-    InfoMessage = "";
+    /// ErrorMessage = "";
+    /// InfoMessage = "";
     emp_id: string = '';
     emp_code: string = '';
     emp_name: string = '';
     salyear: number;
     salmonth: number;
 
-    mode = '';
-    pkid = '';
+    /// mode = '';
+    /// pkid = '';
     // Array For Displaying List
-    RecordList: Deductm[] = [];
+    /// RecordList: Deductm[] = [];
     // Single Record for add/edit/view details
     RecordList2: Deductm[] = [];
     EMPRECORD: SearchTable = new SearchTable();
 
     constructor(
         private modalService: NgbModal,
-        private mainService: DeductmService,
+        public ms: DeductmService,
         private route: ActivatedRoute,
         private gs: GlobalService
     ) {
-        this.page_count = 0;
-        this.page_rows = 30;
-        this.page_current = 0;
+        /// this.page_count = 0;
+        /// this.page_rows = 30;
+        /// this.page_current = 0;
         // URL Query Parameter 
         this.sub = this.route.queryParams.subscribe(params => {
             if (params["parameter"] != "") {
@@ -84,6 +84,19 @@ export class DeductmComponent {
         if (!this.InitCompleted) {
             this.InitComponent();
         }
+        //new change start
+        this.ms.init(this.menuid, this.type);
+
+        if (this.ms.state.mode == "ADD")
+        this.ActionHandler('LIST', '', '');
+        else if (this.ms.state.mode == "EDIT")
+        this.ActionHandler('LIST', '', '');
+
+        if(!this.ms.state.Initialized){
+            this.List('NEW');
+            this.ms.state.Initialized = true;
+        }
+        //new change end
     }
 
     InitComponent() {
@@ -100,12 +113,33 @@ export class DeductmComponent {
             this.salyear = +tempdt[0];
             this.salmonth = +tempdt[1];
         }
-        this.List("NEW");
+        /// this.List("NEW");
     }
 
     // Destroy Will be called when this component is closed
     ngOnDestroy() {
         this.sub.unsubscribe();
+    }
+
+    /// for restore selected row in list
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+            this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+            row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+            });
+        }
     }
 
     InitLov() {
@@ -130,28 +164,29 @@ export class DeductmComponent {
 
     //function for handling LIST/NEW/EDIT Buttons
     ActionHandler(action: string, id: string, _deductm: any) {
-        this.ErrorMessage = '';
-        this.InfoMessage = '';
+        this.ms.state.ErrorMessage = '';
+        this.ms.state.InfoMessage = '';
         if (action == 'LIST') {
-            this.mode = '';
-            this.pkid = '';
-            this.currentTab = 'LIST';
+            this.ms.state.mode = '';
+            this.ms.state.pkid = '';
+            this.ms.state.currentTab = 'LIST';
+            this.restoreRowPosition();
         }
         else if (action === 'ADD') {
 
-            this.pkid = this.gs.getGuid();
-            this.mode = 'ADD';
+            this.ms.state.pkid = this.gs.getGuid();
+            this.ms.state.mode = 'ADD';
             this.open(_deductm);
         }
         else if (action === 'EDIT') {
-            this.pkid = id;
-            this.mode = 'EDIT';
+            this.ms.state.pkid = id;
+            this.ms.state.mode = 'EDIT';
             this.open(_deductm);
         }
         else if (action === 'PROCESS') {
-            this.mode = '';
-            this.pkid = '';
-            this.currentTab = 'PROCESS';
+            this.ms.state.mode = '';
+            this.ms.state.pkid = '';
+            this.ms.state.currentTab = 'PROCESS';
         }
     }
 
@@ -162,38 +197,40 @@ export class DeductmComponent {
         let SearchData = {
             type: _type,
             rowtype: this.type,
-            searchstring: this.searchstring.toUpperCase(),
+            searchstring: this.ms.state.searchstring.toUpperCase(),
             company_code: this.gs.globalVariables.comp_code,
             branch_code: this.gs.globalVariables.branch_code,
             year_code: this.gs.globalVariables.year_code,
             report_folder: this.gs.globalVariables.report_folder,
-            bpending: this.bpending,
-            bmonthlydeduction:this.bmonthlydeduction,
-            page_count: this.page_count,
-            page_current: this.page_current,
-            page_rows: this.page_rows,
-            page_rowcount: this.page_rowcount
+            bpending: this.ms.state.bpending,
+            bmonthlydeduction:this.ms.state.bmonthlydeduction,
+            page_count: this.ms.state.page_count,
+            page_current: this.ms.state.page_current,
+            page_rows: this.ms.state.page_rows,
+            page_rowcount: this.ms.state.page_rowcount
         };
 
-        this.ErrorMessage = '';
-        this.InfoMessage = '';
-        this.mainService.List(SearchData)
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
+        this.ms.state.ErrorMessage = '';
+        this.ms.state.InfoMessage = '';
+        this.ms.List(SearchData)
             .subscribe(response => {
                 this.loading = false;
                 if (_type == 'EXCEL')
                     this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
                 else {
-                    this.hidemondeductList=this.bmonthlydeduction;
-                    this.RecordList = response.list;
-                    this.page_count = response.page_count;
-                    this.page_current = response.page_current;
-                    this.page_rowcount = response.page_rowcount;
+                    this.hidemondeductList=this.ms.state.bmonthlydeduction;
+                    this.ms.state.RecordList = response.list;
+                    this.ms.state.page_count = response.page_count;
+                    this.ms.state.page_current = response.page_current;
+                    this.ms.state.page_rowcount = response.page_rowcount;
                 }
             },
                 error => {
                     this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
-                    alert(this.ErrorMessage);
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
+                    alert(this.ms.state.ErrorMessage);
                 });
     }
 
@@ -214,7 +251,7 @@ export class DeductmComponent {
         //     this.Record.ded_tot_months = this.gs.roundNumber(this.Record.ded_tot_months, 0);
         // }
         if (field == 'searchstring') {
-            this.searchstring = this.searchstring.toUpperCase();
+            this.ms.state.searchstring = this.ms.state.searchstring.toUpperCase();
         }
         if (field == 'searchstring2') {
             this.searchstring2 = this.searchstring2.toUpperCase();
@@ -237,11 +274,12 @@ export class DeductmComponent {
     }
 
     RefreshList(_rec: Deductm) {
-        if (this.RecordList == null)
+        if (this.ms.state.RecordList == null)
             return;
-        var REC = this.RecordList.find(rec => rec.ded_pkid == _rec.ded_pkid);
+        var REC = this.ms.state.RecordList.find(rec => rec.ded_pkid == _rec.ded_pkid);
         if (REC == null) {
-            this.RecordList.push(_rec);
+            this.ms.state.RecordList.push(_rec);
+            this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
         }
         else {
             REC.ded_emp_code = _rec.ded_emp_code;
@@ -274,18 +312,18 @@ export class DeductmComponent {
             user_code: this.gs.globalVariables.user_code,
         };
 
-        this.ErrorMessage = '';
-        this.InfoMessage = '';
-        this.mainService.DeleteRecord(SearchData)
+        this.ms.state.ErrorMessage = '';
+        this.ms.state.InfoMessage = '';
+        this.ms.DeleteRecord(SearchData)
             .subscribe(response => {
                 this.loading = false;
-                this.RecordList.splice(this.RecordList.findIndex(rec => rec.ded_pkid == Id), 1);
+                this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.ded_pkid == Id), 1);
                 alert("Removed Successfully");
             },
                 error => {
                     this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
-                    alert(this.ErrorMessage);
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
+                    alert(this.ms.state.ErrorMessage);
                 });
     }
 }
