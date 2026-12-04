@@ -5,7 +5,7 @@
         <i *ngIf="loading" class="fa fa-spinner"></i>
     </div>
 </div>
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
     <div class="page-search">
         <div class="row">
             <div class="col-sm-4">
@@ -13,7 +13,7 @@
                     <label class="col-sm-2 col-form-label col-form-label-sm">Search</label>
                     <div class="col-sm-10">
                         <input type="text" class="col form-control form-control-sm" (blur)="OnBlur('searchstring')"
-                            name="Search" [(ngModel)]="searchstring" />
+                            name="Search" [(ngModel)]="ms.state.searchstring" />
                     </div>
                 </div>
             </div>
@@ -22,7 +22,7 @@
                     <label class="col-sm-2 col-form-label col-form-label-sm">Branch</label>
                     <div class="col-sm-10">
                         <app-autocomplete3 [controlname]="'BRANCH'" [tabletype]="'BRANCH'" [displaycolumn]="'CODE'"
-                        [displaydata]="search_branch_code" (ValueChanged)="LovSelected($event)">
+                        [displaydata]="ms.state.search_branch_code" (ValueChanged)="LovSelected($event)">
                       </app-autocomplete3>
                     </div>
                 </div>
@@ -55,8 +55,8 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="page-body-tbody" *ngFor="let rec of RecordList; let i = index"
-                    [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i">
+                <tr class="page-body-tbody" *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i"
+                    [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
                     <td>{{rec.rec_branch_code}}</td>
                     <td>{{rec.ded_emp_name}}</td>
                     <td>{{rec.ded_paid_amt}}</td>
@@ -70,9 +70,9 @@
         </table>
     </div>
 </div>
-<div *ngIf="InfoMessage" class="alert alert-success">
-    {{InfoMessage}}
+<div *ngIf="ms.state.InfoMessage" class="alert alert-success">
+    {{ms.state.InfoMessage}}
 </div>
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-    {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+    {{ms.state.ErrorMessage}}
 </div>
