@@ -65,7 +65,8 @@ export class TravelExpenseComponent {
 
         this.ms.init(this.menuid);
         if (this.ms.state.mode == "ADD")
-            this.ActionHandler('ADD', '');
+            this.ActionHandler('LIST', '');
+            ///this.ActionHandler('ADD', '');
         else if (this.ms.state.mode == "EDIT")
             this.ActionHandler('EDIT', this.ms.state.pkid)
     }
@@ -126,6 +127,27 @@ export class TravelExpenseComponent {
         this.sub.unsubscribe();
     }
 
+    /// for restore selected row in list
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+            this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+            row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+            });
+        }
+    }
+
     LoadCombo() {
 
         this.loading = true;
@@ -171,6 +193,7 @@ export class TravelExpenseComponent {
             this.ms.state.mode = '';
             this.ms.state.pkid = '';
             this.ms.state.currentTab = 'LIST';
+            this.restoreRowPosition();
         }
         else if (action === 'ADD') {
             this.ms.state.currentTab = 'DETAILS';
@@ -222,6 +245,8 @@ export class TravelExpenseComponent {
             badmin: this.bAdmin,
             bcompany: this.bCompany
         };
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
         this.ms.state.ErrorMessage = '';
         this.ms.List(SearchData)
             .subscribe(response => {
@@ -405,6 +430,7 @@ export class TravelExpenseComponent {
         var REC = this.ms.state.RecordList.find(rec => rec.te_pkid == this.Record.te_pkid);
         if (REC == null) {
             this.ms.state.RecordList.push(this.Record);
+            this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
         }
         else {
             REC.te_date = this.gs.ConvertDate2DisplayFormat(this.Record.te_date);

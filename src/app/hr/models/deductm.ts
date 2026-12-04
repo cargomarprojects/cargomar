@@ -61,3 +61,93 @@ export class Deductd {
     ded_fin_year: number;
     ded_deduct_source: string;
 }
+
+export interface iDeductmModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Deductm[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  searchstring: string;
+  bpending: boolean;
+  bmonthlydeduction: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iDeductmModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+  bpending: false,
+  bmonthlydeduction: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
+
+export interface iLoanReportModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Deductm[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  searchstring: string;
+  search_branch_code: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateLoanRep: iLoanReportModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+  search_branch_code: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
