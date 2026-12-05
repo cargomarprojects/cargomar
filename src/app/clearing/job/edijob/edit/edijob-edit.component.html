@@ -128,12 +128,12 @@
                                         maxlength="200" />
                                 </div>
                             </div>
-                             <div class="form-group row">
+                            <div class="form-group row">
                                 <label class="col-sm-2 col-form-label col-form-label-sm">Address</label>
                                 <div class="col-sm-10">
                                     <input type="text" class="form-control form-control-sm"
-                                        [(ngModel)]="Record.to_order_address" (blur)="OnBlur('to_order_address')" required
-                                        maxlength="500" />
+                                        [(ngModel)]="Record.to_order_address" (blur)="OnBlur('to_order_address')"
+                                        required maxlength="500" />
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -149,8 +149,8 @@
                                 <label class="col-sm-2 col-form-label col-form-label-sm">ToOrdPincode</label>
                                 <div class="col-sm-10">
                                     <input type="text" class="form-control form-control-sm"
-                                        [(ngModel)]="Record.to_order_pincode" (blur)="OnBlur('to_order_pincode')" required
-                                        maxlength="20" />
+                                        [(ngModel)]="Record.to_order_pincode" (blur)="OnBlur('to_order_pincode')"
+                                        required maxlength="20" />
                                 </div>
                             </div>
 
@@ -169,6 +169,14 @@
                             </div>
                         </div>
                         <div class="col-sm-4">
+                            <div class="form-group row">
+                                <label class="col-sm-4 col-form-label col-form-label-sm">Billed To</label>
+                                <div class="col-sm-8">
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="Record.billed_to" (blur)="OnBlur('billed_to')" required
+                                        maxlength="100" />
+                                </div>
+                            </div>
                             <div class="form-group row">
                                 <label class="col-sm-4 col-form-label col-form-label-sm">Place.Receipt</label>
                                 <div class="col-sm-8">
