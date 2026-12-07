@@ -405,5 +405,11 @@
                     [RecordList]="Record.InvoiceList"></app-edijobinvoice-edit>
             </ng-template>
         </ngb-tab>
+         <ngb-tab title="Item List">
+            <ng-template ngbTabContent>
+                <app-edijobitem-edit [menuid]="menuid" [type]="type"
+                    [RecordList]="Record.ItemList" [InvoiceList]="InvoiceList"></app-edijobitem-edit>
+            </ng-template>
+        </ngb-tab>
     </ngb-tabset>
 </div>

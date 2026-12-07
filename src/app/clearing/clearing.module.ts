@@ -41,6 +41,7 @@ import { ItemJobworkComponent } from './job/itemjobwork/itemjobwork.component';
 import { ItemReExportComponent } from './job/itemreexport/itemreexport.component';
 import { CartingOrderComponent } from './job/cartingorder/cartingorder.component';
 import { EdijobInvoiceEditComponent } from './job/edijob/edit/edijobinvoice-edit.component';
+import { EdijobItemEditComponent } from './job/edijob/edit/edijobitem-edit.component';
 
 @NgModule({
   imports: [
@@ -86,7 +87,8 @@ import { EdijobInvoiceEditComponent } from './job/edijob/edit/edijobinvoice-edit
     ItemJobworkComponent,
     ItemReExportComponent,
     CartingOrderComponent,
-    EdijobInvoiceEditComponent
+    EdijobInvoiceEditComponent,
+    EdijobItemEditComponent
   ],
   providers: [
   ],

@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { GlobalService } from '../../core/services/global.service';
-import { EdiJob, EdiJobInvoicem, EdiJobPacking } from '../models/edijob';
+import { EdiJob, EdiJobInvoicem, EdiJobPacking,EdiJobItem } from '../models/edijob';
 
 @Injectable()
 export class EdijobEditService {
@@ -26,6 +26,10 @@ export class EdijobEditService {
 
   UpdateInvoiceRecord(Record: EdiJobInvoicem) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJobEdit/UpdateInvoiceRecord', Record, this.gs.headerparam2('authorized'));
+  }
+
+  UpdateItemRecord(Record: EdiJobItem) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJobEdit/UpdateItemRecord', Record, this.gs.headerparam2('authorized'));
   }
 
   FindMissingData(SearchData: any) {

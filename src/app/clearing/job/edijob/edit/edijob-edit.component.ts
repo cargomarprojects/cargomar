@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 
 import { GlobalService } from '../../../../core/services/global.service';
-import { EdiJob } from '../../../models/edijob';
+import { EdiJob, EdiJobInvoicem } from '../../../models/edijob';
 import { EdijobEditService } from '../../../services/edijobedit.service';
 import { SearchTable } from '../../../../shared/models/searchtable';
 
@@ -40,6 +40,7 @@ export class EdijobEditComponent {
     RecordList: EdiJob[] = [];
     // Single Record for add/edit/view details
     Record: EdiJob = new EdiJob;
+    InvoiceList: EdiJobInvoicem[] = [];
 
     constructor(
         private mainService: EdijobEditService,
@@ -75,6 +76,7 @@ export class EdijobEditComponent {
         this.mainService.GetRecord(SearchData)
             .subscribe(response => {
                 this.loading = false;
+                this.InvoiceList = response.invnolist;
                 this.LoadData(response.record);
             },
                 error => {

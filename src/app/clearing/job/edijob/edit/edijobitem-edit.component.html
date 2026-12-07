@@ -1,0 +1,65 @@
+<div class="page-box">
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label col-form-label-sm">Invoice#</label>
+                <div class="col-sm-4">
+                    <select class="form-control form-control-sm" name="jtype" [(ngModel)]="search_inv_pkid">
+                        <option *ngFor="let rec of InvoiceList" [value]="rec.pkid">{{rec.inv_no}}</option>
+                    </select>
+                </div>
+                <div class="col-sm-4">
+                    <button [disabled]="loading" (click)="ChangeInvoiceList()"
+                        class="btn btn-primary btn-sm  mr-1">Find</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="page-box">
+    <div class="page-body table-responsive">
+        <table class="table table-hover table-sm table-bordered table-striped">
+            <thead class="page-body-thead">
+                <tr>
+                    <th>INV NO</th>
+                    <th>ITM#</th>
+                    <th>HSN</th>
+                    <th>NAME</th>
+                    <th>DBK DESC</th>
+                    <th>SCHEME</th>
+                    <th>UNIT</th>
+                    <th>ENDUSE</th>
+                    <th>IGST PAYMENT STATUS</th>
+                    <th>TRADE AGREMENT</th>
+                    <th>UPDATE</th>
+                </tr>
+            </thead>
+            <tbody class="page-body-tbody">
+                <tr *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex"
+                    (mousedown)="selectedRowIndex=i">
+                    <td>{{rec.itm_invno}}</td>
+                    <td>{{rec.itm_slno}}</td>
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_hsn" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_name" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_dbk_desc" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_scheme" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_unit" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_enduse" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_igst_payment_status" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_trade_agrement" required maxlength="60" />
+                    <td class="hlink" (click)="UpdateRecord(rec)">
+                        UPDATE
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
