@@ -19,6 +19,7 @@ export class Jobm {
   job_billto_id: string;
   job_billto_code: string;
   job_billto_name: string;
+  job_consignee_is_foreigner : boolean;
 
   job_buyer_id: string;
   job_buyer_code: string;

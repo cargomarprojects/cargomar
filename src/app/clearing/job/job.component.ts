@@ -73,6 +73,7 @@ export class JobComponent {
   unlockparentid = '';
   old_shipper_id = '';
   old_billto_id = '';
+  old_consignee_id = '';
 
   bCreditLimit: boolean = false;
   showalert = false;
@@ -583,6 +584,9 @@ export class JobComponent {
       this.Record.job_imp_id = _Record.id;
       this.Record.job_imp_code = _Record.code;
       this.Record.job_imp_name = _Record.name;
+      this.Record.job_consignee_is_foreigner = false;
+      if (_Record.col3 == "Y")
+        this.Record.job_consignee_is_foreigner = true;
 
       if (bchange) {
         this.IMPADDRECORD = new SearchTable();
@@ -880,6 +884,7 @@ export class JobComponent {
 
     this.old_shipper_id = '';
     this.old_billto_id = '';
+    this.old_consignee_id = '';
 
     this.pkid = this.gs.getGuid();
     this.Record = new Jobm();
@@ -1041,6 +1046,7 @@ export class JobComponent {
     this.Record.job_toorder_country_name = '';
     this.Record.job_toorder_city = '';
     this.Record.job_toorder_pin = '';
+    this.Record.job_consignee_is_foreigner = false;
 
     if (this.type == "SEA EXPORT") {
       this.Record.job_origin_country_id = this.gs.defaultValues.sea_job_origin_country_id;
@@ -1325,12 +1331,14 @@ export class JobComponent {
     // old shipper id and bill to id
     this.old_shipper_id = this.Record.job_exp_id;
     this.old_billto_id = this.Record.job_billto_id;
+    this.old_consignee_id = this.Record.job_imp_id;
 
     this.Record.rec_mode = this.mode;
     //Fill Duplicate Job
     if (this.mode == "ADD") {
       this.old_shipper_id = '';
       this.old_billto_id = '';
+      this.old_consignee_id = '';
       this.Record.job_pkid = this.pkid;
       this.Record.jobs_hbl_id = '';
       this.Record.job_docno = null;
@@ -1346,14 +1354,22 @@ export class JobComponent {
       this.Record.job_chwt = 0;
       this.Record.job_mbl_no = '';
       this.Record.job_prefix = '';
+      this.Record.job_consignee_is_foreigner = false;
     }
   }
 
   // Save Data
 
   Save() {
+    let bConsigneeChanged: boolean = false;
     try {
-      if (this.old_shipper_id != this.Record.job_exp_id || this.old_billto_id != this.Record.job_billto_id)
+
+      if (this.Record.job_consignee_is_foreigner) {
+        if (this.old_consignee_id != this.Record.job_imp_id)
+          bConsigneeChanged = true;
+      }
+
+      if (this.old_shipper_id != this.Record.job_exp_id || this.old_billto_id != this.Record.job_billto_id || bConsigneeChanged)
         this.CheckCrLimit(true);
       else
         this.SaveFinal();
@@ -1380,9 +1396,6 @@ export class JobComponent {
         if (this.mode == 'ADD') {
           this.Record.job_docno = response.docno;
           this.Record.job_prefix = response.jobprefix;
-          //this.Record.job_unlockid = '';
-          // this.old_shipper_id = this.Record.job_exp_id;
-          // this.old_billto_id = this.Record.job_billto_id;
           this.InfoMessage = "New Record " + this.Record.job_docno + " Generated Successfully";
         } else
           this.InfoMessage = "Save Complete";
@@ -1390,6 +1403,7 @@ export class JobComponent {
         this.Record.job_unlockid = '';
         this.old_shipper_id = this.Record.job_exp_id;
         this.old_billto_id = this.Record.job_billto_id;
+        this.old_consignee_id = this.Record.job_imp_id;
         this.mode = 'EDIT';
         this.Record.rec_mode = this.mode;
         this.RefreshList();
