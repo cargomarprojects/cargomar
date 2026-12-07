@@ -1354,7 +1354,6 @@ export class JobComponent {
       this.Record.job_chwt = 0;
       this.Record.job_mbl_no = '';
       this.Record.job_prefix = '';
-      this.Record.job_consignee_is_foreigner = false;
     }
   }
 
@@ -1364,6 +1363,7 @@ export class JobComponent {
     let bConsigneeChanged: boolean = false;
     try {
 
+      // consignee is a foreign shipper
       if (this.Record.job_consignee_is_foreigner) {
         if (this.old_consignee_id != this.Record.job_imp_id)
           bConsigneeChanged = true;

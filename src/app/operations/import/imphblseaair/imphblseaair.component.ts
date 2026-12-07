@@ -77,6 +77,8 @@ export class ImpHblSeaAirComponent {
   unlockparentid = '';
   old_importer_id = '';
   old_billto_id = '';
+  old_exporter_id = '';
+
   invokefromRpt: boolean = false;
   bCreditLimit: boolean = false;
   showalert = false;
@@ -379,6 +381,9 @@ export class ImpHblSeaAirComponent {
       this.Record.hbl_exp_id = _Record.id;
       this.Record.hbl_exp_code = _Record.code;
       this.Record.hbl_exp_name = _Record.name;
+      this.Record.hbl_shipper_is_foreigner = false; //for import shipments exporter is consignee
+      if (_Record.col3 == "Y")
+        this.Record.hbl_shipper_is_foreigner = true;
 
       if (bchange) {
         this.EXPADDRECORD = new SearchTable();
@@ -557,6 +562,7 @@ export class ImpHblSeaAirComponent {
 
     this.old_importer_id = '';
     this.old_billto_id = '';
+    this.old_exporter_id = '';
     this.hbl_no = "";
 
     this.pkid = this.gs.getGuid();
@@ -578,6 +584,7 @@ export class ImpHblSeaAirComponent {
     this.Record.hbl_exp_br_id = '';
     this.Record.hbl_exp_br_no = '';
     this.Record.hbl_exp_br_addr = '';
+    this.Record.hbl_shipper_is_foreigner = false;
 
     this.Record.hbl_imp_id = '';
     this.Record.hbl_imp_code = '';
@@ -698,6 +705,7 @@ export class ImpHblSeaAirComponent {
         this.Record.hbl_exp_br_id = _Rec.hbl_exp_br_id;
         this.Record.hbl_exp_br_no = _Rec.hbl_exp_br_no;
         this.Record.hbl_exp_br_addr = _Rec.hbl_exp_br_addr;
+        this.Record.hbl_shipper_is_foreigner = _Rec.hbl_shipper_is_foreigner;
 
         this.Record.hbl_imp_id = _Rec.hbl_imp_id;
         this.Record.hbl_imp_code = _Rec.hbl_imp_code;
@@ -903,16 +911,15 @@ export class ImpHblSeaAirComponent {
     this.ICURRECORD.id = this.Record.hbl_insu_curr_id;
     this.ICURRECORD.code = this.Record.hbl_insu_curr_code;
 
-    //this.old_shipper_id = this.Record.hbl_exp_id;
-    //this.old_billto_id = this.Record.hbl_billto_id;
-
     this.old_importer_id = this.Record.hbl_imp_id;
     this.old_billto_id = this.Record.hbl_billto_id;
+    this.old_exporter_id = this.Record.hbl_exp_id;
 
     //Fill Duplicate Job
     if (this.mode == "ADD") {
       this.old_importer_id = '';
       this.old_billto_id = '';
+      this.old_exporter_id = '';
       this.Record.hbl_pkid = this.pkid;
       this.Record.hbl_no = null;
       this.Record.hbl_cf_date = this.gs.defaultValues.today;
@@ -959,8 +966,16 @@ export class ImpHblSeaAirComponent {
 
 
   Save() {
+    let bshipperChanged: boolean = false;
     try {
-      if (this.old_importer_id != this.Record.hbl_imp_id || this.old_billto_id != this.Record.hbl_billto_id)
+
+      // consignee is a foreign shipper
+      if (this.Record.hbl_shipper_is_foreigner) {
+        if (this.old_exporter_id != this.Record.hbl_exp_id) //for imports exporter is consignee
+          bshipperChanged = true;
+      }
+
+      if (this.old_importer_id != this.Record.hbl_imp_id || this.old_billto_id != this.Record.hbl_billto_id || bshipperChanged)
         this.CheckCrLimit(true);
       else
         this.SaveFinal();
@@ -998,6 +1013,7 @@ export class ImpHblSeaAirComponent {
         this.Record.hbl_unlockid = '';
         this.old_importer_id = this.Record.hbl_imp_id;
         this.old_billto_id = this.Record.hbl_billto_id;
+        this.old_exporter_id = this.Record.hbl_exp_id;
 
         this.masterexist = this.IsMasterExist();
         if (this.isModalWindow == 'Y') {

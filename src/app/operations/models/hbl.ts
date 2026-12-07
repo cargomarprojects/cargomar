@@ -13,6 +13,7 @@ export class Hblm {
   hbl_exp_id: string;
   hbl_exp_code: string;
   hbl_exp_name: string;
+  hbl_shipper_is_foreigner: boolean;
 
   hbl_exp_br_id: string;
   hbl_exp_br_no: string;
@@ -39,7 +40,7 @@ export class Hblm {
   hbl_imp_br_id: string;
   hbl_imp_br_no: string;
   hbl_imp_br_addr: string;
-
+  hbl_consignee_is_foreigner: boolean;
 
   hbl_billto_id: string;
   hbl_billto_code: string;
