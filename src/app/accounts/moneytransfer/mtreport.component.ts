@@ -272,17 +272,25 @@ export class MtReportComponent {
     this.ErrorMessage = '';
     this.InfoMessage = '';
     let pre_data: string = '';
+    let pre_dr_acc: string = '';
+    let Multiple_Debit_ACC_Found: Boolean = false;
     let Multiple_Bank_Found: Boolean = false;
     let Generated_Bank_Found: Boolean = false;
     let Not_Aprvd_Found: Boolean = false;
     this.jv_id = "";
     pre_data = "";
+    pre_dr_acc = "";
     for (let rec of this.RecordList) {
       if (rec.mt_selected) {
         if (pre_data === "")
           pre_data = rec.mt_format;
         if (pre_data != rec.mt_format)
           Multiple_Bank_Found = true;
+
+        if (pre_dr_acc === "")
+          pre_dr_acc = rec.mt_corp_acc_no;
+        if (pre_dr_acc != rec.mt_corp_acc_no)
+          Multiple_Debit_ACC_Found = true;
 
         if (rec.mt_aprvd != 'Y')
           Not_Aprvd_Found = true;
@@ -304,6 +312,12 @@ export class MtReportComponent {
 
     if (Multiple_Bank_Found) {
       this.ErrorMessage = "Different Bank Found in Selected List....";
+      alert(this.ErrorMessage);
+      if (this.gs.globalVariables.user_code != 'ADMIN')
+        return;
+    }
+     if (Multiple_Debit_ACC_Found) {
+      this.ErrorMessage = "Different Debit A/c Found in Selected List....";
       alert(this.ErrorMessage);
       if (this.gs.globalVariables.user_code != 'ADMIN')
         return;
