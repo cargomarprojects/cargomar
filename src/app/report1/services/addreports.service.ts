@@ -33,6 +33,8 @@ export class AddReportsService {
   PendingDocReport(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/AddReports/PendingDocReport', SearchData, this.gs.headerparam2('authorized'));
   }
-
+  PendingBillJobs(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/AddReports/PendingBillJobs', SearchData, this.gs.headerparam2('authorized'));
+  }
 }
 

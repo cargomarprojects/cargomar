@@ -37,9 +37,11 @@ export class AddReportsComponent {
     from_date: string = '';
     to_date: string = '';
 
+    pendjobs_from_date: string = '2026-04-01';
+    pendjobs_to_date: string = '';
+
     sales_from_date: string = '';
     sales_to_date: string = '';
- 
 
     full_year: boolean = false;
     bExcel = false;
@@ -124,7 +126,8 @@ export class AddReportsComponent {
 
     Init() {
         let dayOfWk: number = 0;
-
+        this.pendjobs_from_date = '2026-04-01';
+        this.pendjobs_to_date = this.gs.defaultValues.today;
         var today = new Date();
         dayOfWk = today.getDay();
         var wkday = today.getDate() - today.getDay() + 1;
@@ -421,6 +424,62 @@ export class AddReportsComponent {
                         this.AttachList.push({ filename: rec.filename, filetype: rec.filetype, filedisplayname: rec.filedisplayname, filesize: rec.filesize });
                     }
                     this.sMailType = "PENDING-DOC-REPORT";
+                    this.sSubject = response.subject;
+                    this.sMsg = response.message;
+                    this.open(mailsent);
+                }
+                else {
+                    if (response.error) {
+                        alert(response.error);
+                    } else {
+                        this.FileList = response.filelist;
+                        for (let rec of this.FileList) {
+                            this.Downloadfile(rec.filename, rec.filetype, rec.filedisplayname);
+                        }
+                    }
+                }
+            },
+                error => {
+                    this.loading = false;
+                    this.ErrorMessage = this.gs.getError(error);
+                });
+    }
+
+    PendingBillJobs(_type: string, mailsent: any) {
+
+        this.ErrorMessage = '';
+        if (this.pendjobs_from_date.trim().length <= 0) {
+            this.ErrorMessage = "From Date Cannot Be Blank";
+            return;
+        }
+        if (this.pendjobs_to_date.trim().length <= 0) {
+            this.ErrorMessage = "To Date Cannot Be Blank";
+            return;
+        }
+
+        this.loading = true;
+        this.pkid = this.gs.getGuid();
+        this.SearchData.type = _type;
+        this.SearchData.pkid = this.pkid;
+        this.SearchData.report_folder = this.gs.globalVariables.report_folder;
+        this.SearchData.company_code = this.gs.globalVariables.comp_code;
+        this.SearchData.branch_code = '';
+        this.SearchData.branch_name = '';
+        this.SearchData.year_code = this.gs.globalVariables.year_code;
+        this.SearchData.from_date = this.pendjobs_from_date;
+        this.SearchData.to_date = this.pendjobs_to_date;
+        this.ErrorMessage = '';
+        this.mainService.PendingBillJobs(this.SearchData)
+            .subscribe(response => {
+                this.loading = false;
+
+                if (_type == 'MAIL') {
+                    this.FileList = response.filelist;
+                    this.AttachList = new Array<any>();
+                    for (let rec of this.FileList) {
+                        this.AttachList.push({ filename: rec.filename, filetype: rec.filetype, filedisplayname: rec.filedisplayname, filesize: rec.filesize });
+                    }
+                    this.sMailType = "PENDING-BILL-JOBS";
                     this.sSubject = response.subject;
                     this.sMsg = response.message;
                     this.open(mailsent);
