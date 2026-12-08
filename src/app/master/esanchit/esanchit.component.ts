@@ -20,50 +20,50 @@ export class EsanchitComponent {
   @Input() type: string = '';
   InitCompleted: boolean = false;
   menu_record: any;
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+   // currentTab = 'LIST';
 
   searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
-  upload_date: string = '';
-  irn: string = '';
-  drn: string = '';
+  /// upload_date: string = '';
+  /// irn: string = '';
+  /// drn: string = '';
 
   sub: any;
   urlid: string;
   modal: any;
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
   //esanchitdoclist: Param[] = [];
   DOCUMENTTYPERECORD: SearchTable = new SearchTable();
   // Array For Displaying List
-  RecordList: Esanchit[] = [];
+  /// RecordList: Esanchit[] = [];
   // Single Record for add/edit/view details
   Record: Esanchit = new Esanchit;
 
 
   constructor(
     private modalService: NgbModal,
-    private mainService: EsanchitService,
+    public ms: EsanchitService,
     private route: ActivatedRoute,
     private gs: GlobalService
 
   ) {
-    this.page_count = 0;
-    this.page_rows = 25;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 25;
+    /// this.page_current = 0;
 
 
     // URL Query Parameter 
@@ -84,6 +84,17 @@ export class EsanchitComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+    /// to load add/edit screen when selected
+    if (this.ms.state.mode == "ADD")
+        this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+        this.ActionHandler('EDIT', this.ms.state.pkid)
   }
 
   InitComponent() {
@@ -91,15 +102,37 @@ export class EsanchitComponent {
     this.menu_record = this.gs.getMenu(this.menuid);
     if (this.menu_record)
       this.title = this.menu_record.menu_name;
-    this.upload_date = this.gs.defaultValues.today;
+    /// this.upload_date = this.gs.defaultValues.today;
     this.InitLov();
     // this.LoadCombo();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition() {
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+
+    if (row) {
+      row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+      });
+    }
   }
 
   LoadCombo() {
@@ -113,7 +146,7 @@ export class EsanchitComponent {
 
     //this.ErrorMessage = '';
     //this.InfoMessage = '';
-    //this.mainService.LoadDefault(SearchData)
+    //this.ms.LoadDefault(SearchData)
     //  .subscribe(response => {
     //    this.loading = false;
     //    this.esanchitdoclist = response.esanchitdoclist;
@@ -149,24 +182,25 @@ export class EsanchitComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
 
     }
@@ -180,9 +214,9 @@ export class EsanchitComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
     return this.disableSave;
   }
@@ -199,29 +233,31 @@ export class EsanchitComponent {
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      upload_date: this.upload_date,
-      drn: this.drn,
-      irn: this.irn,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      upload_date: this.ms.state.upload_date,
+      drn: this.ms.state.drn,
+      irn: this.ms.state.irn,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
-        this.page_count = response.page_count;
-        this.page_current = response.page_current;
-        this.page_rowcount = response.page_rowcount;
+        this.ms.state.RecordList = response.list;
+        this.ms.state.page_count = response.page_count;
+        this.ms.state.page_current = response.page_current;
+        this.ms.state.page_rowcount = response.page_rowcount;
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -234,9 +270,9 @@ export class EsanchitComponent {
       date: this.Record.doc_upload_date
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetBeneficiary(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetBeneficiary(SearchData)
       .subscribe(response => {
         this.loading = false;
         var _Rec = response.record as Esanchit;
@@ -248,8 +284,8 @@ export class EsanchitComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -258,10 +294,10 @@ export class EsanchitComponent {
 
   NewRecord() {
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
 
     this.Record = new Esanchit();
-    this.Record.doc_pkid = this.pkid;
+    this.Record.doc_pkid = this.ms.state.pkid;
     this.Record.doc_drn = '';
     this.Record.doc_irn = '';
     this.Record.doc_type_code = '';
@@ -291,7 +327,7 @@ export class EsanchitComponent {
     this.Record.doc_job_year = '';
     this.Record.doc_type_name = '';
     this.Record.doc_all_drn_selected = true;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.InitLov();
   }
@@ -305,9 +341,9 @@ export class EsanchitComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
@@ -315,14 +351,14 @@ export class EsanchitComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: Esanchit) {
     this.Record = _Record;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.InitLov();
     this.DOCUMENTTYPERECORD.code = this.Record.doc_type_code;
     this.DOCUMENTTYPERECORD.name = this.Record.doc_type_name;
@@ -337,32 +373,32 @@ export class EsanchitComponent {
       return;
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     this.Record._globalvariables = this.gs.globalVariables;
 
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
 
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.Record.doc_type_code.trim().length <= 0) {
       bret = false;
@@ -380,18 +416,18 @@ export class EsanchitComponent {
 
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
   }
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
 
-    var REC = this.RecordList.find(rec => rec.doc_pkid == this.Record.doc_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.doc_pkid == this.Record.doc_pkid);
     if (REC == null) {
       var tempdate = this.gs.defaultValues.today.split('-');
       let upyr: string = tempdate[0];
@@ -401,7 +437,8 @@ export class EsanchitComponent {
       let upload_date = updy + "/" + upmn + "/" + upyr;
       this.Record.doc_upload_date = upload_date.toUpperCase().toString();
 
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       //  REC.doc_upload_date = this.Record.doc_upload_date;
@@ -493,30 +530,30 @@ export class EsanchitComponent {
   Update() {
 
     if (this.Record.rec_category.trim().length <= 0) {
-      this.ErrorMessage = "Category Cannot Be Blank";
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = "Category Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
     if (this.Record.doc_job_no.trim().length <= 0) {
-      this.ErrorMessage = "Job# Cannot Be Blank";
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = "Job# Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     this.Record._globalvariables = this.gs.globalVariables;
     this.Record.doc_job_year = this.gs.globalVariables.year_code;
     this.Record.doc_job_id = '';
 
-    this.mainService.Upload(this.Record)
+    this.ms.Upload(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Update Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Update Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
         if (response.record.doc_issuer_code != null) {
           //this.Record.doc_issuer_code = response.record.doc_issuer_code;
@@ -535,8 +572,8 @@ export class EsanchitComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -551,29 +588,29 @@ export class EsanchitComponent {
     }
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record.doc_job_no = '';
     this.Record.doc_job_id = 'CLEAR';
     this.Record.doc_link_id = '';
     this.Record.doc_link_type = '';
     this.Record._globalvariables = this.gs.globalVariables;
     this.Record.doc_job_year = this.gs.globalVariables.year_code;
-    this.mainService.Upload(this.Record)
+    this.ms.Upload(this.Record)
       .subscribe(response => {
         this.loading = false;
         this.Record.doc_job_id = '';
         if (this.Record.doc_all_drn_selected)
-          this.InfoMessage = "Successfully Removed All Links to DRN " + this.Record.doc_drn;
+          this.ms.state.InfoMessage = "Successfully Removed All Links to DRN " + this.Record.doc_drn;
         else
-          this.InfoMessage = "Successfully Removed Link to IRN " + this.Record.doc_irn;
+          this.ms.state.InfoMessage = "Successfully Removed Link to IRN " + this.Record.doc_irn;
         this.RefreshList();
-        alert(this.InfoMessage);
+        alert(this.ms.state.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 

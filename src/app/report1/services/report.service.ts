@@ -8,14 +8,34 @@ import { Rebate } from '../models/rebate';
 import { Rebatem } from '../models/rebate';
 import { GlobalService } from '../../core/services/global.service';
 import { Mappingm } from '../models/mapping';
+import { iTrackReportModel, initialState } from '../models/track';
 
 @Injectable()
 export class RepService {
 
+  private screen_id = '';
+  private screen_type = '';
+  public state: iTrackReportModel = { ...initialState };
  
   constructor(
     private http2: HttpClient,
     private gs: GlobalService) {
+  }
+
+  public init(_screen_id: string, _screen_type: string) {
+    this.screen_id = _screen_id;
+    this.screen_type = _screen_type;
+    this.loadState();
+  }
+
+  private loadState() {
+    if (this.gs.appStates[this.screen_id])
+      this.state = this.gs.appStates[this.screen_id];
+    else {
+      this.state = { ...initialState };
+      
+      this.gs.appStates[this.screen_id] = this.state;
+    }
   }
 
  

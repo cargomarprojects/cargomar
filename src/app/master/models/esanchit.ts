@@ -51,3 +51,49 @@ export class Esanchit {
 
 }
 
+export interface iEsanchitModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Esanchit[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  //Search Values
+  drn: string;
+  irn: string;
+  upload_date: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iEsanchitModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  drn: '',
+  irn: '',
+  upload_date: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 25,
+  page_rowcount: 0
+}

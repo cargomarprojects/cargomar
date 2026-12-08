@@ -106,3 +106,77 @@ export class Customerm {
 
 }
 
+export interface iCustomermModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Customerm[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  //Search Values
+  search_datetype: string;
+  fromdate: string;
+  todate: string;
+  search_cust_code: string;
+  search_cust_name: string;
+  Is_Shipper: boolean;
+  Is_Foreigner: boolean;
+  Is_Consignee: boolean;
+  Is_Agent: boolean;
+  Is_Cha_Forwarder: boolean;
+  Is_Creditor: boolean;
+  Is_Others: boolean;
+  Is_Incomplete: boolean;
+  Is_Locked: boolean;
+  Last_Bill_date: boolean;
+  search_branch_code: string;
+  emailPerRow: number;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iCustomermModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  search_datetype: '',
+  fromdate: '',
+  todate: '',
+  search_cust_code: '',
+  search_cust_name: '',
+  Is_Shipper: false,
+  Is_Foreigner: false,
+  Is_Consignee: false,
+  Is_Agent: false,
+  Is_Cha_Forwarder: false,
+  Is_Creditor: false,
+  Is_Others: false,
+  Is_Incomplete: false,
+  Is_Locked: false,
+  Last_Bill_date: false,
+  search_branch_code: '',
+  emailPerRow: 0,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 25,
+  page_rowcount: 0
+}

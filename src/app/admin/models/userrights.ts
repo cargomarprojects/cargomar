@@ -1,5 +1,6 @@
 
 import { GlobalVariables } from '../../core/models/globalvariables';
+import { User } from './user';
 
 export class UserRights {
     rights_id: string;
@@ -38,4 +39,48 @@ export class UserRights_VM {
     copyto_user_id: string;
     copyto_branch_id: string;
     copyto_menu_name: string;
+}
+
+export interface iUserRightsModel {
+  // filter Values
+  Initialized: Boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordMast: User[];
+  RecordDet: User;
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  searchstring: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iUserRightsModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordMast: [],
+  RecordDet: new User(),
+
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 50,
+  page_rowcount: 0
 }
