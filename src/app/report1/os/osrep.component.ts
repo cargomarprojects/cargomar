@@ -200,7 +200,7 @@ export class OsRepComponent {
     if (_category == 'EXCEL')
       _category = this.category;
 
-    if (_category != 'EXCEL-ALL')
+    if (_category != 'EXCEL-ALL' && _category != 'EXCEL-ALL-SUMMARY')
       this.category = _category;
 
     if (this.category == 'OSLIST')
