@@ -38,7 +38,7 @@ export class GlobalService {
   public Topbar_Mob = "";
   public Topbar_Marquee = "Welcome to Cargoserve Online";
 
-  public software_version_string: string = '1.826';
+  public software_version_string: string = '1.827';
 
   public baseLocalServerUrl: string = "http://localhost:8080";
   public baseUrl: string = "http://localhost:5000";
