@@ -31,7 +31,7 @@ export class CustomerComponent {
   InitCompleted: boolean = false;
   menu_record: any;
 
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
   bCreditLimit: boolean = false;
   showalert = false;
@@ -53,47 +53,47 @@ export class CustomerComponent {
   modal: any;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  search_branch_code: string = "";
-  search_cust_code: string = "";
-  search_cust_name: string = "";
+  /// search_branch_code: string = "";
+  /// search_cust_code: string = "";
+  /// search_cust_name: string = "";
   searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
 
 
-  search_datetype = "CREATED-DT";
-  fromdate = "";
-  todate = "";
-  ErrorMessage = "";
-  InfoMessage = "";
-  emailPerRow: number = 50;
-  mode = '';
-  pkid = '';
+  /// search_datetype = "CREATED-DT";
+  /// fromdate = "";
+  /// todate = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
+  /// emailPerRow: number = 50;
+  /// mode = '';
+  /// pkid = '';
   unlockcustomername = '';
   unlockparentid = '';
 
   cust_linked: boolean = false;
-  Is_Shipper: boolean = false;
-  Is_Foreigner: boolean = false;
-  Is_Consignee: boolean = false;
-  Is_Agent: boolean = false;
-  Is_Cha_Forwarder: boolean = false;
-  Is_Creditor: boolean = false;
-  Is_Others: boolean = false;
-  Last_Bill_date: boolean = false;
-  Is_Incomplete: boolean = false;
-  Is_Locked: boolean = false;
+  /// Is_Shipper: boolean = false;
+  /// Is_Foreigner: boolean = false;
+  /// Is_Consignee: boolean = false;
+  /// Is_Agent: boolean = false;
+  /// Is_Cha_Forwarder: boolean = false;
+  /// Is_Creditor: boolean = false;
+  /// Is_Others: boolean = false;
+  /// Last_Bill_date: boolean = false;
+  /// Is_Incomplete: boolean = false;
+  /// Is_Locked: boolean = false;
 
   rec_category: string;
   // Array For Displaying List
-  RecordList: Customerm[] = [];
+  /// RecordList: Customerm[] = [];
   // Single Record for add/edit/view details
   Record: Customerm = new Customerm;
 
@@ -118,16 +118,16 @@ export class CustomerComponent {
 
   constructor(
     private modalService: NgbModal,
-    private mainService: CustomerService,
+    public ms: CustomerService,
     private route: ActivatedRoute,
     public gs: GlobalService
 
   ) {
 
 
-    this.page_count = 0;
-    this.page_rows = 25;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 25;
+    /// this.page_current = 0;
 
 
     this.InitLov();
@@ -151,6 +151,18 @@ export class CustomerComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+    /// to load add/edit screen when selected
+    if (this.ms.state.mode == "ADD")
+        this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+        this.ActionHandler('EDIT', this.ms.state.pkid)
+
   }
 
   InitComponent() {
@@ -185,6 +197,27 @@ export class CustomerComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition() {
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+
+    if (row) {
+      row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+      });
+    }
+  }
 
   InitLov() {
 
@@ -219,9 +252,9 @@ export class CustomerComponent {
       branch_code: this.gs.globalVariables.branch_code
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.LoadDefault(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.LoadDefault(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.StateList = response.statelist;
@@ -229,12 +262,12 @@ export class CustomerComponent {
         this.fStateList = response.fstatelist;
         this.AcGrpList = response.acgroupm;
         this.AcTypeList = response.actypem;
-        this.List("NEW");
+        /// this.List("NEW");
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -242,7 +275,7 @@ export class CustomerComponent {
   LovSelected(_Record: any) {
 
     if (_Record.controlname == "SEARCH-BRANCH") {
-      this.search_branch_code = _Record.code;
+      this.ms.state.search_branch_code = _Record.code;
     }
 
     if (_Record.controlname == "SALESMAN") {
@@ -270,24 +303,25 @@ export class CustomerComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -311,10 +345,10 @@ export class CustomerComponent {
     if (this.menu_record.rights_admin)
       this.disableSave = false;
 
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
 
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     // this.bAdmin = false;
@@ -322,15 +356,15 @@ export class CustomerComponent {
     //   this.bAdmin = true;
 
     this.bLegalDocs = false; this.bCanLock = false; this.bCanUnLink = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("LEGAL"))
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("LEGAL"))
       this.bLegalDocs = true;
-    if (this.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("LOCK"))
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("LOCK"))
       this.bCanLock = true;
-    if (this.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("UNLINK"))
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("UNLINK"))
       this.bCanUnLink = true;
-    if (this.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("{AGENT}"))
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_approval.toString().includes("{AGENT}"))
       this.bAgent = true;
-    if (this.mode == "EDIT" && this.gs.globalVariables.user_code == "ADMIN") {
+    if (this.ms.state.mode == "EDIT" && this.gs.globalVariables.user_code == "ADMIN") {
       this.bLegalDocs = true;
       this.bCanLock = true;
       this.bCanUnLink = true;
@@ -338,11 +372,11 @@ export class CustomerComponent {
     }
 
     this.bDocs = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_docs)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_docs)
       this.bDocs = true;
 
     this.bDocsUpload = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_docs_upload)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_docs_upload)
       this.bDocsUpload = true;
 
     // if (this.gs.globalVariables.user_code == "ADMIN")
@@ -362,50 +396,52 @@ export class CustomerComponent {
       type: _type,
       rowtype: this.type,
       searchstring: this.searchstring.toUpperCase().trim(),
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
-      Is_Shipper: this.Is_Shipper,
-      Is_Foreigner: this.Is_Foreigner,
-      Is_Consignee: this.Is_Consignee,
-      Is_Agent: this.Is_Agent,
-      Is_Cha_Forwarder: this.Is_Cha_Forwarder,
-      Is_Creditor: this.Is_Creditor,
-      Is_Others: this.Is_Others,
-      Is_Incomplete: this.Is_Incomplete,
-      Last_Bill_date: this.Last_Bill_date,
-      Is_Locked: this.Is_Locked,
+      Is_Shipper: this.ms.state.Is_Shipper,
+      Is_Foreigner: this.ms.state.Is_Foreigner,
+      Is_Consignee: this.ms.state.Is_Consignee,
+      Is_Agent: this.ms.state.Is_Agent,
+      Is_Cha_Forwarder: this.ms.state.Is_Cha_Forwarder,
+      Is_Creditor: this.ms.state.Is_Creditor,
+      Is_Others: this.ms.state.Is_Others,
+      Is_Incomplete: this.ms.state.Is_Incomplete,
+      Last_Bill_date: this.ms.state.Last_Bill_date,
+      Is_Locked: this.ms.state.Is_Locked,
       report_folder: this.gs.globalVariables.report_folder,
       rec_category: this.rec_category,
-      fromdate: this.fromdate,
-      todate: this.todate,
-      search_datetype: this.search_datetype,
-      search_branch_code: this.search_branch_code,
-      search_cust_code: this.search_cust_code,
-      search_cust_name: this.search_cust_name
+      fromdate: this.ms.state.fromdate,
+      todate: this.ms.state.todate,
+      search_datetype: this.ms.state.search_datetype,
+      search_branch_code: this.ms.state.search_branch_code,
+      search_cust_code: this.ms.state.search_cust_code,
+      search_cust_name: this.ms.state.search_cust_name
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -417,10 +453,10 @@ export class CustomerComponent {
 
 
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
 
     this.Record = new Customerm();
-    this.Record.cust_pkid = this.pkid;
+    this.Record.cust_pkid = this.ms.state.pkid;
     this.Record.cust_code = '';
     this.Record.cust_name = '';
     this.Record.cust_iecode = '';
@@ -496,7 +532,7 @@ export class CustomerComponent {
     this.Record.cust_pan_doi = '';
     this.Record.cust_flag = 'NA';
     this.Record.cust_billing_locked_dt = '';
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.InitLov();
 
@@ -515,17 +551,17 @@ export class CustomerComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -542,7 +578,7 @@ export class CustomerComponent {
     this.CSDREC = { 'controlname': 'CSD', 'type': 'SALESMAN', displaycolumn: 'NAME', id: this.Record.cust_csd_id, code: '', name: this.Record.cust_csd_name };
     this.PARENTREC = { 'controlname': 'PARENT', 'type': 'CUSTOMER', displaycolumn: 'NAME', id: this.Record.cust_parent_id, code: this.Record.cust_parent_code, name: this.Record.cust_parent_name };
 
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.InitLov();
 
@@ -552,7 +588,7 @@ export class CustomerComponent {
 
 
   Save() {
-    if (this.mode !== "ADD" || !this.Record.cust_is_shipper) {
+    if (this.ms.state.mode !== "ADD" || !this.Record.cust_is_shipper) {
       this.Save2();
       return;
     }
@@ -581,31 +617,31 @@ export class CustomerComponent {
   // Save Data
   Save2() {
     if (!this.allvalid()) {
-      alert(this.ErrorMessage);
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
-    if (this.mode == "ADD") {
+    if (this.ms.state.mode == "ADD") {
       if (this.gs.isBlank(this.Record.cust_acq_date))
         this.Record.cust_acq_date = this.gs.defaultValues.today;
     }
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.Record._globalvariables = this.gs.globalVariables;
 
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        if (this.mode == "ADD") {
-          this.InfoMessage = "Save Complete, Please Sent Approval Request Mail after Uploading Documents if any " + response.mailerror;
-          alert(this.InfoMessage);
+        if (this.ms.state.mode == "ADD") {
+          this.ms.state.InfoMessage = "Save Complete, Please Sent Approval Request Mail after Uploading Documents if any " + response.mailerror;
+          alert(this.ms.state.InfoMessage);
         } else
-          this.InfoMessage = "Save Complete";
+          this.ms.state.InfoMessage = "Save Complete";
 
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
 
 
         if (response.STATUS == "SPECIAL CHARACTER") {
@@ -615,16 +651,16 @@ export class CustomerComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.Record.cust_code.trim().length <= 0) {
       bret = false;
@@ -767,7 +803,7 @@ export class CustomerComponent {
     }
 
     if (bret === false)
-      this.ErrorMessage = sError;
+      this.ms.state.ErrorMessage = sError;
     return bret;
   }
 
@@ -784,11 +820,12 @@ export class CustomerComponent {
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.cust_pkid == this.Record.cust_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.cust_pkid == this.Record.cust_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.cust_code = this.Record.cust_code;
@@ -837,11 +874,11 @@ export class CustomerComponent {
     }
 
     if (field == 'search_cust_code') {
-      this.search_cust_code = this.search_cust_code.toUpperCase().trim();
+      this.ms.state.search_cust_code = this.ms.state.search_cust_code.toUpperCase().trim();
     }
 
     if (field == 'search_cust_name') {
-      this.search_cust_name = this.search_cust_name.toUpperCase().trim();
+      this.ms.state.search_cust_name = this.ms.state.search_cust_name.toUpperCase().trim();
     }
 
 
@@ -855,13 +892,13 @@ export class CustomerComponent {
     this.modal = this.modalService.open(content, { backdrop: 'static', keyboard: true });
   }
   ShowHistory(history: any) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.open(history);
   }
 
   Unlink(Id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.gs.globalVariables.user_code != "ADMIN")
       return;
@@ -875,22 +912,22 @@ export class CustomerComponent {
     };
 
     SearchData.pkid = Id;
-    this.mainService.UnlinkAccounts(SearchData)
+    this.ms.UnlinkAccounts(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (response.error.length > 0) {
-          this.ErrorMessage = response.error;
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = response.error;
+          alert(this.ms.state.ErrorMessage);
         }
         else {
-          this.InfoMessage = "Successfully Unlinked";
-          alert(this.InfoMessage);
+          this.ms.state.InfoMessage = "Successfully Unlinked";
+          alert(this.ms.state.InfoMessage);
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -901,13 +938,13 @@ export class CustomerComponent {
       searchfrom: 'SI-IMPORT',
       comp_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
-      customerid: this.pkid,
+      customerid: this.ms.state.pkid,
       billtoid: ''
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetCreditLimit(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetCreditLimit(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.CrList = response.list;
@@ -916,7 +953,7 @@ export class CustomerComponent {
         this.unlockcustomername = response.unlockcustomername;
 
         if (!this.bCreditLimit) {
-          this.ErrorMessage = response.message;
+          this.ms.state.ErrorMessage = response.message;
 
           this.showalert = true;
 
@@ -927,14 +964,14 @@ export class CustomerComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   UnlockCustomer(locktype: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (!confirm("Do you want to " + (locktype == 'UNLOCKED' ? 'UNLOCK' : 'LOCK'))) {
       return;
@@ -960,7 +997,7 @@ export class CustomerComponent {
     };
 
     SearchData.type = locktype;
-    SearchData.pkid = this.pkid;
+    SearchData.pkid = this.ms.state.pkid;
     SearchData.remarks = ''
     SearchData.company_code = this.gs.globalVariables.comp_code;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
@@ -974,7 +1011,7 @@ export class CustomerComponent {
     SearchData.cust_name = this.Record.cust_name;
     SearchData.report_folder = this.gs.globalVariables.report_folder;
 
-    this.mainService.UnlockCustomer(SearchData)
+    this.ms.UnlockCustomer(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (response.error.length > 0) {
@@ -983,19 +1020,19 @@ export class CustomerComponent {
 
           if (locktype == 'UNLOCKED') {
             this.Record.rec_locked = false;
-            this.InfoMessage = " Unlocked Successfully, " + response.mailerror;
+            this.ms.state.InfoMessage = " Unlocked Successfully, " + response.mailerror;
           }
           else {
             this.Record.rec_locked = true;
-            this.InfoMessage = " Locked Successfully ";
+            this.ms.state.InfoMessage = " Locked Successfully ";
           }
-          alert(this.InfoMessage);
+          alert(this.ms.state.InfoMessage);
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -1019,18 +1056,18 @@ export class CustomerComponent {
       bautoapproved: this.bAutoApproved
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.MailApproval(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.MailApproval(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = response.mailerror;
-        alert(this.InfoMessage);
+        this.ms.state.InfoMessage = response.mailerror;
+        alert(this.ms.state.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
   MailIncomplete() {
@@ -1050,29 +1087,29 @@ export class CustomerComponent {
       user_short_name: this.gs.globalVariables.user_short_name,
       user_pkid: this.gs.globalVariables.user_pkid,
       report_folder: this.gs.globalVariables.report_folder,
-      Is_Shipper: this.Is_Shipper,
-      Is_Foreigner: this.Is_Foreigner,
-      Is_Consignee: this.Is_Consignee,
-      Is_Agent: this.Is_Agent,
-      Is_Cha_Forwarder: this.Is_Cha_Forwarder,
-      Is_Creditor: this.Is_Creditor,
-      Is_Others: this.Is_Others,
-      Is_Incomplete: this.Is_Incomplete,
-      Last_Bill_date: this.Last_Bill_date
+      Is_Shipper: this.ms.state.Is_Shipper,
+      Is_Foreigner: this.ms.state.Is_Foreigner,
+      Is_Consignee: this.ms.state.Is_Consignee,
+      Is_Agent: this.ms.state.Is_Agent,
+      Is_Cha_Forwarder: this.ms.state.Is_Cha_Forwarder,
+      Is_Creditor: this.ms.state.Is_Creditor,
+      Is_Others: this.ms.state.Is_Others,
+      Is_Incomplete: this.ms.state.Is_Incomplete,
+      Last_Bill_date: this.ms.state.Last_Bill_date
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.MailApproval(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.MailApproval(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = response.mailerror;
-        alert(this.InfoMessage);
+        this.ms.state.InfoMessage = response.mailerror;
+        alert(this.ms.state.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -1089,32 +1126,32 @@ export class CustomerComponent {
       searchstring: this.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
-      Is_Shipper: this.Is_Shipper,
-      Is_Foreigner: this.Is_Foreigner,
-      Is_Consignee: this.Is_Consignee,
-      Is_Agent: this.Is_Agent,
-      Is_Cha_Forwarder: this.Is_Cha_Forwarder,
-      Is_Creditor: this.Is_Creditor,
-      Is_Others: this.Is_Others,
-      Is_Incomplete: this.Is_Incomplete,
-      Last_Bill_date: this.Last_Bill_date,
-      Is_Locked: this.Is_Locked,
+      Is_Shipper: this.ms.state.Is_Shipper,
+      Is_Foreigner: this.ms.state.Is_Foreigner,
+      Is_Consignee: this.ms.state.Is_Consignee,
+      Is_Agent: this.ms.state.Is_Agent,
+      Is_Cha_Forwarder: this.ms.state.Is_Cha_Forwarder,
+      Is_Creditor: this.ms.state.Is_Creditor,
+      Is_Others: this.ms.state.Is_Others,
+      Is_Incomplete: this.ms.state.Is_Incomplete,
+      Last_Bill_date: this.ms.state.Last_Bill_date,
+      Is_Locked: this.ms.state.Is_Locked,
       report_folder: this.gs.globalVariables.report_folder,
       rec_category: this.rec_category,
-      email_perrow: this.emailPerRow
+      email_perrow: this.ms.state.emailPerRow
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.EmailList(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.EmailList(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 }

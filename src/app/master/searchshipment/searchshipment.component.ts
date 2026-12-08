@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+  import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
@@ -23,34 +23,34 @@ export class SearchShipmentComponent {
   sub: any;
   urlid: string;
 
-  ErrorMessage = "";
-  mode = '';
-  pkid = '';
+  /// ErrorMessage = "";
+  /// mode = '';
+  /// pkid = '';
   rec_category: string = "";
-  branch_name: string;
-  branch_code: string;
+  /// branch_name: string;
+  /// branch_code: string;
   job_type: string;
-  shipper: string = "";
-  consignee: string = "";
-  agent: string = "";
-  from_date: string = '';
-  to_date: string = '';
-  hbltype: string = 'ALL';
-  report_format: string = 'GENERAL-SEARCH';
+  /// shipper: string = "";
+  /// consignee: string = "";
+  /// agent: string = "";
+  /// from_date: string = '';
+  /// to_date: string = '';
+  /// hbltype: string = 'ALL';
+  /// report_format: string = 'GENERAL-SEARCH';
 
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   disableSave = true;
   bCompany = false;
   loading = false;
 
 
-  all: boolean = false;
+  /// all: boolean = false;
 
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
   searchstring = '';
 
   SearchData = {
@@ -78,14 +78,14 @@ export class SearchShipmentComponent {
   };
 
   // Array For Displaying List
-  RecordList: SearchShipment[] = [];
+  /// RecordList: SearchShipment[] = [];
   // Single Record for add/edit/view details
   Record: SearchShipment = new SearchShipment;
 
-  BRRECORD: SearchTable = new SearchTable();
+  /// BRRECORD: SearchTable = new SearchTable();
 
   constructor(
-    private mainService: SearchShipmentService,
+    public ms: SearchShipmentService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
@@ -110,6 +110,17 @@ export class SearchShipmentComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    // if(!this.ms.state.Initialized){
+    //   this.List('NEW');
+    //   this.ms.state.Initialized = true;
+    // }
+    /// to load add/edit screen when selected
+    if (this.ms.state.mode == "ADD")
+        this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+        this.ActionHandler('EDIT', this.ms.state.pkid)
   }
 
   InitComponent() {
@@ -126,16 +137,16 @@ export class SearchShipmentComponent {
   }
 
   Init() {
-    this.hbltype = "ALL";
+    // this.hbltype = "ALL";
     this.job_type = "ALL";
-    this.RecordList = null;
-    this.shipper = "";
-    this.consignee = "";
-    this.branch_code = this.gs.globalVariables.branch_code;
-    this.branch_name = this.gs.globalVariables.branch_name;
-    this.page_count = 0;
-    this.page_rows = 15;
-    this.page_current = 0;
+    // this.RecordList = null;
+    // this.shipper = "";
+    // this.consignee = "";
+    // this.branch_code = this.gs.globalVariables.branch_code;
+    // this.branch_name = this.gs.globalVariables.branch_name;
+    // this.page_count = 0;
+    // this.page_rows = 15;
+    // this.page_current = 0;
 
   }
 
@@ -144,21 +155,43 @@ export class SearchShipmentComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition() {
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+
+    if (row) {
+      row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+      });
+    }
+  }
+
   initLov(caption: string = '') {
 
-    this.BRRECORD = new SearchTable();
-    this.BRRECORD.controlname = "BRANCH";
-    this.BRRECORD.displaycolumn = "CODE";
-    this.BRRECORD.type = "BRANCH";
-    this.BRRECORD.id = "";
-    this.BRRECORD.code = this.gs.globalVariables.branch_code;
+    /// this.BRRECORD = new SearchTable();
+    /// this.BRRECORD.controlname = "BRANCH";
+    /// this.BRRECORD.displaycolumn = "CODE";
+    /// this.BRRECORD.type = "BRANCH";
+    /// this.BRRECORD.id = "";
+    /// this.BRRECORD.code = this.gs.globalVariables.branch_code;
   }
 
   LovSelected(_Record: SearchTable) {
     // Company Settings
     if (_Record.controlname == "BRANCH") {
-      this.branch_code = _Record.code;
-      this.branch_name = _Record.name;
+      this.ms.state.branch_code = _Record.code;
+      this.ms.state.branch_name = _Record.name;
 
     }
   }
@@ -167,11 +200,12 @@ export class SearchShipmentComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
   }
 
@@ -182,9 +216,9 @@ export class SearchShipmentComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -194,26 +228,26 @@ export class SearchShipmentComponent {
   List(_type: string) {
 
     if (_type != 'EXCEL') {
-      if (this.report_format == "SBBE-COUNT" || this.report_format == "SEABL" || this.report_format == "AIRBL") {
-        this.ErrorMessage = "Please use Excel option......... ";
-        alert(this.ErrorMessage);
+      if (this.ms.state.report_format == "SBBE-COUNT" || this.ms.state.report_format == "SEABL" || this.ms.state.report_format == "AIRBL") {
+        this.ms.state.ErrorMessage = "Please use Excel option......... ";
+        alert(this.ms.state.ErrorMessage);
         return;
       }
     }
 
-    if (this.report_format == "SBBE-COUNT" || this.report_format == "SEABL" || this.report_format == "AIRBL") {
-      if (this.gs.isBlank(this.from_date)) {
-        this.ErrorMessage = "From date cannot be blank ";
-        alert(this.ErrorMessage);
+    if (this.ms.state.report_format == "SBBE-COUNT" || this.ms.state.report_format == "SEABL" || this.ms.state.report_format == "AIRBL") {
+      if (this.gs.isBlank(this.ms.state.from_date)) {
+        this.ms.state.ErrorMessage = "From date cannot be blank ";
+        alert(this.ms.state.ErrorMessage);
         return;
       }
-      if (this.gs.isBlank(this.to_date)) {
-        this.ErrorMessage = "To date cannot be blank ";
-        alert(this.ErrorMessage);
+      if (this.gs.isBlank(this.ms.state.to_date)) {
+        this.ms.state.ErrorMessage = "To date cannot be blank ";
+        alert(this.ms.state.ErrorMessage);
         return;
       }
     }
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     // if (this.shipper.trim().length <= 0 && this.consignee.trim().length <= 0 && this.agent.trim().length <= 0) {
     //   this.RecordList = null;
     //   this.page_count = 0;
@@ -224,13 +258,13 @@ export class SearchShipmentComponent {
     // }
 
     this.loading = true;
-    this.pkid = this.gs.getGuid();
-    this.SearchData.pkid = this.pkid;
+    this.ms.state.pkid = this.gs.getGuid();
+    this.SearchData.pkid = this.ms.state.pkid;
     this.SearchData.report_folder = this.gs.globalVariables.report_folder;
 
     if (this.bCompany) {
-      this.SearchData.branch_code = this.branch_code;
-      this.SearchData.branch_name = this.branch_name;
+      this.SearchData.branch_code = this.ms.state.branch_code;
+      this.SearchData.branch_name = this.ms.state.branch_name;
     }
     else {
       this.SearchData.branch_code = this.gs.globalVariables.branch_code;
@@ -243,36 +277,38 @@ export class SearchShipmentComponent {
     this.SearchData.searchstring = this.searchstring.toUpperCase();
     this.SearchData.type = _type;
     this.SearchData.rec_category = this.rec_category;
-    this.SearchData.shipper = this.shipper;
-    this.SearchData.consignee = this.consignee;
-    this.SearchData.agent = this.agent;
-    this.SearchData.all = this.all;
-    this.SearchData.from_date = this.from_date;
-    this.SearchData.to_date = this.to_date;
-    this.SearchData.page_count = this.page_count;
-    this.SearchData.page_current = this.page_current;
-    this.SearchData.page_rows = this.page_rows;
-    this.SearchData.page_rowcount = this.page_rowcount;
-    this.SearchData.hbltype = this.hbltype;
-    this.SearchData.report_format = this.report_format;
-    this.ErrorMessage = '';
-    this.mainService.List(this.SearchData)
+    this.SearchData.shipper = this.ms.state.shipper;
+    this.SearchData.consignee = this.ms.state.consignee;
+    this.SearchData.agent = this.ms.state.agent;
+    this.SearchData.all = this.ms.state.all;
+    this.SearchData.from_date = this.ms.state.from_date;
+    this.SearchData.to_date = this.ms.state.to_date;
+    this.SearchData.page_count = this.ms.state.page_count;
+    this.SearchData.page_current = this.ms.state.page_current;
+    this.SearchData.page_rows = this.ms.state.page_rows;
+    this.SearchData.page_rowcount = this.ms.state.page_rowcount;
+    this.SearchData.hbltype = this.ms.state.hbltype;
+    this.SearchData.report_format = this.ms.state.report_format;
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.List(this.SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.RecordList = null;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.RecordList = [];
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -280,14 +316,14 @@ export class SearchShipmentComponent {
     this.gs.DownloadFile(this.gs.globalVariables.report_folder, filename, filetype, filedisplayname);
   }
   OnChange(field: string) {
-    this.RecordList = null;
-    this.page_count=0;
-    if (this.report_format == "SBBE-COUNT" || this.report_format == "SEABL" || this.report_format == "AIRBL") {
-      this.from_date = this.gs.globalVariables.year_start_date;
-      this.to_date = this.gs.defaultValues.today;
+    this.ms.state.RecordList = [];
+    this.ms.state.page_count=0;
+    if (this.ms.state.report_format == "SBBE-COUNT" || this.ms.state.report_format == "SEABL" || this.ms.state.report_format == "AIRBL") {
+      this.ms.state.from_date = this.gs.globalVariables.year_start_date;
+      this.ms.state.to_date = this.gs.defaultValues.today;
     } else {
-      this.from_date = '';
-      this.to_date = '';
+      this.ms.state.from_date = '';
+      this.ms.state.to_date = '';
     }
 
   }
