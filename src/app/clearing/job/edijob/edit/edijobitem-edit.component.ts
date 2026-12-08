@@ -161,7 +161,34 @@ export class EdijobItemEditComponent {
     }
 
     ChangeInvoiceList() {
-
+        this.loading = true;
+        let _invno = "";
+        if (this.InvoiceList != null) {
+            var REC = this.InvoiceList.find(rec => rec.pkid == this.search_inv_pkid);
+            if (REC != null) {
+                _invno = REC.inv_no;
+            }
+        }
+        let eSearchData = {
+            pkid: this.search_inv_pkid,
+            invno: _invno,
+            company_code: this.gs.globalVariables.comp_code,
+            branch_code: this.gs.globalVariables.branch_code
+        };
+        this.ErrorMessage = '';
+        this.mainService.GetItemList(eSearchData)
+            .subscribe(response => {
+                this.loading = false;
+                if (response.error)
+                    alert(response.error);
+                else
+                    this.RecordList = response.list;
+            },
+                error => {
+                    this.loading = false;
+                    this.ErrorMessage = this.gs.getError(error);
+                    alert(this.ErrorMessage);
+                });
     }
 
 }

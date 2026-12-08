@@ -35,5 +35,9 @@ export class EdijobEditService {
   FindMissingData(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJob/FindMissingData', SearchData, this.gs.headerparam2('authorized'));
   }
+
+  GetItemList(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJobEdit/GetItemList', SearchData, this.gs.headerparam2('authorized'));
+  }
 }
 
