@@ -108,6 +108,7 @@ export class EdilinkComponent {
     // if (this.link_pkid) {
     //     this.ActionHandler('EDIT', this.link_pkid, this.link_type)
     // }
+    this.LoadCombo();
   }
 
   InitComponent() {
@@ -121,9 +122,6 @@ export class EdilinkComponent {
         this.bAdmin = true;
       this.bDelete = this.menu_record.rights_delete;
     }
-
-    this.LoadCombo();
-
   }
 
   initlov(_type: string) {
