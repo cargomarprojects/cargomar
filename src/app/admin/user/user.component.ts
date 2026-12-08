@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Location } from '@angular/common';
-import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
 
 import { GlobalService } from '../../core/services/global.service';
@@ -24,26 +24,28 @@ export class UserComponent {
     // Local Variables 
     title = 'User Master';
     loading = false;
-    currentTab = 'LIST';
-    selectedRowIndex = 0;
-    searchstring = '';
-    page_count = 0;
-    page_current = 0;
-    page_rows = 0;
-    page_rowcount = 0;
-    lockstatus: string = "BOTH";
+    @Input() menuid: string = '';
+    @Input() type: string = '';
+    /// currentTab = 'LIST';
+    /// selectedRowIndex = 0;
+    /// searchstring = '';
+    /// page_count = 0;
+    /// page_current = 0;
+    /// page_rows = 0;
+    /// page_rowcount = 0;
+    /// lockstatus: string = "BOTH";
 
     modal: any;
     sub: any;
     urlid: string;
 
-    ErrorMessage = "User Details";
+    /// ErrorMessage = "User Details";
 
-    mode = '';
-    pkid = '';
+    /// mode = '';
+    /// pkid = '';
     bPrint = true;
     // Array For Displaying List
-    RecordList: User[] = [];
+    /// RecordList: User[] = [];
     // Single Record for add/edit/view details
     Record: User = new User;
 
@@ -55,26 +57,63 @@ export class UserComponent {
 
     constructor(
         private modalService: NgbModal,
-        private mainService: UserService,
+        public ms: UserService,
         private location: Location,
         private route: ActivatedRoute,
         private gs: GlobalService
     ) {
-        this.page_count = 0;
-        this.page_rows = 50;
-        this.page_current = 0;
-
+        /// this.page_count = 0;
+        /// this.page_rows = 50;
+        /// this.page_current = 0;
+        this.sub = this.route.queryParams.subscribe(params => {
+            if (params["parameter"] != "") {
+                var options = JSON.parse(params["parameter"]);
+                this.menuid = options.menuid;
+                this.type = options.type;
+            }
+        });
         this.InitLov();
-        this.List("NEW");
+        /// this.List("NEW");
     }
 
     // Init Will be called After executing Constructor
     ngOnInit() {
+        this.ms.init(this.menuid, this.type);
 
+        if (this.ms.state.mode == "ADD")
+            this.ActionHandler('LIST', '');
+        else if (this.ms.state.mode == "EDIT")
+            this.ActionHandler('EDIT', this.ms.state.pkid)
+
+        if(!this.ms.state.Initialized){
+            this.List('NEW');
+            this.ms.state.Initialized = true;
+        }
     }
     // Destroy Will be called when this component is closed
     ngOnDestroy() {
 
+    }
+
+    /// for restore selected row in list
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+            this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+            row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+            });
+        }
     }
 
     InitLov() {
@@ -113,21 +152,22 @@ export class UserComponent {
 
     //function for handling LIST/NEW/EDIT Buttons
     ActionHandler(action: string, id: string) {
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (action == 'LIST') {
-            this.mode = '';
-            this.pkid = '';
-            this.currentTab = 'LIST';
+            this.ms.state.mode = '';
+            this.ms.state.pkid = '';
+            this.ms.state.currentTab = 'LIST';
+            this.restoreRowPosition();
         }
         else if (action === 'ADD') {
-            this.currentTab = 'DETAILS';
-            this.mode = 'ADD';
+            this.ms.state.currentTab = 'DETAILS';
+            this.ms.state.mode = 'ADD';
             this.NewRecord();
         }
         else if (action === 'EDIT') {
-            this.currentTab = 'DETAILS';
-            this.mode = 'EDIT';
-            this.pkid = id;
+            this.ms.state.currentTab = 'DETAILS';
+            this.ms.state.mode = 'EDIT';
+            this.ms.state.pkid = id;
             this.GetRecord(id);
         }
     }
@@ -139,33 +179,35 @@ export class UserComponent {
 
         let SearchData = {
             type: _type,
-            searchstring: this.searchstring.toUpperCase(),
+            searchstring: this.ms.state.searchstring.toUpperCase(),
             comp_code: this.gs.globalVariables.comp_code,
             branch_code: this.gs.globalVariables.branch_code,
             report_folder: this.gs.globalVariables.report_folder,
-            lockstatus: this.lockstatus,
-            page_count: this.page_count,
-            page_current: this.page_current,
-            page_rows: this.page_rows,
-            page_rowcount: this.page_rowcount
+            lockstatus: this.ms.state.lockstatus,
+            page_count: this.ms.state.page_count,
+            page_current: this.ms.state.page_current,
+            page_rows: this.ms.state.page_rows,
+            page_rowcount: this.ms.state.page_rowcount
         };
 
-        this.ErrorMessage = '';
-        this.mainService.List(SearchData)
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
+        this.ms.state.ErrorMessage = '';
+        this.ms.List(SearchData)
             .subscribe(response => {
                 this.loading = false;
                 if (_type == 'EXCEL')
                     this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
                 else {
-                    this.RecordList = response.list;
-                    this.page_count = response.page_count;
-                    this.page_current = response.page_current;
-                    this.page_rowcount = response.page_rowcount;
+                    this.ms.state.RecordList = response.list;
+                    this.ms.state.page_count = response.page_count;
+                    this.ms.state.page_current = response.page_current;
+                    this.ms.state.page_rowcount = response.page_rowcount;
                 }
             },
                 error => {
                     this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
                 });
     }
 
@@ -176,10 +218,10 @@ export class UserComponent {
 
     NewRecord() {
 
-        this.pkid = this.gs.getGuid();
+        this.ms.state.pkid = this.gs.getGuid();
 
         this.Record = new User();
-        this.Record.user_pkid = this.pkid;
+        this.Record.user_pkid = this.ms.state.pkid;
         this.Record.user_code = '';
         this.Record.user_name = '';
         this.Record.user_password = '';
@@ -192,7 +234,7 @@ export class UserComponent {
         this.Record.user_tp_code = '';
         this.Record.user_tp_name = '';
         this.Record.user_dsc_slno = '';
-        this.Record.rec_mode = this.mode;
+        this.Record.rec_mode = this.ms.state.mode;
         this.Record.user_branch_user = true;
         this.Record.user_show_payroll = false;
         this.Record.user_is_coreteam = false;
@@ -204,6 +246,8 @@ export class UserComponent {
         this.Record.user_tp_type = '';
         this.Record.user_short_name = '';
         this.Record.user_otp_enabled = false;
+
+        this.RecordDet = [];    /// to restet branch selection list
         this.InitLov();
     }
 
@@ -216,8 +260,8 @@ export class UserComponent {
             comp_id: this.gs.globalVariables.comp_pkid
         };
 
-        this.ErrorMessage = '';
-        this.mainService.GetRecord(SearchData)
+        this.ms.state.ErrorMessage = '';
+        this.ms.GetRecord(SearchData)
             .subscribe(response => {
                 this.loading = false;
                 this.LoadData(response.record);
@@ -225,13 +269,13 @@ export class UserComponent {
             },
                 error => {
                     this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
                 });
     }
 
     LoadData(_Record: User) {
         this.Record = _Record;
-        this.Record.rec_mode = this.mode;
+        this.Record.rec_mode = this.ms.state.mode;
         this.InitLov();
         this.SALESMANRECORD.id = this.Record.user_sman_id;
         this.SALESMANRECORD.code = this.Record.user_sman_code;
@@ -246,23 +290,23 @@ export class UserComponent {
         if (!this.allvalid())
             return;
         this.loading = true;
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
 
         this.Record.RecordDet = this.RecordDet;
 
         this.Record._globalvariables = this.gs.globalVariables;
 
-        this.mainService.Save(this.Record)
+        this.ms.Save(this.Record)
             .subscribe(response => {
                 this.loading = false;
-                this.ErrorMessage = "Save Complete";
-                this.mode = 'EDIT';
-                this.Record.rec_mode = this.mode;
+                this.ms.state.ErrorMessage = "Save Complete";
+                this.ms.state.mode = 'EDIT';
+                this.Record.rec_mode = this.ms.state.mode;
                 this.RefreshList();
             },
                 error => {
                     this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
 
                 });
     }
@@ -270,7 +314,7 @@ export class UserComponent {
     allvalid() {
         let sError: string = "";
         let bret: boolean = true;
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (this.Record.user_code.trim().length <= 0) {
             bret = false;
             sError = "Code Cannot Be Blank";
@@ -298,18 +342,19 @@ export class UserComponent {
         }
 
         if (bret === false)
-            this.ErrorMessage = sError;
+            this.ms.state.ErrorMessage = sError;
         return bret;
     }
 
     RefreshList() {
 
-        if (this.RecordList == null)
+        if (this.ms.state.RecordList == null)
             return;
 
-        var REC = this.RecordList.find(rec => rec.user_pkid == this.Record.user_pkid);
+        var REC = this.ms.state.RecordList.find(rec => rec.user_pkid == this.Record.user_pkid);
         if (REC == null) {
-            this.RecordList.push(this.Record);
+            this.ms.state.RecordList.push(this.Record);
+            this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
         }
         else {
             REC.user_code = this.Record.user_code;
@@ -329,7 +374,7 @@ export class UserComponent {
     }
 
     ShowUpdate(dscupdt: any, _rec: Userd) {
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         this.RecDet = _rec;
         this.open(dscupdt);
     }

@@ -8,7 +8,7 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
 
   <!-- <div class="page-search">
     <div class="row">
@@ -69,33 +69,33 @@
         <div class="form-group row">
           <!-- <label class="col-sm-2 col-form-label col-form-label-sm">From</label> -->
           <div class="col-sm-3">
-            <select class="form-control form-control-sm" name="srchdt" [(ngModel)]="search_datetype">
+            <select class="form-control form-control-sm" name="srchdt" [(ngModel)]="ms.state.search_datetype">
               <option [value]="'CREATED-DT'">Created-Date</option>
               <option [value]="'ACQ-DT'">Acq-Date</option>
             </select>
           </div>
 
           <div class="col-sm-4">
-            <app-date [inputdate]="fromdate" (ValueChanged)="fromdate=$event">
+            <app-date [inputdate]="ms.state.fromdate" (ValueChanged)="ms.state.fromdate=$event">
             </app-date>
           </div>
           <label class="col-sm-1 col-form-label col-form-label-sm">To</label>
           <div class="col-sm-4">
-            <app-date [inputdate]="todate" (ValueChanged)="todate=$event">
+            <app-date [inputdate]="ms.state.todate" (ValueChanged)="ms.state.todate=$event">
             </app-date>
           </div>
         </div>
         <div class="form-group row">
           <label class="col-sm-3 col-form-label col-form-label-sm">Code</label>
           <div class="col-sm-9">
-            <input type="text" class="col form-control form-control-sm" name="Searchcode" [(ngModel)]="search_cust_code"
+            <input type="text" class="col form-control form-control-sm" name="Searchcode" [(ngModel)]="ms.state.search_cust_code"
               (blur)="OnBlur('search_cust_code')" />
           </div>
         </div>
         <div class="form-group row">
           <label class="col-sm-3 col-form-label col-form-label-sm">Name</label>
           <div class="col-sm-9">
-            <input type="text" class="col form-control form-control-sm" name="Searchname" [(ngModel)]="search_cust_name"
+            <input type="text" class="col form-control form-control-sm" name="Searchname" [(ngModel)]="ms.state.search_cust_name"
               (blur)="OnBlur('search_cust_name')" />
           </div>
         </div>
@@ -103,50 +103,50 @@
       <div class="col-sm-6">
         <div class="form-group row mt-1">
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Shipper" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Shipper" />
             <span>Shipper</span>
           </div>
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Foreigner" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Foreigner" />
             <span>Foreign.Shipper</span>
           </div>
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Consignee" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Consignee" />
             <span>Consignee</span>
           </div>
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Agent" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Agent" />
             <span>Agent</span>
           </div>
 
         </div>
         <div class="form-group row mt-1">
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Cha_Forwarder" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Cha_Forwarder" />
             <span>Cha/Forwarder</span>
           </div>
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Creditor" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Creditor" />
             <span>Creditor</span>
           </div>
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Others" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Others" />
             <span>Others</span>
           </div>
 
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Incomplete" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Incomplete" />
             <span>Incomplete</span>
           </div>
 
         </div>
         <div class="form-group row mt-1">
           <div class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Is_Locked" />
+            <input type="checkbox" [(ngModel)]="ms.state.Is_Locked" />
             <span>Locked</span>
           </div>
           <div *ngIf="bAdmin2" class="col-sm-3 pr-0">
-            <input type="checkbox" [(ngModel)]="Last_Bill_date" />
+            <input type="checkbox" [(ngModel)]="ms.state.Last_Bill_date" />
             <span>Last Billed Date</span>
           </div>
           <!-- <div class="col-sm-2 pr-0">
@@ -179,7 +179,7 @@
           <label class="col-sm-2 col-form-label col-form-label-sm">Branch</label>
           <div class="col-sm-10">
             <app-autocomplete3 [controlname]="'SEARCH-BRANCH'" [tabletype]="'BRANCH'" [displaycolumn]="'CODE'"
-              [displaydata]="search_branch_code" (ValueChanged)="LovSelected($event)">
+              [displaydata]="ms.state.search_branch_code" (ValueChanged)="LovSelected($event)">
             </app-autocomplete3>
           </div>
         </div>
@@ -198,7 +198,7 @@
           <div class="col-sm-10 input-group input-group-sm">
             <label class="col-form-label  col-form-label-sm mr-1">Email.Nos</label>
             <input type="number" class="col form-control form-control-sm mr-1" name="Search2"
-              [(ngModel)]="emailPerRow" />
+              [(ngModel)]="ms.state.emailPerRow" />
             <button [disabled]="loading" (click)="EmailList()" class="btn btn-primary btn-sm">Email</button>
           </div>
           <!-- <div class="col-sm-4">
@@ -210,9 +210,9 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm mb-1">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}} (Records-{{page_rowcount}})</a>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}} (Records-{{ms.state.page_rowcount}})</a>
         </li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a>
@@ -251,8 +251,8 @@
         </tr>
       </thead>
       <tbody class="page-body-tbody">
-        <tr *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex"
-          (mousedown)="selectedRowIndex=i">
+        <tr *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex"
+          (mousedown)="ms.state.selectedRowIndex=i">
           <td class="hlink" (click)="ActionHandler('EDIT',rec.cust_pkid)">{{rec.cust_code}}</td>
           <td>{{rec.cust_name}}</td>
           <td>{{rec.cust_acq_date}}</td>
@@ -279,9 +279,9 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm mb-1">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}} (Records-{{page_rowcount}})</a>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}} (Records-{{ms.state.page_rowcount}})</a>
         </li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a>
@@ -294,7 +294,7 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='DETAILS'" class="page-details">
+<div *ngIf="ms.state.currentTab=='DETAILS'" class="page-details">
   <ngb-tabset>
     <ngb-tab title="Basic Details">
       <ng-template ngbTabContent>
@@ -501,7 +501,7 @@
                     [(ngModel)]="Record.cust_remarks" (blur)="OnBlur('cust_remarks')" maxlength="100" />
                 </div>
               </div>
-              <div *ngIf="mode == 'EDIT'" class="form-group row">
+              <div *ngIf="ms.state.mode == 'EDIT'" class="form-group row">
                 <label class="col-4 col-form-label col-form-label-sm">Documents</label>
                 <div class="col-8">
                   <input type="text" class="form-control form-control-sm" disabled
@@ -619,7 +619,7 @@
               <div class="form-group row">
                 <!-- <label class="col-2 col-form-label col-form-label-sm"></label> -->
                 <div class="col-2">
-                  <button *ngIf="mode == 'EDIT' && bCanUnLink" [disabled]="loading" (click)="Unlink(Record.cust_pkid)"
+                  <button *ngIf="ms.state.mode == 'EDIT' && bCanUnLink" [disabled]="loading" (click)="Unlink(Record.cust_pkid)"
                     class="btn btn-success btn-sm">Unlink</button>
                 </div>
                 <div class="col-4">
@@ -677,7 +677,7 @@
 
         <div class="page-box">
           <app-addressm #addressComponent [RecordList]="Record.AddressList" [StateList]="StateList"
-            [fStateList]="fStateList" [CountryList]="CountryList" [customer_id]="pkid" [bAdmin]="bAdmin2"
+            [fStateList]="fStateList" [CountryList]="CountryList" [customer_id]="ms.state.pkid" [bAdmin]="bAdmin2"
             [bDelete]="bDelete" [pan_no]="Record.cust_panno" [bShipper]="Record.cust_is_shipper"
             [bForeigner]="Record.cust_is_foreigner" [bUnregistered]="Record.cust_is_ungst"></app-addressm>
         </div>
@@ -688,18 +688,18 @@
               class="btn btn-success btn-sm mr-1">Save</button>
             <button [disabled]="loading" (click)="ActionHandler('LIST','')"
               class="btn btn-success btn-sm mr-1">Return</button>
-            <button *ngIf="mode == 'EDIT'" [disabled]="loading" (click)="ShowHistory(history)"
+            <button *ngIf="ms.state.mode == 'EDIT'" [disabled]="loading" (click)="ShowHistory(history)"
               class="btn btn-success btn-sm mr-1">History</button>
-            <button *ngIf="mode == 'EDIT' && bCanLock && Record.rec_locked" [disabled]="loading"
+            <button *ngIf="ms.state.mode == 'EDIT' && bCanLock && Record.rec_locked" [disabled]="loading"
               (click)="UnlockCustomer('UNLOCKED')" class="btn btn-success btn-sm mr-1">Unlock</button>
-            <button *ngIf="mode == 'EDIT' && bCanLock && !Record.rec_locked" [disabled]="loading"
+            <button *ngIf="ms.state.mode == 'EDIT' && bCanLock && !Record.rec_locked" [disabled]="loading"
               (click)="UnlockCustomer('LOCKED')" class="btn btn-success btn-sm mr-1">Lock</button>
-            <app-memo *ngIf="mode == 'EDIT'" [parentid]="Record.cust_pkid" [type]="'CUSTOMER-MEMO'"
+            <app-memo *ngIf="ms.state.mode == 'EDIT'" [parentid]="Record.cust_pkid" [type]="'CUSTOMER-MEMO'"
               [title]="''"></app-memo>
-            <button [disabled]="loading" *ngIf="mode == 'EDIT'" class="btn btn-primary btn-sm mr-1"
+            <button [disabled]="loading" *ngIf="ms.state.mode == 'EDIT'" class="btn btn-primary btn-sm mr-1"
               (click)="CheckCrLimit()">Check
               CR-Limit</button>
-            <button [disabled]="loading||!Record.cust_is_editable" *ngIf="mode == 'EDIT'"
+            <button [disabled]="loading||!Record.cust_is_editable" *ngIf="ms.state.mode == 'EDIT'"
               class="btn btn-primary btn-sm mr-1" (click)="MailApproval(Record.cust_pkid)">Approval Request
               Mail</button>
 
@@ -801,7 +801,7 @@
             <label class="col-2 col-form-label  col-form-label-sm">S/B Consignee Name</label>
             <div class="col-4">
               <input type="text" class="form-control form-control-sm"
-                [disabled]="!Record.cust_is_editable||mode == 'ADD'" [(ngModel)]="Record.cust_sb_name"
+                [disabled]="!Record.cust_is_editable||ms.state.mode == 'ADD'" [(ngModel)]="Record.cust_sb_name"
                 (blur)="OnBlur('cust_sb_name')" required maxlength="34" />
 
             </div>
@@ -829,79 +829,79 @@
       </ng-template>
     </ngb-tab>
 
-    <ngb-tab title="Documents" *ngIf="mode == 'EDIT' && bDocs">
+    <ngb-tab title="Documents" *ngIf="ms.state.mode == 'EDIT' && bDocs">
       <ng-template ngbTabContent>
-        <app-upload [pkid]="pkid" [type]="'CUSTOMER'" [canupload]="bDocsUpload"></app-upload>
+        <app-upload [pkid]="ms.state.pkid" [type]="'CUSTOMER'" [canupload]="bDocsUpload"></app-upload>
       </ng-template>
     </ngb-tab>
 
 
 
-    <ngb-tab title="Quotation" *ngIf="mode == 'EDIT'">
+    <ngb-tab title="Quotation" *ngIf="ms.state.mode == 'EDIT'">
       <ng-template ngbTabContent>
-        <app-qtn [partyid]="pkid" [type]="'SE-CLR'"></app-qtn>
+        <app-qtn [partyid]="ms.state.pkid" [type]="'SE-CLR'"></app-qtn>
       </ng-template>
     </ngb-tab>
 
 
-    <ngb-tab title="Salesman" *ngIf="mode == 'EDIT' && bAdmin2">
+    <ngb-tab title="Salesman" *ngIf="ms.state.mode == 'EDIT' && bAdmin2">
       <ng-template ngbTabContent>
         <div>
           <!-- <h6 style="color: red" class="my-1">SHIPPER:&nbsp;{{Record.cust_name}}</h6> -->
-          <app-custdet [parentid]="pkid"></app-custdet>
+          <app-custdet [parentid]="ms.state.pkid"></app-custdet>
         </div>
       </ng-template>
     </ngb-tab>
 
-    <ngb-tab *ngIf="mode == 'EDIT'" title="EDI">
+    <ngb-tab *ngIf="ms.state.mode == 'EDIT'" title="EDI">
       <ng-template ngbTabContent>
         <div class="page-box">
           <div class="col">
-            <app-xmloms [pkid]="pkid" [filename]="Record.cust_name" [type]="'CUSTOMER'"></app-xmloms>
+            <app-xmloms [pkid]="ms.state.pkid" [filename]="Record.cust_name" [type]="'CUSTOMER'"></app-xmloms>
           </div>
         </div>
       </ng-template>
     </ngb-tab>
 
-    <ngb-tab *ngIf="mode == 'EDIT'" title="Beneficiary">
+    <ngb-tab *ngIf="ms.state.mode == 'EDIT'" title="Beneficiary">
       <ng-template ngbTabContent>
         <div class="page-box p-1">
           <div class="col  mx-0 px-0">
-            <app-benf [parentid]="pkid" [cust_code]="Record.cust_code" [cust_name]="Record.cust_name" [type]="type">
+            <app-benf [parentid]="ms.state.pkid" [cust_code]="Record.cust_code" [cust_name]="Record.cust_name" [type]="type">
             </app-benf>
           </div>
         </div>
       </ng-template>
     </ngb-tab>
 
-    <ngb-tab title="Unlock Job" *ngIf="mode == 'EDIT' && bAdmin2">
+    <ngb-tab title="Unlock Job" *ngIf="ms.state.mode == 'EDIT' && bAdmin2">
       <ng-template ngbTabContent>
-        <app-unlockjob [parentid]="pkid"></app-unlockjob>
+        <app-unlockjob [parentid]="ms.state.pkid"></app-unlockjob>
       </ng-template>
     </ngb-tab>
 
 
-    <ngb-tab title="Legal Documents" *ngIf="mode == 'EDIT' && bLegalDocs">
+    <ngb-tab title="Legal Documents" *ngIf="ms.state.mode == 'EDIT' && bLegalDocs">
       <ng-template ngbTabContent>
-        <app-upload [pkid]="pkid" [type]="'LEGAL-CUSTOMER'" [canupload]="true"></app-upload>
+        <app-upload [pkid]="ms.state.pkid" [type]="'LEGAL-CUSTOMER'" [canupload]="true"></app-upload>
       </ng-template>
     </ngb-tab>
 
-    <ngb-tab title="Agent" *ngIf="mode == 'EDIT' && bAgent">
+    <ngb-tab title="Agent" *ngIf="ms.state.mode == 'EDIT' && bAgent">
       <ng-template ngbTabContent>
         <div>
           <h6 style="color: green" class="my-1">BANK DETAILS</h6>
-          <app-bankinfo2 [pkid]="pkid" [source]="'AGENT'"></app-bankinfo2>
+          <app-bankinfo2 [pkid]="ms.state.pkid" [source]="'AGENT'"></app-bankinfo2>
         </div>
         <div>
           <h6 style="color: green" class="my-1">HISTORY</h6>
-          <app-genremarks2 [pkid]="pkid" [type]="'CUSTOMER'" [subtype]="'AGENT'"></app-genremarks2>
+          <app-genremarks2 [pkid]="ms.state.pkid" [type]="'CUSTOMER'" [subtype]="'AGENT'"></app-genremarks2>
         </div>
       </ng-template>
     </ngb-tab>
-    <ngb-tab title="HO Documents" *ngIf="mode == 'EDIT' && bHoDocs">
+    <ngb-tab title="HO Documents" *ngIf="ms.state.mode == 'EDIT' && bHoDocs">
       <ng-template ngbTabContent>
-        <app-upload [pkid]="pkid" [type]="'HO-DOCUMENTS'" [canupload]="true"></app-upload>
+        <app-upload [pkid]="ms.state.pkid" [type]="'HO-DOCUMENTS'" [canupload]="true"></app-upload>
       </ng-template>
     </ngb-tab>
   </ngb-tabset>
@@ -917,11 +917,11 @@
 
 
 
-<div *ngIf="InfoMessage" class="alert alert-success">
-  {{InfoMessage}}
+<div *ngIf="ms.state.InfoMessage" class="alert alert-success">
+  {{ms.state.InfoMessage}}
 </div>
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+  {{ms.state.ErrorMessage}}
 </div>
 <ng-template #history let-c="close" let-d="dismiss">
   <div class="modal-header">
@@ -931,11 +931,11 @@
     </button>
   </div>
   <div class="modal-body">
-    <app-history [pkid]="pkid" [type]="'CUSTOMER'"></app-history>
+    <app-history [pkid]="ms.state.pkid" [type]="'CUSTOMER'"></app-history>
   </div>
 </ng-template>
 
-<app-crlimit [visible]="showalert" [msg]="ErrorMessage" [RecordList]="CrList"
+<app-crlimit [visible]="showalert" [msg]="ms.state.ErrorMessage" [RecordList]="CrList"
 [parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="" [shipperid]="Record.cust_pkid"
  (hidealert)="showalert=$event"></app-crlimit>
 

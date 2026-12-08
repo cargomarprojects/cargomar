@@ -26,40 +26,40 @@ export class RitcmComponent {
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// searchstring = '';
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
 
   bPrint = false;
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
-  usedcodeonly: boolean = false;
-  report_format: string = "DEFAULT";
-  mode = '';
-  pkid = '';
+  /// usedcodeonly: boolean = false;
+  /// report_format: string = "DEFAULT";
+  /// mode = '';
+  /// pkid = '';
 
   // Array For Displaying List
-  RecordList: Ritcm[] = [];
+  /// RecordList: Ritcm[] = [];
   // Single Record for add/edit/view details
   Record: Ritcm = new Ritcm;
 
   constructor(
-    private mainService: RitcmService,
+    public ms: RitcmService,
     private route: ActivatedRoute,
     private gs: GlobalService
 
   ) {
-    this.page_count = 0;
-    this.page_rows = 10;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 10;
+    /// this.page_current = 0;
 
 
     // URL Query Parameter 
@@ -80,6 +80,17 @@ export class RitcmComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+    /// to load add/edit screen when selected
+    if (this.ms.state.mode == "ADD")
+        this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+        this.ActionHandler('EDIT', this.ms.state.pkid)
   }
 
   InitComponent() {
@@ -100,7 +111,27 @@ export class RitcmComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
 
+  restoreRowPosition() {
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+
+    if (row) {
+      row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+      });
+    }
+  }
 
   LoadCombo() {
 
@@ -113,7 +144,7 @@ export class RitcmComponent {
 
     //this.ErrorMessage = '';
     //this.InfoMessage = '';
-    //this.mainService.LoadDefault(SearchData)
+    //this.ms.LoadDefault(SearchData)
     //  .subscribe(response => {
     //    this.loading = false;
 
@@ -124,7 +155,7 @@ export class RitcmComponent {
     //    this.ErrorMessage = JSON.parse(error._body).Message;
     //  });
 
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
 
@@ -135,24 +166,25 @@ export class RitcmComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
+      this.ms.state.currentTab = 'DETAILS';
       this.NewRecord();
-      this.mode = 'ADD';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -165,9 +197,9 @@ export class RitcmComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
     return this.disableSave;
   }
@@ -186,21 +218,23 @@ export class RitcmComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       report_folder: this.gs.globalVariables.report_folder,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
-      report_format: this.report_format,
-      usedcodeonly: this.usedcodeonly
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
+      report_format: this.ms.state.report_format,
+      usedcodeonly: this.ms.state.usedcodeonly
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
@@ -209,16 +243,16 @@ export class RitcmComponent {
           alert("Updated Successfully");
         }
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -229,9 +263,9 @@ export class RitcmComponent {
 
     let _rec: Ritcm = this.Record;
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.Record = new Ritcm();
-    this.Record.ritc_pkid = this.pkid;
+    this.Record.ritc_pkid = this.ms.state.pkid;
     this.Record.ritc_code = '';
     this.Record.ritc_name = '';
     this.Record.ritc_unit = '';
@@ -243,7 +277,7 @@ export class RitcmComponent {
     this.Record.ritc_verified_by = '';
     this.Record.ritc_verified_date = '';
 
-    if (this.mode == 'EDIT') {
+    if (this.ms.state.mode == 'EDIT') {
       this.Record.ritc_name = _rec.ritc_name;
       this.Record.ritc_unit = _rec.ritc_unit;
       this.Record.ritc_rate = _rec.ritc_rate;
@@ -252,8 +286,8 @@ export class RitcmComponent {
     this.Record.rec_locked = false;
     this.Record.ritc_info_code = false;
     this.Record.ritc_is_fr = false;
-    this.mode = 'ADD';
-    this.Record.rec_mode = this.mode;
+    this.ms.state.mode = 'ADD';
+    this.Record.rec_mode = this.ms.state.mode;
   }
 
 
@@ -267,23 +301,23 @@ export class RitcmComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: Ritcm) {
     this.Record = _Record;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
   }
 
 
@@ -294,31 +328,31 @@ export class RitcmComponent {
       return;
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     this.Record._globalvariables = this.gs.globalVariables;
 
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (this.Record.ritc_code.trim().length <= 0) {
       bret = false;
       sError = " | Ritc Code Cannot Be Blank";
@@ -337,19 +371,20 @@ export class RitcmComponent {
     }
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
   }
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.ritc_pkid == this.Record.ritc_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.ritc_pkid == this.Record.ritc_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.ritc_code = this.Record.ritc_code;
@@ -413,17 +448,17 @@ export class RitcmComponent {
     };
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.ProcessData(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.ProcessData(SearchData)
       .subscribe(response => {
         this.loading = false;
         alert('Save Complete');
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -441,9 +476,9 @@ export class RitcmComponent {
     };
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.VerifiedRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.VerifiedRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (response.status == "OK") {
@@ -454,8 +489,8 @@ export class RitcmComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 }

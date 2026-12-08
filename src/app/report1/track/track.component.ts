@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
-import { TrackReport } from '../models/Track';
+import { TrackReport } from '../models/track';
 import { RepService } from '../services/report.service';
 
 @Component({
@@ -23,23 +23,23 @@ export class TrackComponent {
   sub: any;
   urlid: string;
 
-  ErrorMessage = "";
-  mode = '';
-  pkid = '';
+  /// ErrorMessage = "";
+  /// mode = '';
+  /// pkid = '';
 
   loading = false;
 
-  currentTab = 'LIST';
-  searchcntrno = '';
-  searchblno = '';
+  /// currentTab = 'LIST';
+  /// searchcntrno = '';
+  /// searchblno = '';
 
   // Array For Displaying List
-  RecordList: TrackReport[] = [];
+  /// RecordList: TrackReport[] = [];
   // Single Record for add/edit/view details
   Record: TrackReport = new TrackReport;
 
   constructor(
-    private mainService: RepService,
+    public ms: RepService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
@@ -61,6 +61,7 @@ export class TrackComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
@@ -74,14 +75,37 @@ export class TrackComponent {
   }
 
   Init() {
-    this.RecordList = null;
-    this.searchcntrno = "";
-    this.searchblno = "";
+    /// this.RecordList = null;
+    // this.ms.state.RecordList = [];
+    // this.ms.state.searchcntrno = "";
+    // this.ms.state.searchblno = "";
   }
 
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition() {
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+
+    if (row) {
+      row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+      });
+    }
   }
 
   initLov(caption: string = '') {
@@ -97,30 +121,32 @@ export class TrackComponent {
   // Query List Data
   TrackList(_type: string) {
 
-    this.ErrorMessage = '';
-    if (this.searchcntrno.trim().length <= 0 && this.searchblno.trim().length <= 0) {
-      this.RecordList = null;
-      this.ErrorMessage = "Invalid Search";
+    this.ms.state.ErrorMessage = '';
+    if (this.ms.state.searchcntrno.trim().length <= 0 && this.ms.state.searchblno.trim().length <= 0) {
+      // this.RecordList = null;
+      this.ms.state.RecordList = [];
+      this.ms.state.ErrorMessage = "Invalid Search";
       return;
     }
 
     let SearchData = {
       id: "2018",
-      cntrno: this.searchcntrno,
-      hblno: this.searchblno
+      cntrno: this.ms.state.searchcntrno,
+      hblno: this.ms.state.searchblno
     };
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.mainService.TrackList(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.TrackList(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
+        this.ms.state.RecordList = response.list;
       },
       error => {
         this.loading = false;
-        this.RecordList = null;
-        this.ErrorMessage = this.gs.getError(error);
+        // this.RecordList = null;
+        this.ms.state.RecordList = [];
+        this.ms.state.ErrorMessage = this.gs.getError(error);
       });
   }
 
