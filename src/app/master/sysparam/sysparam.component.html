@@ -7,16 +7,16 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
 
   <div class="page-search">
     <div class="row">
       <label class="col-2">Search</label>
       <div class="col">
-        <input type="text" class="col form-control form-control-sm" name="Search" [(ngModel)]="searchstring" />
+        <input type="text" class="col form-control form-control-sm" name="Search" [(ngModel)]="ms.state.searchstring" />
       </div>
       <div class="col-2">
-        <input type="checkbox" [(ngModel)]="sortby" />
+        <input type="checkbox" [(ngModel)]="ms.state.sortby" />
         <span>Sort By Code</span>
       </div>
       <div class="col">
@@ -26,9 +26,9 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}} (Records-{{page_rowcount}})</a></li>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}} (Records-{{ms.state.page_rowcount}})</a></li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('NEXT')"><span class="fa fa-arrow-right"></span></a></li>
@@ -38,7 +38,7 @@
   </div>
 
   <div class="page-body table-responsive">
-    <table class="table  table-hover table-sm">
+    <table class="table  table-hover table-sm table-bordered table-striped">
       <thead class="page-body-thead">
         <tr>
           <th>CODE</th>
@@ -46,8 +46,8 @@
         </tr>
       </thead>
       <tbody class="page-body-tbody">
-        <tr *ngFor="let rec of RecordList;  let i = index" (click)="ActionHandler('EDIT',rec.param_pkid, i)"
-          [class.active]="i == selectedRowIndex">
+        <tr *ngFor="let rec of ms.state.RecordList;  let i = index" (click)="ActionHandler('EDIT',rec.param_pkid, i)"
+          [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i">
           <td>{{rec.param_code}}</td>
           <td>{{rec.param_name}}</td>
         </tr>
@@ -56,9 +56,9 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}} (Records-{{page_rowcount}})</a></li>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}} (Records-{{ms.state.page_rowcount}})</a></li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('NEXT')"><span class="fa fa-arrow-right"></span></a></li>
@@ -70,7 +70,7 @@
 </div>
 
 
-<div *ngIf="currentTab=='DETAILS'" class="page-details">
+<div *ngIf="ms.state.currentTab=='DETAILS'" class="page-details">
 
   <div class="row">
 
@@ -120,6 +120,6 @@
 
 <App-Wait [visible]="loading"></App-Wait>
 
-<div *ngIf="ErrorMessage" class="alert alert-info">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-info">
+  {{ms.state.ErrorMessage}}
 </div>
