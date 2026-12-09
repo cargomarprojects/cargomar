@@ -1,7 +1,6 @@
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
-import { Param } from '../models/param';
 import { Paramvalues } from '../models/param';
 import { Paramvalues_vm } from '../models/param';
 import { SysParamService } from '../services/sysparam.service';
@@ -20,21 +19,21 @@ export class SysParamComponent {
   InitCompleted: boolean = false;
   menu_record: any;
 
-  selectedRowIndex: number = -1;
+  /// selectedRowIndex: number = -1;
 
   param_rate_caption: string = '';
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  sortby: boolean = false;
+  /// sortby: boolean = false;
 
-  searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// searchstring = '';
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
@@ -47,16 +46,16 @@ export class SysParamComponent {
   email: string = '';
 
 
-  ErrorMessage = "";
+  /// ErrorMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
   code_length: number = 10;
 
 
   // Array For Displaying List
-  RecordList: Param[] = [];
+  /// RecordList: Param[] = [];
   // Single Record for add/edit/view details
   
   Record :  Paramvalues_vm = new Paramvalues_vm;
@@ -65,13 +64,13 @@ export class SysParamComponent {
 
 
   constructor(
-    private mainService: SysParamService,
+    public ms: SysParamService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 10;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 10;
+    /// this.page_current = 0;
 
 
     // URL Query Parameter 
@@ -92,17 +91,28 @@ export class SysParamComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('LIST', '');
   }
 
 
   InitComponent() {
 
-    this.currentTab = 'LIST';
+    /// this.currentTab = 'LIST';
     this.menu_record = this.gs.getMenu(this.menuid);
     if (this.menu_record)
       this.title = this.menu_record.menu_name;
     this.InitColumns();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   InitColumns() {
@@ -114,26 +124,49 @@ export class SysParamComponent {
     this.sub.unsubscribe();
   }
 
+  /// for restore selected row in list
+  ngAfterViewInit() {
+      this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+      setTimeout(() => {
+          this.scrollToRowPosition();
+      }, 100);
+  }
+
+  scrollToRowPosition() {
+      const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+      if (row) {
+          row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+          });
+      }
+  }
+
   //function for handling LIST/NEW/EDIT Buttons
-  ActionHandler(action: string, id: string, _selectedRowIndex: number = -1) {
-    this.ErrorMessage = '';
+  /// ActionHandler(action: string, id: string, _selectedRowIndex: number = -1) {
+  ActionHandler(action: string, id: string) {
+    this.ms.state.ErrorMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.selectedRowIndex = _selectedRowIndex;
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      /// this.selectedRowIndex = _selectedRowIndex;
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -146,9 +179,9 @@ export class SysParamComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -158,42 +191,44 @@ export class SysParamComponent {
   List(_type: string) {
 
     this.loading = true;
-    this.selectedRowIndex = -1;
+    /// this.selectedRowIndex = -1;
 
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       sortby : '',
       company_code: this.gs.globalVariables.comp_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
     SearchData.sortby = "name";
-    if (this.sortby)
+    if (this.ms.state.sortby)
       SearchData.sortby = "code";
 
-    this.ErrorMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
-        this.page_count = response.page_count;
-        this.page_current = response.page_current;
-        this.page_rowcount = response.page_rowcount;
+        this.ms.state.RecordList = response.list;
+        this.ms.state.page_count = response.page_count;
+        this.ms.state.page_current = response.page_current;
+        this.ms.state.page_rowcount = response.page_rowcount;
       },
       error => {
         this.loading = false;
-        this.ErrorMessage = this.gs.getError(error);
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = this.gs.getError(error);
+        alert(this.ms.state.ErrorMessage);
       });
   }
 
   NewRecord() {
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.RecordDet = [];
   }
 
@@ -205,16 +240,16 @@ export class SysParamComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.RecordDet = response.list;
       },
       error => {
         this.loading = false;
-        this.ErrorMessage = this.gs.getError(error);
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = this.gs.getError(error);
+        alert(this.ms.state.ErrorMessage);
       });
   }
 
@@ -225,30 +260,30 @@ export class SysParamComponent {
     if (!this.allvalid())
       return;
     this.loading = true;
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
    
-    this.Record.param_pkid = this.pkid;
+    this.Record.param_pkid = this.ms.state.pkid;
     this.Record._globalvariables = this.gs.globalVariables;
     this.Record.RecordDet = this.RecordDet;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.ErrorMessage = "Save Complete";
-        this.mode = 'EDIT';
+        this.ms.state.ErrorMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
         this.RefreshList();
-        alert(this.ErrorMessage);
+        alert(this.ms.state.ErrorMessage);
       },
       error => {
         this.loading = false;
-        this.ErrorMessage = this.gs.getError(error);
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = this.gs.getError(error);
+        alert(this.ms.state.ErrorMessage);
       });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     return bret;
   }
  
@@ -256,6 +291,7 @@ export class SysParamComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '')
     this.gs.ClosePage('home');
   }
 
