@@ -59,3 +59,52 @@ export class Currency {
     curr_imp_rate: number;
     curr_exp_rate: number;
 }
+
+export interface iParamModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Param[];
+
+  InfoMessage: string;
+  ErrorMessage: string;
+
+  //Search Values
+  searchstring: string;
+  searchid1: string;
+  reclocked: boolean;
+  sortby: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iParamModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  InfoMessage: '',
+  ErrorMessage: '',
+
+  searchstring: '',
+  searchid1: '',
+  reclocked: false,
+  sortby: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 25,
+  page_rowcount: 0
+}
