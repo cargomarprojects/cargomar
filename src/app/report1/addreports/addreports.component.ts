@@ -516,7 +516,7 @@ export class AddReportsComponent {
                     for (let rec of this.FileList) {
                         this.AttachList.push({ filename: rec.filename, filetype: rec.filetype, filedisplayname: rec.filedisplayname, filesize: rec.filesize });
                     }
-                    this.sMailType = "PENDING-BILL-JOBS";
+                    this.sMailType = "UNBILLED-JOBS";
                     this.sSubject = response.subject;
                     this.sMsg = response.message;
                     this.open(mailsent);
