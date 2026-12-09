@@ -7,7 +7,7 @@ import { SearchTable } from '../../shared/models/searchtable';
 import { AddReports } from '../models/addreports';
 import { AddReportsService } from '../services/addreports.service';
 import { DateComponent } from '../../shared/date/date.component';
-
+import { AutoCompleteMultiComponent } from '../../shared/autocompletemulti/autocompletemulti.component';
 
 @Component({
     selector: 'app-addreports',
@@ -19,6 +19,7 @@ export class AddReportsComponent {
     title = 'Additional Reports'
 
     @ViewChild('todate') private todate: DateComponent;
+    @ViewChild('BrLov') private BrLovMulti: AutoCompleteMultiComponent;
     @Input() menuid: string = '';
     @Input() type: string = '';
     InitCompleted: boolean = false;
@@ -43,6 +44,12 @@ export class AddReportsComponent {
     sales_from_date: string = '';
     sales_to_date: string = '';
 
+    chk_is_se: boolean = false;
+    chk_is_si: boolean = false;
+    chk_is_ae: boolean = false;
+    chk_is_ai: boolean = false;
+    selectedBrCodes: string = "";
+
     full_year: boolean = false;
     bExcel = false;
     bCompany = false;
@@ -64,7 +71,8 @@ export class AddReportsComponent {
         user_pkid: this.gs.globalVariables.user_pkid,
         user_code: this.gs.globalVariables.user_code,
         auto_mail: "N",
-        full_year: false
+        full_year: false,
+        category: ''
     };
 
     sSubject: string = '';
@@ -160,8 +168,9 @@ export class AddReportsComponent {
     }
 
     LovSelected(_Record: SearchTable) {
-
-
+        if (_Record.controlname == "BRANCH") {
+            this.selectedBrCodes = _Record.code;
+        }
     }
     LoadCombo() {
     }
@@ -447,6 +456,11 @@ export class AddReportsComponent {
 
     PendingBillJobs(_type: string, mailsent: any) {
 
+        let _category: string = "";
+
+        if (!this.gs.isBlank(this.BrLovMulti))
+            this.BrLovMulti.Close();
+
         this.ErrorMessage = '';
         if (this.pendjobs_from_date.trim().length <= 0) {
             this.ErrorMessage = "From Date Cannot Be Blank";
@@ -457,17 +471,40 @@ export class AddReportsComponent {
             return;
         }
 
+        if (this.chk_is_se) {
+            if (_category != "")
+                _category += ","
+            _category += "SEA EXPORT"
+        }
+        if (this.chk_is_si) {
+            if (_category != "")
+                _category += ","
+            _category += "SEA IMPORT"
+        }
+        if (this.chk_is_ae) {
+            if (_category != "")
+                _category += ","
+            _category += "AIR EXPORT"
+        }
+        if (this.chk_is_ai) {
+            if (_category != "")
+                _category += ","
+            _category += "AIR IMPORT"
+        }
+
         this.loading = true;
         this.pkid = this.gs.getGuid();
         this.SearchData.type = _type;
         this.SearchData.pkid = this.pkid;
         this.SearchData.report_folder = this.gs.globalVariables.report_folder;
         this.SearchData.company_code = this.gs.globalVariables.comp_code;
-        this.SearchData.branch_code = '';
+        this.SearchData.branch_code = this.selectedBrCodes;
         this.SearchData.branch_name = '';
         this.SearchData.year_code = this.gs.globalVariables.year_code;
         this.SearchData.from_date = this.pendjobs_from_date;
         this.SearchData.to_date = this.pendjobs_to_date;
+        this.SearchData.category = _category;
+
         this.ErrorMessage = '';
         this.mainService.PendingBillJobs(this.SearchData)
             .subscribe(response => {

@@ -235,24 +235,24 @@
             </div>
         </ng-template>
     </ngb-tab>
-     <ngb-tab title="Pending (Billing Jobs)">
+    <ngb-tab title="Pending (Billing Jobs)">
         <ng-template ngbTabContent>
             <div class="page-list">
                 <div class="page-list">
                     <div class="page-search">
                         <div class="row">
-                            <div class="col-4">
+                            <div class="col-sm-3">
 
                                 <div class="form-group row">
-                                    <label class="col-4 col-form-label col-form-label-sm">From Date</label>
+                                    <label class="col-4 col-form-label col-form-label-sm">From</label>
                                     <div class="col-8">
-                                        <app-date  disabled [inputdate]="pendjobs_from_date"
+                                        <app-date disabled [inputdate]="pendjobs_from_date"
                                             (ValueChanged)="pendjobs_from_date=$event">
                                         </app-date>
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label class="col-4 col-form-label col-form-label-sm">To Date</label>
+                                    <label class="col-4 col-form-label col-form-label-sm">To</label>
                                     <div class="col-8">
                                         <app-date [inputdate]="pendjobs_to_date"
                                             (ValueChanged)="pendjobs_to_date=$event">
@@ -260,12 +260,49 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-4">
+                            <div class="col-sm-3">
+                                <div class="form-group row">
+                                    <div class="col-sm-6">
+                                        <input type="checkbox" [(ngModel)]="chk_is_se" id="_chk_is_se">
+                                        <label class="col-form-label col-form-label-sm" for="_chk_is_se">Sea
+                                            Export</label>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <input type="checkbox" [(ngModel)]="chk_is_si" id="_chk_is_si">
+                                        <label class="col-form-label col-form-label-sm" for="_chk_is_si">Sea
+                                            Import</label>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-6">
+                                        <input type="checkbox" [(ngModel)]="chk_is_ae" id="_chk_is_ae">
+                                        <label class="col-form-label col-form-label-sm" for="_chk_is_ae">Air
+                                            Export</label>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <input type="checkbox" [(ngModel)]="chk_is_ai" id="_chk_is_ai">
+                                        <label class="col-form-label col-form-label-sm" for="_chk_is_ai">Air
+                                            Import</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group row">
+                                    <label class="col-sm-2 col-form-label col-form-label-sm">Branch</label>
+                                    <div class="col-sm-10">
+                                        <app-autocompletemulti #BrLov [controlname]="'BRANCH'" [tabletype]="'BRANCH'"
+                                            [subtype]="''" [where]="''" [displaycolumn]="'NAME'"
+                                            [displaydata]="selectedBrCodes" (ValueChanged)="LovSelected($event)">
+                                        </app-autocompletemulti>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
                                 <div class="form-group row">
                                     <label class="col-sm-2 col-form-label col-form-label-sm"></label>
                                     <div class="col-sm-10">
                                         <button [disabled]="loading" (click)="PendingBillJobs('SCREEN','')"
-                                            class="btn btn-primary btn-sm mr-1">Process Report</button>
+                                            class="btn btn-primary btn-sm mr-1">Excel</button>
                                         <button [disabled]="loading" (click)="PendingBillJobs('MAIL',mailsent)"
                                             class="btn btn-primary btn-sm">Mail</button>
                                     </div>
