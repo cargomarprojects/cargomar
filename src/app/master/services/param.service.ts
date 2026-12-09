@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-import { Param,Currency_vm } from '../models/param';
+import { Param,Currency_vm, iParamModel, initialState } from '../models/param';
 import { Settings } from '../models/settings';
 import { Settings_VM } from '../models/settings';
 import { Lockingm } from '../models/settings';
@@ -13,9 +13,34 @@ import { GlobalService } from '../../core/services/global.service';
 @Injectable()
 export class ParamService {
 
+    private screen_id = '';
+    private screen_type = '';
+    public state: iParamModel = { ...initialState };
+
     constructor(
         private http2: HttpClient,
         private gs: GlobalService) {
+    }
+
+    public init(_screen_id: string, _screen_type: string) {
+      this.screen_id = _screen_id;
+      this.screen_type = _screen_type;
+      this.loadState();
+    }
+  
+    private loadState() {
+      if (this.gs.appStates[this.screen_id])
+        this.state = this.gs.appStates[this.screen_id];
+      else {
+        this.state = { ...initialState };
+        this.state.Initialized = false;
+      if (this.screen_type == 'SALESMAN') {
+        this.state.searchid1 = "ALL";
+        this.state.reclocked = false;
+      }
+
+        this.gs.appStates[this.screen_id] = this.state;
+      }
     }
 
     List(SearchData : any) {
