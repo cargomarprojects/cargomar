@@ -845,6 +845,7 @@ export class SeaBuyRateComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

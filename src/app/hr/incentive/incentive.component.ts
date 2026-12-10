@@ -591,6 +591,7 @@ export class IncentiveComponent {
 
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

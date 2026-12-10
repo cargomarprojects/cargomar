@@ -355,6 +355,7 @@ export class TaxPlanComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

@@ -773,6 +773,7 @@ export class ContactsComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

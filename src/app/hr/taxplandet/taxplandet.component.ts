@@ -87,7 +87,7 @@ export class TaxplanDetComponent {
     if (this.ms.state.mode == "ADD")
       this.ActionHandler('LIST', '', '');
     else if (this.ms.state.mode == "EDIT")
-      this.ActionHandler('LIST', '', '');
+      this.ActionHandler('LIST', '', ''); /// remarked because passing selected user_name(not in load state)
 
     if(!this.ms.state.Initialized){
         this.List('NEW');
@@ -441,6 +441,7 @@ export class TaxplanDetComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '', '');
     this.gs.ClosePage('home');
   }
 

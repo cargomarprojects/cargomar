@@ -576,6 +576,7 @@ export class SalesVolumeComponent {
     }
 
     Close() {
+        this.ActionHandler('LIST', '');
         this.gs.ClosePage('home');
     }
 

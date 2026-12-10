@@ -116,11 +116,6 @@ export class SearchShipmentComponent {
     //   this.List('NEW');
     //   this.ms.state.Initialized = true;
     // }
-    /// to load add/edit screen when selected
-    if (this.ms.state.mode == "ADD")
-        this.ActionHandler('LIST', '');
-    else if (this.ms.state.mode == "EDIT")
-        this.ActionHandler('EDIT', this.ms.state.pkid)
   }
 
   InitComponent() {

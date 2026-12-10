@@ -105,6 +105,9 @@ export class LocalChargeComponent {
     else if (this.ms.state.mode == "EDIT")
         this.ActionHandler('EDIT', this.ms.state.pkid)
     
+  }
+
+  InitComponent() {
     this.bDocs = false;
     /// this.fromdate = this.gs.defaultValues.monthbegindate;
     /// this.todate = '';
@@ -116,20 +119,6 @@ export class LocalChargeComponent {
       if (this.menu_record.rights_docs)
         this.bDocs = true;
     }
-  }
-
-  InitComponent() {
-    /// this.bDocs = false;
-    /// /// this.fromdate = this.gs.defaultValues.monthbegindate;
-    /// // this.todate = '';
-    /// this.menu_record = this.gs.getMenu(this.menuid);
-    /// if (this.menu_record) {
-    ///   this.title = this.menu_record.menu_name;
-    ///   this.bPrint = this.menu_record.rights_print;
-    ///   this.bDelete = this.menu_record.rights_delete;
-    ///   if (this.menu_record.rights_docs)
-    ///     this.bDocs = true;
-    /// }
     this.LoadCombo();
   }
 
@@ -558,6 +547,7 @@ export class LocalChargeComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

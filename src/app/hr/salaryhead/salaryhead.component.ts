@@ -377,6 +377,7 @@ export class SalaryHeadComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

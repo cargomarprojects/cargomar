@@ -409,6 +409,7 @@ export class LeaveMasterComponent {
   }
 
   Close() {
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

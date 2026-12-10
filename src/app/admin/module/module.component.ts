@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { Location } from '@angular/common';
 
 import { ActivatedRoute } from '@angular/router';
@@ -18,69 +18,109 @@ export class ModuleComponent {
     // Local Variables 
     title = 'Module Master';
     loading = false;
-    currentTab = 'LIST';
-    selectedRowIndex = 0;
+    /// currentTab = 'LIST';
+    /// selectedRowIndex = 0;
     
-    searchstring = '';
-    page_count = 0;
-    page_current = 0;
-    page_rows = 0;
-    page_rowcount = 0;
+    /// searchstring = '';
+    /// page_count = 0;
+    /// page_current = 0;
+    /// page_rows = 0;
+    ///page_rowcount = 0;
 
     sub: any;
     urlid: string;
+    @Input() menuid: string = '';
     type: string;
 
-    ErrorMessage = "";
+    /// ErrorMessage = "";
     
-    mode = '';
-    pkid = '';
+    /// mode = '';
+    /// pkid = '';
 
     // Array For Displaying List
-    RecordList: Modulem[] = [];
+    /// RecordList: Modulem[] = [];
     // Single Record for add/edit/view details
     Record: Modulem = new Modulem  ;
 
     constructor(
-        private mainService: ModuleService,
+        public ms: ModuleService,
         private location: Location,
         private route: ActivatedRoute,
         private gs: GlobalService
     ) {
-        this.page_count = 0;
-        this.page_rows = 10;
-        this.page_current = 0;
-
-        this.List("NEW");
+        /// this.page_count = 0;
+        /// this.page_rows = 10;
+        /// this.page_current = 0;
+        /// this.List("NEW");
+        /// added below function to fetch module master menuid and type
+        this.sub = this.route.queryParams.subscribe(params => {
+            if (params["parameter"] != "") {
+                var options = JSON.parse(params["parameter"]);
+                this.menuid = options.menuid;
+                this.type = options.type;
+            }
+        });
 
     }
 
     // Init Will be called After executing Constructor
     ngOnInit() {
-    
+        this.ms.init(this.menuid, this.type);
+
+        if(!this.ms.state.Initialized){
+            this.List('NEW');
+            this.ms.state.Initialized = true;
+        }
+
+        if (this.ms.state.mode == "ADD")
+            this.ActionHandler('LIST', '');
+        else if (this.ms.state.mode == "EDIT")
+            this.ActionHandler('EDIT', this.ms.state.pkid)
     }
     // Destroy Will be called when this component is closed
     ngOnDestroy() {
     
     }
 
+    /// for restore selected row in list
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+            this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+            row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+            });
+        }
+    }
+
     //function for handling LIST/NEW/EDIT Buttons
     ActionHandler(action : string, id :string ) {
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (action == 'LIST') {
-            this.mode = '';
-            this.pkid = '';
-            this.currentTab = 'LIST';
+            this.ms.state.mode = '';
+            this.ms.state.pkid = '';
+            this.ms.state.currentTab = 'LIST';
+            this.restoreRowPosition();
         }
         else if (action === 'ADD') {
-            this.currentTab = 'DETAILS';
-            this.mode = 'ADD';
+            this.ms.state.currentTab = 'DETAILS';
+            this.ms.state.mode = 'ADD';
             this.NewRecord();
         }
         else if (action === 'EDIT') {
-            this.currentTab = 'DETAILS';
-            this.mode = 'EDIT';
-            this.pkid = id;
+            this.ms.state.currentTab = 'DETAILS';
+            this.ms.state.mode = 'EDIT';
+            this.ms.state.pkid = id;
             this.GetRecord(id);
         }
     }
@@ -94,36 +134,38 @@ export class ModuleComponent {
             type: _type,
             rowtype: this.type,
             comp_code: this.gs.globalVariables.comp_code,
-            searchstring: this.searchstring.toUpperCase(),
-            page_count: this.page_count,
-            page_current: this.page_current,
-            page_rows: this.page_rows,
-            page_rowcount: this.page_rowcount
+            searchstring: this.ms.state.searchstring.toUpperCase(),
+            page_count: this.ms.state.page_count,
+            page_current: this.ms.state.page_current,
+            page_rows: this.ms.state.page_rows,
+            page_rowcount: this.ms.state.page_rowcount
         };
 
-        this.ErrorMessage = '';
-        this.mainService.List(SearchData)
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
+        this.ms.state.ErrorMessage = '';
+        this.ms.List(SearchData)
             .subscribe(response => {
                 this.loading = false;
-                this.RecordList = response.list;
-                this.page_count = response.page_count;
-                this.page_current = response.page_current;
-                this.page_rowcount = response.page_rowcount;
+                this.ms.state.RecordList = response.list;
+                this.ms.state.page_count = response.page_count;
+                this.ms.state.page_current = response.page_current;
+                this.ms.state.page_rowcount = response.page_rowcount;
             },
             error => {
                 this.loading = false;
-                this.ErrorMessage = this.gs.getError(error);
+                this.ms.state.ErrorMessage = this.gs.getError(error);
             });
     }
 
     NewRecord() {
 
-        this.pkid = this.gs.getGuid();
+        this.ms.state.pkid = this.gs.getGuid();
 
         this.Record = new Modulem();
-        this.Record.module_pkid = this.pkid;
+        this.Record.module_pkid = this.ms.state.pkid;
         this.Record.module_name = '';
-        this.Record.rec_mode = this.mode;
+        this.Record.rec_mode = this.ms.state.mode;
     }
 
     // Load a single Record for VIEW/EDIT
@@ -134,22 +176,22 @@ export class ModuleComponent {
             pkid: Id,
         };
 
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
 
-        this.mainService.GetRecord(SearchData)
+        this.ms.GetRecord(SearchData)
             .subscribe(response => {
                 this.loading = false;
                 this.LoadData(response.record);
             },
             error => {
                 this.loading = false;
-                this.ErrorMessage = this.gs.getError(error);
+                this.ms.state.ErrorMessage = this.gs.getError(error);
             });
     }
 
     LoadData(_Record: Modulem) {
         this.Record = _Record;
-        this.Record.rec_mode = this.mode;
+        this.Record.rec_mode = this.ms.state.mode;
     }
 
 
@@ -158,20 +200,20 @@ export class ModuleComponent {
         if (!this.allvalid())
             return;
         this.loading = true;
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
 
         this.Record._globalvariables = this.gs.globalVariables;
-        this.mainService.Save(this.Record)
+        this.ms.Save(this.Record)
             .subscribe(response => {
                 this.loading = false;
-                this.ErrorMessage = "Save Complete";
-                this.mode = 'EDIT';
-                this.Record.rec_mode = this.mode;
+                this.ms.state.ErrorMessage = "Save Complete";
+                this.ms.state.mode = 'EDIT';
+                this.Record.rec_mode = this.ms.state.mode;
                 this.RefreshList();
             },
             error => {
               this.loading = false;
-              this.ErrorMessage = this.gs.getError(error);
+              this.ms.state.ErrorMessage = this.gs.getError(error);
                 
             });
     }
@@ -179,7 +221,7 @@ export class ModuleComponent {
     allvalid() {
         let sError: string = "";
         let bret: boolean = true;
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (this.Record.module_name.trim().length <= 0) {
             bret = false;
             sError += "\n\rName Cannot Be Blank";
@@ -194,18 +236,19 @@ export class ModuleComponent {
         }
 
         if (bret === false)
-            this.ErrorMessage = sError;
+            this.ms.state.ErrorMessage = sError;
         return bret;
     }
 
     RefreshList() {
 
-        if (this.RecordList == null)
+        if (this.ms.state.RecordList == null)
             return;
 
-        var REC = this.RecordList.find(rec => rec.module_pkid == this.Record.module_pkid);
+        var REC = this.ms.state.RecordList.find(rec => rec.module_pkid == this.Record.module_pkid);
         if (REC == null) {
-            this.RecordList.push(this.Record);
+            this.ms.state.RecordList.push(this.Record);
+            this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
         }
         else {
             REC.module_name = this.Record.module_name;
@@ -214,6 +257,7 @@ export class ModuleComponent {
     }
     
     Close() {
+        this.ActionHandler('LIST', '')
         this.gs.ClosePage('home');
     }
 

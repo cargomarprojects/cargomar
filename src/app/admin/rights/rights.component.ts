@@ -300,6 +300,7 @@ Ajith 31/05/2019 copy user rights from one user to another implemented
     }
 
     Close() {
+        this.ActionHandler('LIST', '');
         this.gs.ClosePage('home');
     }
 

@@ -632,8 +632,10 @@ export class LeaveReqComponent {
 
 
   Close() {
-    let _close: boolean = this.type == 'EMAIL-APPROVAL';
-    this.gs.ClosePage('home', _close);
+    this.ActionHandler('LIST', '');
+    this.gs.ClosePage('home');
+    /// let _close: boolean = this.type == 'EMAIL-APPROVAL';
+    /// this.gs.ClosePage('home', _close);
   }
 
   GetBrAddress(straddress: string) {
