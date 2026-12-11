@@ -38,7 +38,7 @@ export class EdijobComponent {
   pkid = '';
   searchValue1 = "";
 
-   bSave: boolean = false;
+  bSave: boolean = false;
   selectedCount = 0;
   chkallselected: boolean = false;
   selectdeselect: boolean = false;
@@ -111,8 +111,8 @@ export class EdijobComponent {
         this.bAdmin = true;
       if (this.menu_record.rights_print)
         this.bExcel = true;
-        if (this.menu_record.rights_approval.toString().indexOf('{UPDT}') >= 0 || this.gs.globalVariables.user_code == "ADMIN")
-          this.bSave = true;
+      if (this.menu_record.rights_approval.toString().indexOf('{UPDT}') >= 0 || this.gs.globalVariables.user_code == "ADMIN")
+        this.bSave = true;
     }
     this.Init();
     this.initLov();
@@ -485,4 +485,33 @@ export class EdijobComponent {
               });
   }
    */
+
+  RemoveRow(_id: string, _refno: string) {
+
+    if (!confirm("Remove " + _refno + " ?")) {
+      return;
+    }
+
+    this.loading = true;
+    let eSearchData = {
+      company_code: this.gs.globalVariables.comp_code,
+      branch_code: this.gs.globalVariables.branch_code,
+      year_code: this.gs.globalVariables.year_code,
+      user_code: this.gs.globalVariables.user_code,
+      report_folder: this.gs.globalVariables.report_folder,
+      pkid: _id
+    };
+
+    this.ErrorMessage = '';
+    this.mainService.RemoveRow(eSearchData)
+      .subscribe(response => {
+        this.loading = false;
+        this.RecordList.splice(this.RecordList.findIndex(rec => rec.pkid == _id), 1);
+        // alert('Download Complete');
+      },
+        error => {
+          this.loading = false;
+          this.ErrorMessage = this.gs.getError(error);
+        });
+  }
 }

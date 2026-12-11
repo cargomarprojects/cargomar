@@ -112,18 +112,21 @@
                 <th>SIGN-FILES</th>
                 <th>PROCESSED</th>
                 <th>REMARKS</th>
+                <th>REMOVE</th>
               </tr>
             </thead>
             <tbody class="page-body-tbody">
               <tr *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex"
                 (mousedown)="selectedRowIndex=i">
-                <td (click)="chkReset(rec)"><input type="checkbox" [(ngModel)]="rec.job_selected" (change)="OnChange('job_selected')" ></td>
+                <td (click)="chkReset(rec)"><input type="checkbox" [(ngModel)]="rec.job_selected"
+                    (change)="OnChange('job_selected')"></td>
                 <td>{{rec.msg_from_id}}</td>
                 <td>{{rec.msg_to_id}}</td>
                 <td>{{rec.msg_subject}}</td>
                 <td>{{rec.msg_date}}</td>
                 <td *ngIf="bSave&&rec.job_docno"></td>
-                <td *ngIf="bSave&&!rec.job_docno" class="hlink" (click)="editRecord(rec.pkid,jobedit)"><i class="fa fa-pencil fa-md pointer " aria-hidden="true"></i></td>
+                <td *ngIf="bSave&&!rec.job_docno" class="hlink" (click)="editRecord(rec.pkid,jobedit)"><i
+                    class="fa fa-pencil fa-md pointer " aria-hidden="true"></i></td>
                 <td>{{rec.job_slno}}</td>
                 <td>{{rec.job_ref_no}}</td>
                 <td>{{rec.job_ref_date}}</td>
@@ -146,6 +149,11 @@
                 <td class="hlink" (click)="SignFiles(rec.pkid)">SIGN FILE</td>
                 <td>{{rec.processed}}</td>
                 <td>{{rec.remarks}}</td>
+                <td>
+                  <span *ngIf="rec.processed=='N'">
+                    <i class="fa fa-trash fa-lg pointer" aria-hidden="true" (click)="RemoveRow(rec.pkid,rec.job_ref_no)"></i>
+                  </span>
+                </td>
               </tr>
             </tbody>
           </table>

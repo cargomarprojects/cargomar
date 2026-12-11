@@ -24,6 +24,10 @@ export class EdijobService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJob/TransferData', Record, this.gs.headerparam2('authorized'));
   }
 
+  RemoveRow(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJob/RemoveRow', SearchData, this.gs.headerparam2('authorized'));
+  }
+  
   FileList(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/xml/job/List', SearchData, this.gs.headerparam2('authorized'));
   }
@@ -52,5 +56,7 @@ export class EdijobService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Common/EdiSb/ProcessSb', SearchData, this.gs.headerparam2('authorized'));
   }
    
+  
+
 }
 

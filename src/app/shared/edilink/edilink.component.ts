@@ -208,7 +208,7 @@ export class EdilinkComponent {
       this.PARTYRECORD.name = "";
       this.PARTYRECORD.parentid = "";
       // this.Record.sourcename = "";
-    }
+    }  
     else {
       this.PARTYRECORD = new SearchTable();
       this.PARTYRECORD.controlname = _type;
@@ -545,6 +545,8 @@ export class EdilinkComponent {
         this.initlov('CUSTOMER PLUS ADDRESS');
       else if (this.Record.sourcetype == "BILLED-TO")
         this.initlov('CUSTOMER');
+      else if (this.Record.sourcetype == "PORT")
+        this.initlov('SEA PORT');
       else
         this.initlov(this.Record.sourcetype);
     } else {
@@ -579,7 +581,8 @@ export class EdilinkComponent {
         { "code": "NFEI", "name": "NFEI" },
         { "code": "PLACE-OF-RECEIPT", "name": "PLACE-OF-RECEIPT" },
         { "code": "PAYMENT-TYPE", "name": "PAYMENT-TYPE" },
-        { "code": "PORT", "name": "PORT" },
+        { "code": "PORT", "name": "SEA PORT" },
+        { "code": "AIR PORT", "name": "AIR PORT" },
         { "code": "PRE CARRIAGE", "name": "PRE CARRIAGE" },
         { "code": "RITCM", "name": "RITCM" },
         { "code": "SCHEME CODE", "name": "SCHEME CODE" },
