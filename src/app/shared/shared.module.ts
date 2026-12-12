@@ -73,6 +73,8 @@ import { CustomReportComponent } from './customreport/customreport.component';
 import { CustomReportService } from './services/customreport.service';
 import { ShipmentStageComponent } from './shipment-stage/shipment-stage.component';
 import { ShipmentStageService } from './services/shipment-stage.service';
+import { HblBillRemarksComponent } from './hblbillremarks/hblbillremarks.component';
+import { HblBillRemarksService } from './services/HblBillRemarks.service';
 
 //EDIT-AJITH-29-09-2021
 //EDIT-AJITH-01-10-2021
@@ -125,7 +127,8 @@ import { ShipmentStageService } from './services/shipment-stage.service';
     MemoComponent,
     WarningAlert2Component,
     CustomReportComponent,
-    ShipmentStageComponent
+    ShipmentStageComponent,
+    HblBillRemarksComponent
   ],
   exports: [
     CommonModule,
@@ -172,7 +175,8 @@ import { ShipmentStageService } from './services/shipment-stage.service';
     MemoComponent,
     WarningAlert2Component,
     CustomReportComponent,
-    ShipmentStageComponent
+    ShipmentStageComponent,
+    HblBillRemarksComponent
   ],
   providers: [
     AlertService,
@@ -184,7 +188,8 @@ import { ShipmentStageService } from './services/shipment-stage.service';
     EdilinkService,
     CustMemoService,
     CustomReportService,
-    ShipmentStageService
+    ShipmentStageService,
+    HblBillRemarksService
   ]
 })
 export class SharedModule { }

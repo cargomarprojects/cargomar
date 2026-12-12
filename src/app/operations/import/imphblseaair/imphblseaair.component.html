@@ -99,6 +99,7 @@
             <th *ngIf="type == 'SEA IMPORT'">CONTAINER</th>
             <th>CREATED.BY</th>
             <th>CREATED.DATE</th>
+             <th *ngIf="bAdmin">BILL.STATUS</th>
           </tr>
         </thead>
         <tbody class="page-body-tbody">
@@ -127,6 +128,10 @@
             <td *ngIf="type == 'SEA IMPORT'">{{rec.hbl_book_cntr}}</td>
             <td>{{rec.rec_created_by}}</td>
             <td>{{rec.rec_created_date}}</td>
+            <td  *ngIf="bAdmin">
+              <app-hblbillremarks [pkid]="rec.hbl_pkid" [btncaption]="rec.hbl_bill_status" [refno]="'SI# '+rec.hbl_no" [type]="type"
+                (callbackevent)="callbackeventremarks($event)"></app-hblbillremarks>
+            </td>
           </tr>
         </tbody>
       </table>

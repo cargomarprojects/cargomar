@@ -172,6 +172,7 @@
             <th *ngIf="bbuysellrate">SELL.RATE</th>
             <th>CREATED.BY</th>
             <th>CREATED.DATE</th>
+            <th *ngIf="bAdmin">BILL.STATUS</th>
           </tr>
         </thead>
         <tbody class="page-body-tbody">
@@ -206,6 +207,10 @@
             <td *ngIf="bbuysellrate">{{rec.hbl_sell_remarks}}</td>
             <td>{{rec.rec_created_by}}</td>
             <td>{{rec.rec_created_date}}</td>
+            <td  *ngIf="bAdmin">
+              <app-hblbillremarks [pkid]="rec.hbl_pkid" [btncaption]="rec.hbl_bill_status" [refno]="'SI# '+rec.hbl_no" [type]="type"
+                (callbackevent)="callbackeventremarks($event)"></app-hblbillremarks>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -766,7 +771,7 @@
 </ng-template>
 
 <app-crlimit [visible]="showalert" [msg]="ErrorMessage" [RecordList]="CrList" [type]="CrLimitType"
-  [parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="Record.hbl_imp_id" [shipperid]="Record.hbl_exp_id"
-  (hidealert)="showalert=$event">
+  [parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="Record.hbl_imp_id"
+  [shipperid]="Record.hbl_exp_id" (hidealert)="showalert=$event">
 </app-crlimit>
 <app-warningalert #WarnMsg></app-warningalert>

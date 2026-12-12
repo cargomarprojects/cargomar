@@ -47,6 +47,7 @@ export class ImpHblSeaAirComponent {
   currentTab = 'LIST';
   JobTab = 'LIST';
   bPrint = false;
+  bAdmin = false;
 
   hbl_no = "";
   searchby = "";
@@ -162,7 +163,8 @@ export class ImpHblSeaAirComponent {
     if (this.menu_record) {
       this.title = this.menu_record.menu_name;
       this.bDocs = this.menu_record.rights_docs;
-      this.bPrint = this.menu_record.rights_print
+      this.bPrint = this.menu_record.rights_print;
+      this.bAdmin = this.menu_record.rights_admin;
     }
     if (this.type.toString() == "SEA IMPORT") {
       this.porttype = "SEA PORT";
@@ -1398,5 +1400,17 @@ export class ImpHblSeaAirComponent {
   }
   Return() {
     this.gs.ClosePage('', false);
+  }
+
+  callbackeventremarks(params: any) {
+
+    if (params.action == "SAVE") {
+      if (this.RecordList != null) {
+        var REC = this.RecordList.find(rec => rec.hbl_pkid == params.id);
+        if (REC != null) {
+          REC.hbl_bill_status = params.bill_status;
+        }
+      }
+    }
   }
 }

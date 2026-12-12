@@ -1407,4 +1407,16 @@ export class HblSeaAirComponent {
     Return() {
         this.gs.ClosePage('', false);
     }
+
+    callbackeventremarks(params: any) {
+
+        if (params.action == "SAVE") {
+            if (this.RecordList != null) {
+                var REC = this.RecordList.find(rec => rec.hbl_pkid == params.id);
+                if (REC != null) {
+                    REC.hbl_bill_status = params.bill_status;
+                }
+            }
+        }
+    }
 }

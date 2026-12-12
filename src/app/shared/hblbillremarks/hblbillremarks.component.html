@@ -1,0 +1,54 @@
+<div class="hlink">
+    <a (click)="GetRemarks(billremarksmodal)"> <i *ngIf="!_btncaption" class="fa fa-pencil fa-md pointer " aria-hidden="true"></i>{{_btncaption}}</a>
+</div>
+<ng-template #billremarksmodal let-c="close" let-d="dismiss">
+    <div class="modal-body">
+        <div class="page-details">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="page-box">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group row">
+                                    <label class="col-2 col-form-label col-form-label-sm">REF# </label>
+                                    <div class="col-10">
+                                        <input class="form-control form-control-sm text-danger" disabled type="text"
+                                            [(ngModel)]="_refno" maxlength="250" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-box">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group row" style="color:black">
+                                    <label class="col-2 col-form-label col-form-label-sm">Bill Status</label>
+                                    <div class="col-10">
+                                        <select class="form-control form-control-sm" [(ngModel)]="_bill_status">
+                                            <option [value]="''">NA</option>
+                                            <option [value]="'NO BILLING'">NO BILLING</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-2 col-form-label col-form-label-sm">Remarks </label>
+                                    <div class="col-10">
+                                        <textarea rows="3" class="form-control form-control-sm" [(ngModel)]="_bill_remarks"
+                                            (blur)="OnBlur('remarks')" maxlength="100"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-box">
+                <div class="row justify-content-center p-1">
+                    <button class="btn btn-primary btn-sm mr-1" (click)="CloseModal('OK')">Save</button>
+                    <button class="btn btn-primary btn-sm mr-1" (click)="CloseModal('CLOSE')">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

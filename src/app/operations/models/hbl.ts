@@ -167,6 +167,8 @@ export class Hblm {
   hbl_sbl_desc: string;
   hbl_stage: string;
   hbl_stage_updated_on: string;
+  hbl_bill_status:string;
+  
   _globalvariables: GlobalVariables;
 
   JobList: Jobm[] = [];
