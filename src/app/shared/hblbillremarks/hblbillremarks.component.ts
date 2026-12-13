@@ -13,6 +13,7 @@ export class HblBillRemarksComponent implements OnInit {
 
     public errorMessage: string = '';
     public tab: string = 'main';
+    @ViewChild('billremarksmodal') _billremarksModal: any;
 
     private _pkid: string;
     @Input() set pkid(value: string) {
@@ -86,6 +87,11 @@ export class HblBillRemarksComponent implements OnInit {
             alert('Invalid ID');
             return;
         }
+        if (!this.gs.isBlank(this._bill_status) && this.gs.isBlank(this._bill_remarks)) {
+            alert('Remarks cannot be blank');
+            return;
+        }
+
 
         let SearchData = {
             pkid: '',
@@ -140,5 +146,14 @@ export class HblBillRemarksComponent implements OnInit {
             this.modal.close();
     }
 
+    public show(_spkid: string, _stype: string, _srefno: string, _sbillstatus: string) {
 
+        if (!this.gs.isBlank(_spkid)) {
+            this._pkid = _spkid;
+            this._type = _stype;
+            this._refno = _srefno;
+            this._btncaption = _sbillstatus;
+            this.GetRemarks(this._billremarksModal);
+        }
+    }
 }

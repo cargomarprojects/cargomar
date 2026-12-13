@@ -207,9 +207,8 @@
             <td *ngIf="bbuysellrate">{{rec.hbl_sell_remarks}}</td>
             <td>{{rec.rec_created_by}}</td>
             <td>{{rec.rec_created_date}}</td>
-            <td  *ngIf="bAdmin">
-              <app-hblbillremarks [pkid]="rec.hbl_pkid" [btncaption]="rec.hbl_bill_status" [refno]="'SI# '+rec.hbl_no" [type]="type"
-                (callbackevent)="callbackeventremarks($event)"></app-hblbillremarks>
+            <td *ngIf="bAdmin" class="hlink" (click)="showBillRemarks(rec.hbl_pkid,'SI# '+rec.hbl_no,rec.hbl_bill_status)">
+              <i *ngIf="!rec.hbl_bill_status" class="fa fa-pencil fa-md pointer " aria-hidden="true"></i>{{rec.hbl_bill_status}}
             </td>
           </tr>
         </tbody>
@@ -775,3 +774,5 @@
   [shipperid]="Record.hbl_exp_id" (hidealert)="showalert=$event">
 </app-crlimit>
 <app-warningalert #WarnMsg></app-warningalert>
+<app-hblbillremarks #billremarks [pkid]="''" [btncaption]="''" [refno]="''" [type]="type"
+  (callbackevent)="callbackeventremarks($event)"></app-hblbillremarks>

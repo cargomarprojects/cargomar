@@ -2,8 +2,10 @@
   <div *ngIf="isModalWindow=='N'" class="page-header">
     <div class="col">
       <label>{{title}}{{mode=='EDIT'?-Record.hbl_no:''}}</label>
-      <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('LIST','')" class="btn btn-primary btn-sm">List</button>
-      <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('ADD','')" class="btn btn-primary btn-sm">New</button>
+      <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('LIST','')"
+        class="btn btn-primary btn-sm">List</button>
+      <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('ADD','')"
+        class="btn btn-primary btn-sm">New</button>
       <button *ngIf="!invokefromRpt" class="btn btn-primary btn-sm" (click)="Close()">Close</button>
       <button *ngIf="invokefromRpt" class="btn btn-primary btn-sm" (click)="Return()">Return</button>
       <i *ngIf="loading" class="fa fa-spinner"></i>
@@ -99,7 +101,7 @@
             <th *ngIf="type == 'SEA IMPORT'">CONTAINER</th>
             <th>CREATED.BY</th>
             <th>CREATED.DATE</th>
-             <th *ngIf="bAdmin">BILL.STATUS</th>
+            <th *ngIf="bAdmin">BILL.STATUS</th>
           </tr>
         </thead>
         <tbody class="page-body-tbody">
@@ -128,9 +130,8 @@
             <td *ngIf="type == 'SEA IMPORT'">{{rec.hbl_book_cntr}}</td>
             <td>{{rec.rec_created_by}}</td>
             <td>{{rec.rec_created_date}}</td>
-            <td  *ngIf="bAdmin">
-              <app-hblbillremarks [pkid]="rec.hbl_pkid" [btncaption]="rec.hbl_bill_status" [refno]="'SI# '+rec.hbl_no" [type]="type"
-                (callbackevent)="callbackeventremarks($event)"></app-hblbillremarks>
+            <td *ngIf="bAdmin" class="hlink" (click)="showBillRemarks(rec.hbl_pkid,'SI# '+rec.hbl_no,rec.hbl_bill_status)">
+              <i *ngIf="!rec.hbl_bill_status" class="fa fa-pencil fa-md pointer " aria-hidden="true"></i>{{rec.hbl_bill_status}}
             </td>
           </tr>
         </tbody>
@@ -693,7 +694,9 @@
 
 
 <app-crlimit [visible]="showalert" [msg]="ErrorMessage" [RecordList]="CrList" [type]="CrLimitType"
-  [parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="Record.hbl_exp_id"  [shipperid]="Record.hbl_imp_id"
-  (hidealert)="showalert=$event"></app-crlimit>
+  [parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="Record.hbl_exp_id"
+  [shipperid]="Record.hbl_imp_id" (hidealert)="showalert=$event"></app-crlimit>
 
 <app-warningalert #WarnMsg></app-warningalert>
+<app-hblbillremarks #billremarks [pkid]="''" [btncaption]="''" [refno]="''" [type]="type"
+  (callbackevent)="callbackeventremarks($event)"></app-hblbillremarks>

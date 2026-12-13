@@ -7,7 +7,7 @@ import { HblService } from '../services/hbl.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { Param } from '../../master/models/param';
 import { WarningAlertComponent } from '../../shared/warningalert/warningalert.component';
-
+import { HblBillRemarksComponent } from '../../shared/hblbillremarks/hblbillremarks.component';
 @Component({
     selector: 'app-hblseaair',
     templateUrl: './hblseaair.component.html',
@@ -17,7 +17,7 @@ export class HblSeaAirComponent {
     // Local Variables 
     title = 'HBL MASTER';
     @ViewChild('WarnMsg') private _WarnMsg: WarningAlertComponent;
-
+    @ViewChild('billremarks') private _billremarks: HblBillRemarksComponent;
     @Input() menuid: string = '';
     @Input() type: string = '';
 
@@ -1419,4 +1419,7 @@ export class HblSeaAirComponent {
             }
         }
     }
+    showBillRemarks(_spkid: string, _srefno: string, _sbillstatus: string) {
+    this._billremarks.show(_spkid, this.type, _srefno, _sbillstatus);
+  }
 }

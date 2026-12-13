@@ -9,6 +9,7 @@ import { ImpHblService } from '../../services/imphbl.service';
 
 import { SearchTable } from '../../../shared/models/searchtable';
 import { WarningAlertComponent } from '../../../shared/warningalert/warningalert.component';
+import { HblBillRemarksComponent } from '../../../shared/hblbillremarks/hblbillremarks.component';
 
 @Component({
   selector: 'app-imphblseaair',
@@ -20,6 +21,7 @@ export class ImpHblSeaAirComponent {
   title = 'HBL MASTER';
 
   @ViewChild('WarnMsg') private _WarnMsg: WarningAlertComponent;
+  @ViewChild('billremarks') private _billremarks: HblBillRemarksComponent;
   @Input() menuid: string = '';
   @Input() type: string = '';
   @Input() isModalWindow: string = 'N';
@@ -1412,5 +1414,9 @@ export class ImpHblSeaAirComponent {
         }
       }
     }
+  }
+
+  showBillRemarks(_spkid: string, _srefno: string, _sbillstatus: string) {
+    this._billremarks.show(_spkid, this.type, _srefno, _sbillstatus);
   }
 }
