@@ -32,6 +32,10 @@ export class EdijobEditService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJobEdit/UpdateItemRecord', Record, this.gs.headerparam2('authorized'));
   }
 
+  UpdateAllItemRecord(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJobEdit/UpdateAllItemRecord', SearchData, this.gs.headerparam2('authorized'));
+  }
+
   FindMissingData(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/EdiJob/FindMissingData', SearchData, this.gs.headerparam2('authorized'));
   }

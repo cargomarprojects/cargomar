@@ -23,16 +23,16 @@
                 <tr>
                     <th>INV NO</th>
                     <th>ITM#</th>
-                    <th>HSN</th>
-                    <th>NAME</th>
-                    <th>DBK DESC</th>
-                    <th>SCHEME</th>
-                    <th>UNIT</th>
-                    <th>ENDUSE</th>
-                    <th>IGST PAYMENT STATUS</th>
-                    <th>TRADE AGREMENT</th>
-                    <th>STATE</th>
-                    <th>DISTRICT</th>
+                    <th (click)="UpdateALLRecord('itm_hsn')">HSN<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_name')">NAME<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_dbk_desc')">DBK DESC<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_scheme')">SCHEME<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_unit')">UNIT<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_enduse')">ENDUSE<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_igst_payment_status')">IGST PAYMENT STATUS<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_trade_agrement')">TRADE AGREMENT<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_state')">STATE<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
+                    <th (click)="UpdateALLRecord('itm_district')">DISTRICT<i class="hlink fa fa-pencil fa-md pointer " aria-hidden="true"></i></th>
                     <th>UPDATE</th>
                 </tr>
             </thead>
@@ -62,7 +62,7 @@
                     <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
                             [(ngModel)]="rec.itm_district" required maxlength="100" />
                     <td class="hlink" (click)="UpdateRecord(rec)">
-                        UPDATE
+                        <i class="fa fa-pencil fa-md pointer " aria-hidden="true"></i>
                     </td>
                 </tr>
             </tbody>

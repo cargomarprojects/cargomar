@@ -6,6 +6,7 @@ import { GlobalService } from '../../../../core/services/global.service';
 import { EdiJob, EdiJobInvoicem, EdiJobPacking, EdiJobItem } from '../../../models/edijob';
 import { EdijobEditService } from '../../../services/edijobedit.service';
 import { SearchTable } from '../../../../shared/models/searchtable';
+import { forEach } from '@angular/router/src/utils/collection';
 
 
 @Component({
@@ -23,6 +24,7 @@ export class EdijobItemEditComponent {
     @Input() type: string = '';
     @Input() RecordList: EdiJobItem[] = [];
     @Input() InvoiceList: EdiJobInvoicem[] = [];
+    @Input() jobid: string = '';
     InitCompleted: boolean = false;
     menu_record: any;
 
@@ -137,6 +139,71 @@ export class EdijobItemEditComponent {
                     alert(this.ErrorMessage);
                 });
     }
+
+
+    lUpdateALLRecord(_feildName: string) {
+
+        let _rec: EdiJobItem = new EdiJobItem;
+        for (let rec of this.RecordList) {
+            _rec = rec;
+            break;
+        }
+
+        _rec.itm_feild_name = _feildName;
+        this.loading = true;
+        this.ErrorMessage = '';
+        this.InfoMessage = '';
+        _rec._globalvariables = this.gs.globalVariables;
+        this.mainService.UpdateItemRecord(_rec)
+            .subscribe(response => {
+                this.loading = false;
+                this.FindMissingData();
+                alert("Record Updated");
+            },
+                error => {
+                    this.loading = false;
+                    this.ErrorMessage = this.gs.getError(error);
+                    alert(this.ErrorMessage);
+                });
+    }
+
+    UpdateALLRecord(_feildName: any) {
+        this.loading = true;
+        let fieldName: keyof EdiJobItem = _feildName;
+        let _fieldValue: any = '';
+        if (this.RecordList.length > 0)
+            _fieldValue = this.RecordList[0][fieldName];
+
+        if (!confirm("Update " + _fieldValue + " to all items in the list?")) {
+            return;
+        }
+
+        let eSearchData = {
+            pkid: '',
+            jobid: this.jobid,
+            fieldName: _feildName,
+            fieldValue: _fieldValue,
+            company_code: this.gs.globalVariables.comp_code,
+            branch_code: this.gs.globalVariables.branch_code
+        };
+
+        this.ErrorMessage = '';
+        this.mainService.UpdateAllItemRecord(eSearchData)
+            .subscribe(response => {
+                this.loading = false;
+                for (let rec of this.RecordList) {
+                    rec[fieldName] = _fieldValue;
+                }
+                this.FindMissingData();
+                alert("Record Updated");
+            },
+                error => {
+                    this.loading = false;
+                    this.ErrorMessage = this.gs.getError(error);
+                    alert(this.ErrorMessage);
+                });
+    }
+
 
     FindMissingData() {
         this.loading = true;

@@ -142,5 +142,9 @@ export class EdiJobItem {
   rec_mode: string;
   itm_state: string;
   itm_district: string;
+
+  itm_job_id: string;
+  itm_feild_name: string;
+
   _globalvariables: GlobalVariables;
 }
