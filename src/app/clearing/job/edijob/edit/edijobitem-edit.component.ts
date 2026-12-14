@@ -181,6 +181,7 @@ export class EdijobItemEditComponent {
         let eSearchData = {
             pkid: '',
             jobid: this.jobid,
+            invid: this.search_inv_pkid,
             fieldName: _feildName,
             fieldValue: _fieldValue,
             company_code: this.gs.globalVariables.comp_code,
