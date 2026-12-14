@@ -70,9 +70,9 @@ export class GenJobm {
   gj_ap_invnos: string;
   gj_ap_amt: number;
   gj_ap_gst: number;
-  gj_pack_list_no:string;
-  gj_refno:string;
-  gj_driver_name:string;
+  gj_pack_list_no: string;
+  gj_refno: string;
+  gj_driver_name: string;
 
   rec_mode: string;
   rec_category: string;
@@ -80,6 +80,10 @@ export class GenJobm {
   hbl_ar_invamt: number;
   hbl_beno: string;
   hbl_bedate: string;
+
+  hbl_billto_id: string;
+  hbl_billto_code: string;
+  hbl_billto_name: string;
 
   _globalvariables: GlobalVariables;
 }
@@ -115,7 +119,7 @@ export const initialState: iGenJobmModel = {
   list_format: '',
   currentTab: 'LIST',
   RecordList: [],
-  
+
   InfoMessage: '',
   ErrorMessage: '',
 

@@ -56,7 +56,7 @@ export class GenJobComponent {
   // Single Record for add/edit/view details
   Record: GenJobm = new GenJobm;
 
-
+  BILLTORECORD: SearchTable = new SearchTable();
   SHIPPERRECORD: SearchTable = new SearchTable();
   SHIPPERADDRRECORD: SearchTable = new SearchTable();
   POLRECORD: SearchTable = new SearchTable();
@@ -91,15 +91,15 @@ export class GenJobComponent {
     }
     this.ms.init(this.menuid, this.type);
 
-    if(!this.ms.state.Initialized){
+    if (!this.ms.state.Initialized) {
       this.List('NEW');
       this.ms.state.Initialized = true;
     }
     /// to load add/edit screen when selected
     if (this.ms.state.mode == "ADD")
-        this.ActionHandler('ADD', '');
+      this.ActionHandler('ADD', '');
     else if (this.ms.state.mode == "EDIT")
-        this.ActionHandler('EDIT', this.ms.state.pkid);
+      this.ActionHandler('EDIT', this.ms.state.pkid);
   }
 
   InitComponent() {
@@ -118,13 +118,13 @@ export class GenJobComponent {
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
-  
+
   /// for restore selected row in list
   ngAfterViewInit() {
     this.restoreRowPosition();
   }
 
-  restoreRowPosition(){
+  restoreRowPosition() {
     setTimeout(() => {
       this.scrollToRowPosition();
     }, 100);
@@ -168,6 +168,16 @@ export class GenJobComponent {
 
 
   InitLov() {
+
+    this.BILLTORECORD = new SearchTable();
+    this.BILLTORECORD.controlname = "BILLTO";
+    this.BILLTORECORD.displaycolumn = "CODE";
+    this.BILLTORECORD.type = "CUSTOMER";
+    this.BILLTORECORD.where = " CUST_IS_SHIPPER = 'Y' ";
+    this.BILLTORECORD.id = "";
+    this.BILLTORECORD.code = "";
+    this.BILLTORECORD.name = "";
+    this.BILLTORECORD.parentid = "";
 
     this.SHIPPERRECORD = new SearchTable();
     this.SHIPPERRECORD.controlname = "SHIPPER";
@@ -260,7 +270,12 @@ export class GenJobComponent {
       this.Record.gj_type_id = _Record.id;
       this.Record.gj_type_code = _Record.code;
       this.Record.gj_type_name = _Record.name;
+    } else if (_Record.controlname == "BILLTO") {
+      this.Record.hbl_billto_id = _Record.id;
+      this.Record.hbl_billto_code = _Record.code;
+      this.Record.hbl_billto_name = _Record.name;
     }
+
   }
 
   //function for handling LIST/NEW/EDIT Buttons
@@ -402,6 +417,9 @@ export class GenJobComponent {
     this.Record.gj_driver_name = '';
     this.Record.hbl_beno = '';
     this.Record.hbl_bedate = '';
+    this.Record.hbl_billto_id = '';
+    this.Record.hbl_billto_code = '';
+    this.Record.hbl_billto_name = '';
     this.InitLov();
     this.Record.rec_mode = this.ms.state.mode;
   }
@@ -433,6 +451,9 @@ export class GenJobComponent {
 
     this.InitLov();
 
+    this.BILLTORECORD.id = this.Record.hbl_billto_id;
+    this.BILLTORECORD.code = this.Record.hbl_billto_code;
+    this.BILLTORECORD.name = this.Record.hbl_billto_name;
 
     this.SHIPPERRECORD.id = this.Record.gj_shipper_id;
     this.SHIPPERRECORD.code = this.Record.gj_shipper_code;
@@ -535,6 +556,7 @@ export class GenJobComponent {
       REC.gj_pol_name = this.Record.gj_pol_name;
       REC.gj_pod_name = this.Record.gj_pod_name;
       REC.gj_refno = this.Record.gj_refno;
+      REC.hbl_billto_name = this.Record.hbl_billto_name;
     }
   }
 
