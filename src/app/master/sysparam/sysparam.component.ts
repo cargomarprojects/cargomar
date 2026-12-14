@@ -291,7 +291,7 @@ export class SysParamComponent {
   }
 
   Close() {
-    this.ActionHandler('LIST', '')
+    this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 

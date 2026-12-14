@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Joborderm } from '../models/joborder';
+import { initialStateOnlineTrack, iOnlineTrackModel, Joborderm } from '../models/joborder';
 import { GlobalService } from '../../core/services/global.service';
 import { JobOrder_VM } from '../models/joborder';
 
@@ -9,9 +9,36 @@ import { JobOrder_VM } from '../models/joborder';
 @Injectable()
 export class OnlineTrackService {
 
+  private screen_id = '';
+  private screen_type = '';
+  public state: iOnlineTrackModel = { ...initialStateOnlineTrack };
+
   constructor(
     private http2: HttpClient,
     private gs: GlobalService) {
+  }
+
+  public init(_screen_id: string, _screen_type: string) {
+    this.screen_id = _screen_id;
+    this.screen_type = _screen_type;
+    this.loadState();
+  }
+
+  private loadState() {
+    if (this.gs.appStates[this.screen_id])
+      this.state = this.gs.appStates[this.screen_id];
+    else {
+      this.state = { ...initialStateOnlineTrack };
+      this.state.Initialized = false;
+      this.state.from_date = '';
+      this.state.to_date = '';
+      this.state.job_docno = '';
+      this.state.ord_invoice = '';
+      this.state.ord_status = 'ALL';
+      this.state.ord_po = '';
+
+      this.gs.appStates[this.screen_id] = this.state;
+    }
   }
 
   List(SearchData: any) {

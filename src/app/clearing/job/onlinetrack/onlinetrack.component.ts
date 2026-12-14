@@ -26,51 +26,51 @@ export class OnlineTrackComponent {
   bAdmin = false;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
   sSubject: string = '';
   ftpUpdtSql: string = '';
   ftpTransfertype: string = 'ORDERLIST';
 
   searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
 
   ord_trkids: string = "";
   ord_trkpos: string = "";
-  job_docno: string = "";
-  master_no: string = "";
-  house_no: string = "";
-  ord_po: string = "";
-  ord_invoice: string = "";
-  from_date: string = '';
-  to_date: string = '';
+  /// job_docno: string = "";
+  /// master_no: string = "";
+  /// house_no: string = "";
+  /// ord_po: string = "";
+  /// ord_invoice: string = "";
+  /// from_date: string = '';
+  /// to_date: string = '';
   ord_showpending: boolean = false;
   ord_status: string = "ALL";
   sort_colname: string = "a.rec_created_date desc";
 
-  list_exp_id: string = "";
-  list_exp_name: string = "";
-  list_exp_code: string = "";
-  list_imp_id: string = "";
-  list_imp_name: string = "";
-  list_imp_code: string = "";
-  list_agent_id: string = "";
-  list_agent_name: string = "";
-  list_agent_code: string = "";
+  /// list_exp_id: string = "";
+  /// list_exp_name: string = "";
+  /// list_exp_code: string = "";
+  /// list_imp_id: string = "";
+  /// list_imp_name: string = "";
+  /// list_imp_code: string = "";
+  /// list_agent_id: string = "";
+  /// list_agent_name: string = "";
+  /// list_agent_code: string = "";
   ftp_agent_name: string = "";
   ftp_agent_code: string = "";
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
 
   bShowPasteData: boolean = false;
@@ -84,15 +84,15 @@ export class OnlineTrackComponent {
   POLRECORD: SearchTable = new SearchTable();
   PODRECORD: SearchTable = new SearchTable();
 
-  LIST_EXPRECORD: SearchTable = new SearchTable();
-  LIST_IMPRECORD: SearchTable = new SearchTable();
-  LIST_AGENTRECORD: SearchTable = new SearchTable();
+  /// LIST_EXPRECORD: SearchTable = new SearchTable();
+  /// LIST_IMPRECORD: SearchTable = new SearchTable();
+  /// LIST_AGENTRECORD: SearchTable = new SearchTable();
 
   OrdColList: any[] = [];
   AttachList: any[] = [];
   SortList: any[] = [];
   // Array For Displaying List
-  RecordList: Joborderm[] = [];
+  /// RecordList: Joborderm[] = [];
   // Single Record for add/edit/view details
   Record: Joborderm = new Joborderm;
 
@@ -101,14 +101,14 @@ export class OnlineTrackComponent {
 
   constructor(
     private modalService: NgbModal,
-    private mainService: OnlineTrackService,
+    public ms: OnlineTrackService,
     private route: ActivatedRoute,
     private gs: GlobalService
 
   ) {
-    this.page_count = 0;
-    this.page_rows = 15;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 15;
+    /// this.page_current = 0;
 
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
@@ -128,6 +128,7 @@ export class OnlineTrackComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
@@ -142,7 +143,7 @@ export class OnlineTrackComponent {
     }
     this.LoadCombo();
     this.initLov();
-    this.initLov2();
+    /// this.initLov2();
     // this.List("NEW");
   }
 
@@ -150,6 +151,30 @@ export class OnlineTrackComponent {
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
+
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+    row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+    });
+    }
+  }
+
+  shipper_where = " CUST_IS_SHIPPER = 'Y' ";
+  consingee_where = " CUST_IS_CONSIGNEE = 'Y' ";
+  agent_where = " CUST_IS_AGENT = 'Y' ";
 
   initLov(caption: string = '') {
 
@@ -202,34 +227,34 @@ export class OnlineTrackComponent {
   initLov2(caption: string = '') {
 
 
-    this.LIST_EXPRECORD = new SearchTable();
-    this.LIST_EXPRECORD.controlname = "LIST_SHIPPER";
-    this.LIST_EXPRECORD.displaycolumn = "NAME";
-    this.LIST_EXPRECORD.type = "CUSTOMER";
-    this.LIST_EXPRECORD.where = " CUST_IS_SHIPPER = 'Y' ";
-    this.LIST_EXPRECORD.id = "";
-    this.LIST_EXPRECORD.code = "";
-    this.LIST_EXPRECORD.name = "";
-    this.LIST_EXPRECORD.parentid = "";
+    /// this.LIST_EXPRECORD = new SearchTable();
+    /// this.LIST_EXPRECORD.controlname = "LIST_SHIPPER";
+    /// this.LIST_EXPRECORD.displaycolumn = "NAME";
+    /// this.LIST_EXPRECORD.type = "CUSTOMER";
+    /// this.LIST_EXPRECORD.where = " CUST_IS_SHIPPER = 'Y' ";
+    /// this.LIST_EXPRECORD.id = "";
+    /// this.LIST_EXPRECORD.code = "";
+    /// this.LIST_EXPRECORD.name = "";
+    /// this.LIST_EXPRECORD.parentid = "";
 
-    this.LIST_IMPRECORD = new SearchTable();
-    this.LIST_IMPRECORD.controlname = "LIST_CONSIGNEE";
-    this.LIST_IMPRECORD.displaycolumn = "NAME";
-    this.LIST_IMPRECORD.type = "CUSTOMER";
-    this.LIST_IMPRECORD.where = " CUST_IS_CONSIGNEE = 'Y' ";
-    this.LIST_IMPRECORD.id = "";
-    this.LIST_IMPRECORD.code = "";
-    this.LIST_IMPRECORD.name = "";
-    this.LIST_IMPRECORD.parentid = "";
+    /// this.LIST_IMPRECORD = new SearchTable();
+    /// this.LIST_IMPRECORD.controlname = "LIST_CONSIGNEE";
+    /// this.LIST_IMPRECORD.displaycolumn = "NAME";
+    /// this.LIST_IMPRECORD.type = "CUSTOMER";
+    /// this.LIST_IMPRECORD.where = " CUST_IS_CONSIGNEE = 'Y' ";
+    /// this.LIST_IMPRECORD.id = "";
+    /// this.LIST_IMPRECORD.code = "";
+    /// this.LIST_IMPRECORD.name = "";
+    /// this.LIST_IMPRECORD.parentid = "";
 
-    this.LIST_AGENTRECORD = new SearchTable();
-    this.LIST_AGENTRECORD.controlname = "LIST_AGENT";
-    this.LIST_AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
-    this.LIST_AGENTRECORD.displaycolumn = "NAME";
-    this.LIST_AGENTRECORD.type = "CUSTOMER";
-    this.LIST_AGENTRECORD.id = "";
-    this.LIST_AGENTRECORD.code = "";
-    this.LIST_AGENTRECORD.name = "";
+    /// this.LIST_AGENTRECORD = new SearchTable();
+    /// this.LIST_AGENTRECORD.controlname = "LIST_AGENT";
+    /// this.LIST_AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
+    /// this.LIST_AGENTRECORD.displaycolumn = "NAME";
+    /// this.LIST_AGENTRECORD.type = "CUSTOMER";
+    /// this.LIST_AGENTRECORD.id = "";
+    /// this.LIST_AGENTRECORD.code = "";
+    /// this.LIST_AGENTRECORD.name = "";
 
   }
 
@@ -259,21 +284,21 @@ export class OnlineTrackComponent {
 
 
     if (_Record.controlname == "LIST_SHIPPER") {
-      this.list_exp_id = _Record.id;
-      this.list_exp_name = _Record.name;
-      this.list_exp_code = _Record.code;
+      this.ms.state.list_exp_id = _Record.id;
+      this.ms.state.list_exp_name = _Record.name;
+      this.ms.state.list_exp_code = _Record.code;
 
     }
     if (_Record.controlname == "LIST_CONSIGNEE") {
-      this.list_imp_id = _Record.id;
-      this.list_imp_name = _Record.name;
-      this.list_imp_code = _Record.code;
+      this.ms.state.list_imp_id = _Record.id;
+      this.ms.state.list_imp_name = _Record.name;
+      this.ms.state.list_imp_code = _Record.code;
 
     }
     if (_Record.controlname == "LIST_AGENT") {
-      this.list_agent_id = _Record.id;
-      this.list_agent_code = _Record.code;
-      this.list_agent_name = _Record.name;
+      this.ms.state.list_agent_id = _Record.id;
+      this.ms.state.list_agent_code = _Record.code;
+      this.ms.state.list_agent_name = _Record.name;
 
     }
 
@@ -296,14 +321,14 @@ export class OnlineTrackComponent {
 
   LoadCombo() {
 
-    this.list_agent_id = "";
-    this.list_exp_id = "";
-    this.list_imp_id = "";
-    this.job_docno = "";
-    this.ord_po = "";
-    this.ord_invoice = "";
-    this.ord_status = "ALL";
-    this.sort_colname = "a.rec_created_date desc";
+    /// this.list_agent_id = "";
+    /// this.list_exp_id = "";
+    /// this.list_imp_id = "";
+    /// this.job_docno = "";
+    /// this.ord_po = "";
+    /// this.ord_invoice = "";
+    /// this.ord_status = "ALL";
+    /// this.sort_colname = "a.rec_created_date desc";
     this.SortList = [
       { "colheadername": "CREATED", "colname": "a.rec_created_date desc" },
       { "colheadername": "AGENT,SHIPPER,PO", "colname": "agent.cust_name,exp.cust_name,ord_po" }
@@ -319,9 +344,9 @@ export class OnlineTrackComponent {
     SearchData.comp_code = this.gs.globalVariables.comp_code;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.LoadDefault(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.LoadDefault(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.OrdColList = response.ordercolumns;
@@ -329,33 +354,33 @@ export class OnlineTrackComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
 
   }
 
   ////function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -368,9 +393,9 @@ export class OnlineTrackComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
     return this.disableSave;
   }
@@ -388,20 +413,20 @@ export class OnlineTrackComponent {
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
-      job_docno: this.job_docno,
-      house_no: this.house_no,
-      master_no: this.master_no,
-      ord_po: this.ord_po,
-      ord_invoice: this.ord_invoice,
-      from_date: this.from_date,
-      to_date: this.to_date,
-      list_exp_id: this.list_exp_id,
-      list_imp_id: this.list_imp_id,
-      list_agent_id: this.list_agent_id,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
+      job_docno: this.ms.state.job_docno,
+      house_no: this.ms.state.house_no,
+      master_no: this.ms.state.master_no,
+      ord_po: this.ms.state.ord_po,
+      ord_invoice: this.ms.state.ord_invoice,
+      from_date: this.ms.state.from_date,
+      to_date: this.ms.state.to_date,
+      list_exp_id: this.ms.state.list_exp_id,
+      list_imp_id: this.ms.state.list_imp_id,
+      list_agent_id: this.ms.state.list_agent_id,
       ord_showpending: this.ord_showpending == true ? "Y" : "N",
       report_folder: this.gs.globalVariables.report_folder,
       file_pkid: this.gs.getGuid(),
@@ -412,24 +437,26 @@ export class OnlineTrackComponent {
       istp: this.gs.globalVariables.istp
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -441,9 +468,9 @@ export class OnlineTrackComponent {
     this.mList = [];
     this.bShowList = false;
     this.bDisabledControl = false;
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.Record = new Joborderm();
-    this.Record.ord_pkid = this.pkid;
+    this.Record.ord_pkid = this.ms.state.pkid;
     this.Record.ord_exp_id = '';
     this.Record.ord_exp_name = '';
     this.Record.ord_imp_id = '';
@@ -485,9 +512,9 @@ export class OnlineTrackComponent {
     // this.AGENTRECORD.name = '';
     this.Record.ord_agent_code = '';
 
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     // this.InitLov();
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
   }
 
 
@@ -501,23 +528,23 @@ export class OnlineTrackComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   LoadData(_Record: Joborderm) {
     this.Record = _Record;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.initLov();
     this.EXPRECORD.id = this.Record.ord_exp_id;
     this.EXPRECORD.name = this.Record.ord_exp_name;
@@ -549,33 +576,33 @@ export class OnlineTrackComponent {
       return;
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     this.Record._globalvariables = this.gs.globalVariables;
 
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        if (this.mode == 'ADD')
+        if (this.ms.state.mode == 'ADD')
           this.Record.ord_uid = response.uidno;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.AGENTRECORD.id.trim().length <= 0) {
       bret = false;
@@ -599,8 +626,8 @@ export class OnlineTrackComponent {
 
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
 
@@ -608,11 +635,12 @@ export class OnlineTrackComponent {
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.ord_pkid == this.Record.ord_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.ord_pkid == this.Record.ord_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.ord_agent_name = this.Record.ord_agent_name;
@@ -733,17 +761,17 @@ export class OnlineTrackComponent {
         }
       case 'ordr_po':
         {
-          this.ord_po = this.ord_po.toUpperCase();
+          this.ms.state.ord_po = this.ms.state.ord_po.toUpperCase();
           break;
         }
       case 'job_docno':
         {
-          this.job_docno = this.job_docno.toUpperCase();
+          this.ms.state.job_docno = this.ms.state.job_docno.toUpperCase();
           break;
         }
       case 'ord_invoice':
         {
-          this.ord_invoice = this.ord_invoice.toUpperCase();
+          this.ms.state.ord_invoice = this.ms.state.ord_invoice.toUpperCase();
           break;
         }
       case 'ord_pol':
@@ -758,12 +786,12 @@ export class OnlineTrackComponent {
         }
       case 'master_no':
         {
-          this.master_no = this.master_no.toUpperCase();
+          this.ms.state.master_no = this.ms.state.master_no.toUpperCase();
           break;
         }
       case 'house_no':
         {
-          this.house_no = this.house_no.toUpperCase();
+          this.ms.state.house_no = this.ms.state.house_no.toUpperCase();
           break;
         }
     }
@@ -787,8 +815,8 @@ export class OnlineTrackComponent {
 
   PasteData(content: any) {
     this.bShowPasteData = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     this.modal = this.modalService.open(content);
   }
 
@@ -1122,31 +1150,31 @@ export class OnlineTrackComponent {
   Upload() {
 
     if (this.mList.length <= 0) {
-      this.InfoMessage = '';
-      this.ErrorMessage = 'Data Cannot Be Blank';
-      alert(this.ErrorMessage);
+      this.ms.state.InfoMessage = '';
+      this.ms.state.ErrorMessage = 'Data Cannot Be Blank';
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
     if (this.AGENTRECORD.id.trim().length <= 0) {
-      this.ErrorMessage = 'Agent Cannot Be Blank';
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = 'Agent Cannot Be Blank';
+      alert(this.ms.state.ErrorMessage);
       return;
     }
     if (this.EXPRECORD.id.trim().length <= 0) {
-      this.ErrorMessage = 'Shipper Cannot Be Blank';
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = 'Shipper Cannot Be Blank';
+      alert(this.ms.state.ErrorMessage);
       return;
     }
     if (this.IMPRECORD.id.trim().length <= 0) {
-      this.ErrorMessage = 'Consignee Cannot Be Blank';
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = 'Consignee Cannot Be Blank';
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
 
     let VM = new JobOrder_VM;
@@ -1157,15 +1185,15 @@ export class OnlineTrackComponent {
     VM.ord_agent_id = this.AGENTRECORD.id;
     VM.ord_source = "ORDER";
 
-    this.mainService.Upload(VM)
+    this.ms.Upload(VM)
       .subscribe(response => {
         this.loading = false;
         if (response.list.length <= 0) {
-          this.InfoMessage = "Upload Complete";
+          this.ms.state.InfoMessage = "Upload Complete";
         }
         else {
-          this.ErrorMessage = "Cannot Insert, All These PO's Already Exist!";
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = "Cannot Insert, All These PO's Already Exist!";
+          alert(this.ms.state.ErrorMessage);
         }
 
 
@@ -1191,8 +1219,8 @@ export class OnlineTrackComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -1200,13 +1228,15 @@ export class OnlineTrackComponent {
 
     this.selectcheckbox = !this.selectcheckbox;
 
-    for (var i = 0; i < this.RecordList.length; i++) {
-      this.RecordList[i].ord_selected = this.selectcheckbox;
+    for (var i = 0; i < this.ms.state.RecordList.length; i++) {
+      this.ms.state.RecordList[i].ord_selected = this.selectcheckbox;
     }
 
   }
 
   Close() {
+    if(this.ms.state.currentTab != "LIST")
+      this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 
@@ -1215,10 +1245,10 @@ export class OnlineTrackComponent {
   }
 
   TrackOrders(trkorder: any) {
-    this.ErrorMessage = "";
+    this.ms.state.ErrorMessage = "";
     this.ord_trkids = "";
     this.ord_trkpos = "";
-    for (let rec of this.RecordList) {
+    for (let rec of this.ms.state.RecordList) {
 
       if (rec.ord_selected) {
 
@@ -1233,8 +1263,8 @@ export class OnlineTrackComponent {
       }
     }
     if (this.ord_trkids == "") {
-      this.ErrorMessage = " Please select PO and continue.....";
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = " Please select PO and continue.....";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
     this.open(trkorder);
@@ -1362,7 +1392,7 @@ export class OnlineTrackComponent {
   //   }
 
   ShowHistory(history: any) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.open(history);
   }
 
@@ -1377,9 +1407,9 @@ export class OnlineTrackComponent {
 
   DeleteRecord() {
 
-    this.ErrorMessage = "";
+    this.ms.state.ErrorMessage = "";
     let ordids: string = "";
-    for (let rec of this.RecordList) {
+    for (let rec of this.ms.state.RecordList) {
       if (rec.ord_selected) {
         if (ordids != "")
           ordids += ",";
@@ -1387,8 +1417,8 @@ export class OnlineTrackComponent {
       }
     }
     if (ordids == "") {
-      this.ErrorMessage = " Please select PO and continue.....";
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = " Please select PO and continue.....";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -1401,22 +1431,22 @@ export class OnlineTrackComponent {
       pkid: ordids
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.DeleteRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.DeleteRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (ordids.indexOf(",") > 0) {
           var tempid = ordids.split(',');
           for (var i = 0; i < tempid.length; i++)
-            this.RecordList.splice(this.RecordList.findIndex(rec => rec.ord_pkid == tempid[i]), 1);
+            this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.ord_pkid == tempid[i]), 1);
         } else
-          this.RecordList.splice(this.RecordList.findIndex(rec => rec.ord_pkid == ordids), 1);
+          this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.ord_pkid == ordids), 1);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
