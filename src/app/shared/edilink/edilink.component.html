@@ -4,7 +4,7 @@
     <button [disabled]="loading" (click)="ActionHandler('LIST','')" class="btn btn-primary btn-sm">List</button>
     <button [disabled]="loading" *ngIf="bAdmin" (click)="ActionHandler('ADD','')"
       class="btn btn-primary btn-sm">New</button>
-    <button  *ngIf="showCloseBtn" class="btn btn-primary btn-sm" (click)="Close()">Close</button>
+    <button *ngIf="showCloseBtn" class="btn btn-primary btn-sm" (click)="Close()">Close</button>
     <i *ngIf="loading" class="fa fa-spinner"></i>
   </div>
 </div>
@@ -91,6 +91,7 @@
           <th>DESCRIPTION</th>
           <th>CREATED.AT</th>
           <th>CREATED.BY</th>
+          <th>CREATED.DT</th>
           <th *ngIf="bDelete">REMOVE</th>
         </tr>
       </thead>
@@ -104,6 +105,7 @@
           <td>{{rec.sourcename}}</td>
           <td>{{rec.rec_branch_code}}</td>
           <td>{{rec.rec_created_by}}</td>
+          <td>{{rec.rec_created_date}}</td>
           <td *ngIf="bDelete">
             <span>
               <App-Dialog
