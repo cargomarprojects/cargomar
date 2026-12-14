@@ -130,7 +130,7 @@ export class EdiJobInvoicem {
 export class EdiJobItem {
   pkid: string;
   itm_slno: string;
-  itm_invno:string;
+  itm_invno: string;
   itm_hsn: string;
   itm_name: string;
   itm_dbk_desc: string;
@@ -140,5 +140,7 @@ export class EdiJobItem {
   itm_igst_payment_status: string;
   itm_trade_agrement: string;
   rec_mode: string;
+  itm_state: string;
+  itm_district: string;
   _globalvariables: GlobalVariables;
 }

@@ -31,6 +31,8 @@
                     <th>ENDUSE</th>
                     <th>IGST PAYMENT STATUS</th>
                     <th>TRADE AGREMENT</th>
+                    <th>STATE</th>
+                    <th>DISTRICT</th>
                     <th>UPDATE</th>
                 </tr>
             </thead>
@@ -55,6 +57,10 @@
                             [(ngModel)]="rec.itm_igst_payment_status" required maxlength="60" />
                     <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
                             [(ngModel)]="rec.itm_trade_agrement" required maxlength="60" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_state" required maxlength="100" />
+                    <td style="padding:0px 0px 0px 0px"><input type="text" class="form-control form-control-sm"
+                            [(ngModel)]="rec.itm_district" required maxlength="100" />
                     <td class="hlink" (click)="UpdateRecord(rec)">
                         UPDATE
                     </td>
