@@ -22,33 +22,33 @@ export class OnlineTrackMaster2Component {
   InitCompleted: boolean = false;
   menu_record: any;
 
-  is_both: boolean = true;
+  /// is_both: boolean = true;
   modal: any;
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
   bMail: boolean = false;
   bAdmin = false;
   bPrint = false;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
   searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   sub: any;
   urlid: string;
 
   list_trk_exist: boolean = true;
   search_list_opr_type: string = "SEA EXPORT,AIR EXPORT";
-  list_opr_type: string = "SEA EXPORT,AIR EXPORT";
-  list_tp_code: string = "";
+  /// list_opr_type: string = "SEA EXPORT,AIR EXPORT";
+  /// list_tp_code: string = "";
   ord_trkids: string = "";
   ord_trkpos: string = "";
   job_docno: string = "";
-  master_no: string = "";
-  house_no: string = "";
+  /// master_no: string = "";
+  /// house_no: string = "";
   ord_po: string = "";
   ord_invoice: string = "";
   from_date: string = '';
@@ -69,11 +69,11 @@ export class OnlineTrackMaster2Component {
   ftp_agent_name: string = "";
   ftp_agent_code: string = "";
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  // ErrorMessage = "";
+  // InfoMessage = "";
 
-  mode = '';
-  pkid = '';
+  // mode = '';
+  // pkid = '';
 
 
   bShowPasteData: boolean = false;
@@ -95,7 +95,7 @@ export class OnlineTrackMaster2Component {
   SortList: any[] = [];
   FileList: any[] = [];
   // Array For Displaying List
-  RecordList: Joborderm[] = [];
+  /// RecordList: Joborderm[] = [];
   // Single Record for add/edit/view details
   Record: Joborderm = new Joborderm;
 
@@ -104,14 +104,14 @@ export class OnlineTrackMaster2Component {
 
   constructor(
     private modalService: NgbModal,
-    private mainService: OnlineTrackMaster2Service,
+    public ms: OnlineTrackMaster2Service,
     private route: ActivatedRoute,
     private gs: GlobalService
 
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 30;
+    /// this.page_current = 0;
 
     // URL Query Parameter
     this.sub = this.route.queryParams.subscribe(params => {
@@ -131,14 +131,15 @@ export class OnlineTrackMaster2Component {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
     // this.from_date = this.gs.getNewdate(60);
-    this.from_date = this.gs.globalVariables.year_start_date;
-    this.to_date = "";
-    if (this.gs.globalVariables.istp)
-      this.list_tp_code = this.gs.globalVariables.tp_code;
+    /// this.from_date = this.gs.globalVariables.year_start_date;
+    /// this.to_date = "";
+    /// if (this.gs.globalVariables.istp)
+    ///   this.list_tp_code = this.gs.globalVariables.tp_code;
     this.bMail = false;
     this.bAdmin = false;
     this.bPrint = false;
@@ -162,36 +163,56 @@ export class OnlineTrackMaster2Component {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+    row.scrollIntoView({
+        behavior: 'auto',
+        block: 'center'
+    });
+    }
+  }
+
   initLov(caption: string = '') {
 
-    this.LIST_EXPRECORD = new SearchTable();
-    this.LIST_EXPRECORD.controlname = "LIST_SHIPPER";
-    this.LIST_EXPRECORD.displaycolumn = "NAME";
-    this.LIST_EXPRECORD.type = "CUSTOMER";
-    this.LIST_EXPRECORD.where = " CUST_IS_SHIPPER = 'Y' ";
-    this.LIST_EXPRECORD.id = "";
-    this.LIST_EXPRECORD.code = "";
-    this.LIST_EXPRECORD.name = "";
-    this.LIST_EXPRECORD.parentid = "";
+    /// this.LIST_EXPRECORD = new SearchTable();
+    /// this.LIST_EXPRECORD.controlname = "LIST_SHIPPER";
+    /// this.LIST_EXPRECORD.displaycolumn = "NAME";
+    /// this.LIST_EXPRECORD.type = "CUSTOMER";
+    /// this.LIST_EXPRECORD.where = " CUST_IS_SHIPPER = 'Y' ";
+    /// this.LIST_EXPRECORD.id = "";
+    /// this.LIST_EXPRECORD.code = "";
+    /// this.LIST_EXPRECORD.name = "";
+    /// this.LIST_EXPRECORD.parentid = "";
 
-    this.LIST_IMPRECORD = new SearchTable();
-    this.LIST_IMPRECORD.controlname = "LIST_CONSIGNEE";
-    this.LIST_IMPRECORD.displaycolumn = "NAME";
-    this.LIST_IMPRECORD.type = "CUSTOMER";
-    this.LIST_IMPRECORD.where = " CUST_IS_CONSIGNEE = 'Y' ";
-    this.LIST_IMPRECORD.id = "";
-    this.LIST_IMPRECORD.code = "";
-    this.LIST_IMPRECORD.name = "";
-    this.LIST_IMPRECORD.parentid = "";
+    /// this.LIST_IMPRECORD = new SearchTable();
+    /// this.LIST_IMPRECORD.controlname = "LIST_CONSIGNEE";
+    /// this.LIST_IMPRECORD.displaycolumn = "NAME";
+    /// this.LIST_IMPRECORD.type = "CUSTOMER";
+    /// this.LIST_IMPRECORD.where = " CUST_IS_CONSIGNEE = 'Y' ";
+    /// this.LIST_IMPRECORD.id = "";
+    /// this.LIST_IMPRECORD.code = "";
+    /// this.LIST_IMPRECORD.name = "";
+    /// this.LIST_IMPRECORD.parentid = "";
 
-    this.LIST_AGENTRECORD = new SearchTable();
-    this.LIST_AGENTRECORD.controlname = "LIST_AGENT";
-    this.LIST_AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
-    this.LIST_AGENTRECORD.displaycolumn = "NAME";
-    this.LIST_AGENTRECORD.type = "CUSTOMER";
-    this.LIST_AGENTRECORD.id = "";
-    this.LIST_AGENTRECORD.code = "";
-    this.LIST_AGENTRECORD.name = "";
+    /// this.LIST_AGENTRECORD = new SearchTable();
+    /// this.LIST_AGENTRECORD.controlname = "LIST_AGENT";
+    /// this.LIST_AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
+    /// this.LIST_AGENTRECORD.displaycolumn = "NAME";
+    /// this.LIST_AGENTRECORD.type = "CUSTOMER";
+    /// this.LIST_AGENTRECORD.id = "";
+    /// this.LIST_AGENTRECORD.code = "";
+    /// this.LIST_AGENTRECORD.name = "";
 
   }
 
@@ -201,24 +222,24 @@ export class OnlineTrackMaster2Component {
     // Company Settings
 
 
-    if (_Record.controlname == "LIST_SHIPPER") {
-      this.list_exp_id = _Record.id;
-      this.list_exp_name = _Record.name;
-      this.list_exp_code = _Record.code;
+    /// if (_Record.controlname == "LIST_SHIPPER") {
+    ///   this.list_exp_id = _Record.id;
+    ///   this.list_exp_name = _Record.name;
+    ///   this.list_exp_code = _Record.code;
 
-    }
-    if (_Record.controlname == "LIST_CONSIGNEE") {
-      this.list_imp_id = _Record.id;
-      this.list_imp_name = _Record.name;
-      this.list_imp_code = _Record.code;
+    /// }
+    /// if (_Record.controlname == "LIST_CONSIGNEE") {
+    ///   this.list_imp_id = _Record.id;
+    ///   this.list_imp_name = _Record.name;
+    ///   this.list_imp_code = _Record.code;
 
-    }
-    if (_Record.controlname == "LIST_AGENT") {
-      this.list_agent_id = _Record.id;
-      this.list_agent_code = _Record.code;
-      this.list_agent_name = _Record.name;
+    /// }
+    /// if (_Record.controlname == "LIST_AGENT") {
+    ///   this.list_agent_id = _Record.id;
+    ///   this.list_agent_code = _Record.code;
+    ///   this.list_agent_name = _Record.name;
 
-    }
+    /// }
 
 
 
@@ -252,29 +273,33 @@ export class OnlineTrackMaster2Component {
     SearchData.comp_code = this.gs.globalVariables.comp_code;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.LoadDefault(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.LoadDefault(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.TpList = response.tplist;
         if (!this.gs.isBlank(this.TpList)) {
-          if (this.TpList.length > 0)
-            this.list_tp_code = this.TpList[0].user_tp_code;
+          if(this.gs.isBlank(this.ms.state.list_tp_code)){
+            if (this.TpList.length > 0)
+                this.ms.state.list_tp_code = this.TpList[0].user_tp_code;
+          }
+          else
+            this.ms.state.list_tp_code = this.ms.state.list_tp_code;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
 
   }
 
   ////function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
   }
 
 
@@ -283,7 +308,7 @@ export class OnlineTrackMaster2Component {
   //// Query List Data
   List(_type: string, mailsent: any) {
 
-    this.search_list_opr_type = this.list_opr_type;
+    this.search_list_opr_type = this.ms.state.list_opr_type;
     this.loading = true;
     this.selectcheck = false;
     this.selectcheckbox = false;
@@ -299,13 +324,13 @@ export class OnlineTrackMaster2Component {
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
       job_docno: this.job_docno,
-      house_no: this.house_no,
-      master_no: this.master_no,
+      house_no: this.ms.state.house_no,
+      master_no: this.ms.state.master_no,
       ord_po: this.ord_po,
       ord_invoice: this.ord_invoice,
       from_date: this.from_date,
@@ -323,17 +348,20 @@ export class OnlineTrackMaster2Component {
       tp_type: this.gs.globalVariables.tp_type,
       istp: this.gs.globalVariables.istp,
       root_folder: this.gs.defaultValues.root_folder,
-      list_tp_code: this.list_tp_code,
-      is_both: this.is_both
+      list_tp_code: this.ms.state.list_tp_code,
+      is_both: this.ms.state.is_both
     };
 
     if (_type == "MAIL")
       SearchData.type = "EXCEL";
     else
       SearchData.type = _type;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL') {
@@ -362,16 +390,16 @@ export class OnlineTrackMaster2Component {
           this.open(mailsent);
         }
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -384,12 +412,12 @@ export class OnlineTrackMaster2Component {
     switch (field) {
       case 'master_no':
         {
-          this.master_no = this.master_no.toUpperCase();
+          this.ms.state.master_no = this.ms.state.master_no.toUpperCase();
           break;
         }
       case 'house_no':
         {
-          this.house_no = this.house_no.toUpperCase();
+          this.ms.state.house_no = this.ms.state.house_no.toUpperCase();
           break;
         }
     }
