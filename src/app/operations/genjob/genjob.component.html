@@ -144,9 +144,13 @@
               </div>
               <div class="form-group row">
                 <label class="col-sm-3 col-form-label col-form-label-sm">Branch#</label>
-                <div class="col-sm-9">
+                <div class="col-sm-4">
                   <app-autocomplete #ExporterAddLov [inputdata]="SHIPPERADDRRECORD"
                     (ValueChanged)="LovSelected($event)"></app-autocomplete>
+                </div>
+                <div class="col-sm-5">
+                  <input type="text" disabled class="form-control form-control-sm"
+                    [(ngModel)]="Record.gj_shipper_name" />
                 </div>
               </div>
               <div class="form-group row">
@@ -523,6 +527,8 @@
     <div class="col">
       <button [disabled]="loading" (click)="Save()" class="btn btn-success btn-sm">Save</button>
       <button [disabled]="loading" (click)="ActionHandler('LIST','')" class="btn btn-success btn-sm">Return</button>
+      <!-- <button [disabled]="loading" class="btn btn-primary btn-sm" (click)="CheckCrLimit()">Check
+        CR-Limit</button> -->
       <i *ngIf="loading" class="fa fa-spinner"></i>
     </div>
   </div>
@@ -535,4 +541,9 @@
 <div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
   {{ms.state.ErrorMessage}}
 </div>
+
+<app-crlimit [visible]="showalert" [msg]="ms.state.ErrorMessage" [RecordList]="CrList" [type]="Mail_type"
+  [parentid]="unlockparentid" [customername]="unlockcustomername" [consigneeid]="''" [shipperid]="Record.gj_shipper_id"
+  (hidealert)="showalert=$event">
+</app-crlimit>
 <app-warningalert #WarnMsg></app-warningalert>

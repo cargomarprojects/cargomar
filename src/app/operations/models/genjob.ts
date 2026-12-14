@@ -84,6 +84,7 @@ export class GenJobm {
   hbl_billto_id: string;
   hbl_billto_code: string;
   hbl_billto_name: string;
+  gj_unlockid: string;
 
   _globalvariables: GlobalVariables;
 }

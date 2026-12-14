@@ -63,6 +63,12 @@ export class GenJobComponent {
   PODRECORD: SearchTable = new SearchTable();
   TYPERECORD: SearchTable = new SearchTable();
 
+  bCreditLimit: boolean = false;
+  showalert = false;
+  CrList: any[] = [];
+  unlockcustomername = '';
+  unlockparentid = '';
+  Mail_type: string = 'GENERAL JOB';
 
   constructor(
     public ms: GenJobService,
@@ -758,4 +764,55 @@ export class GenJobComponent {
   Downloadfile(filename: string, filetype: string, filedisplayname: string) {
     this.gs.DownloadFile(this.gs.globalVariables.report_folder, filename, filetype, filedisplayname);
   }
+
+
+  CheckCrLimit(bCallSave: boolean = false) {
+
+    if (this.Record.gj_shipper_id == "") {
+      alert('Shipper cannot be blank');
+      return;
+    }
+
+    this.loading = true;
+    let SearchData = {
+      type: 'GENERAL JOB',
+      searchfrom: 'JOB',
+      comp_code: this.gs.globalVariables.comp_code,
+      branch_code: this.gs.globalVariables.branch_code,
+      customerid: this.Record.gj_shipper_id,
+      billtoid: this.Record.hbl_billto_id,
+      consigneeid: ''
+    };
+
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetCreditLimit(SearchData)
+      .subscribe(response => {
+        this.loading = false;
+        this.CrList = response.list;
+        this.bCreditLimit = response.retvalue;
+        this.unlockparentid = response.unlockparentid;
+        this.unlockcustomername = response.unlockcustomername;
+
+        if (!this.bCreditLimit) {
+          this.ms.state.ErrorMessage = response.message;
+
+          this.showalert = true;
+          //alert(response.message);
+
+        }
+        if (this.bCreditLimit && bCallSave) {
+          if (response.unlockid != '') {
+            this.Record.gj_unlockid = response.unlockid;
+          }
+          // this.SaveFinal();
+        }
+      },
+        error => {
+          this.loading = false;
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
+        });
+  }
+
 }
