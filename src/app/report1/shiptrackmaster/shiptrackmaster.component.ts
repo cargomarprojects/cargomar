@@ -22,47 +22,47 @@ export class ShipTrackMasterComponent {
 
     is_both: boolean = true;
     modal: any;
-    selectedRowIndex = 0;
+    /// selectedRowIndex = 0;
     bMail: boolean = false;
     bAdmin = false;
     bPrint = false;
     bSave: boolean = false;
     disableSave = true;
     loading = false;
-    currentTab = 'LIST';
+    /// currentTab = 'LIST';
     searchstring = '';
-    page_count = 0;
-    page_current = 0;
-    page_rows = 0;
-    page_rowcount = 0;
+    /// page_count = 0;
+    /// page_current = 0;
+    /// page_rows = 0;
+    /// page_rowcount = 0;
 
     sub: any;
     urlid: string;
 
     list_trk_exist: boolean = true;
     search_list_opr_type: string = "SEA EXPORT";
-    list_opr_type: string = "SEA EXPORT";
+    /// list_opr_type: string = "SEA EXPORT";
 
     ord_trkids: string = "";
     ord_trkpos: string = "";
     job_docno: string = "";
-    master_no: string = "";
-    house_no: string = "";
-    container_no: string = "";
-    carrier_id: string = "";
-    carrier_name: string = "";
+    /// master_no: string = "";
+    /// house_no: string = "";
+    /// container_no: string = "";
+    /// carrier_id: string = "";
+    /// carrier_name: string = "";
 
     ord_po: string = "";
     ord_invoice: string = "";
-    from_date: string = '';
-    to_date: string = '';
+    /// from_date: string = '';
+    /// to_date: string = '';
     ord_showpending: boolean = false;
     ord_status: string = "ALL";
     sort_colname: string = "a.rec_created_date desc";
 
-    list_cust_id: string = "";
-    list_cust_name: string = "";
-    list_cust_code: string = "";
+    /// list_cust_id: string = "";
+    /// list_cust_name: string = "";
+    /// list_cust_code: string = "";
     list_imp_id: string = "";
     list_imp_name: string = "";
     list_imp_code: string = "";
@@ -72,11 +72,11 @@ export class ShipTrackMasterComponent {
     ftp_agent_name: string = "";
     ftp_agent_code: string = "";
 
-    ErrorMessage = "";
-    InfoMessage = "";
+    /// ErrorMessage = "";
+    /// InfoMessage = "";
 
-    mode = '';
-    pkid = '';
+    /// mode = '';
+    /// pkid = '';
 
     bShowPasteData: boolean = false;
     bDisabledControl: boolean = false;
@@ -94,7 +94,7 @@ export class ShipTrackMasterComponent {
     SortList: any[] = [];
     FileList: any[] = [];
     // Array For Displaying List
-    RecordList: ShipTrackMaster[] = [];
+    /// RecordList: ShipTrackMaster[] = [];
     // Single Record for add/edit/view details
     Record: ShipTrackMaster = new ShipTrackMaster;
 
@@ -103,14 +103,14 @@ export class ShipTrackMasterComponent {
 
     constructor(
         private modalService: NgbModal,
-        private mainService: ShipTrackMasterService,
+        public ms: ShipTrackMasterService,
         private route: ActivatedRoute,
         private gs: GlobalService
 
     ) {
-        this.page_count = 0;
-        this.page_rows = 30;
-        this.page_current = 0;
+        /// this.page_count = 0;
+        /// this.page_rows = 30;
+        /// this.page_current = 0;
 
         // URL Query Parameter
         this.sub = this.route.queryParams.subscribe(params => {
@@ -130,11 +130,12 @@ export class ShipTrackMasterComponent {
         if (!this.InitCompleted) {
             this.InitComponent();
         }
+        this.ms.init(this.menuid, this.type);
     }
 
     InitComponent() {
-        this.from_date = this.gs.defaultValues.lastmonthdate;
-        this.to_date = this.gs.defaultValues.today;
+        // this.from_date = this.gs.defaultValues.lastmonthdate;
+        // this.to_date = this.gs.defaultValues.today;
         this.bMail = false;
         this.bAdmin = false;
         this.bPrint = false;
@@ -161,6 +162,26 @@ export class ShipTrackMasterComponent {
         this.sub.unsubscribe();
     }
 
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+        this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+        row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+        });
+        }
+    }
+
     initLov(caption: string = '') {
 
         // this.LIST_EXPRECORD = new SearchTable();
@@ -182,15 +203,15 @@ export class ShipTrackMasterComponent {
 
 
         if (_Record.controlname == "SHIPPER") {
-            this.list_cust_id = _Record.id;
-            this.list_cust_name = _Record.name;
-            this.list_cust_code = _Record.code;
+            this.ms.state.list_cust_id = _Record.id;
+            this.ms.state.list_cust_name = _Record.name;
+            this.ms.state.list_cust_code = _Record.code;
 
         }
 
         if (_Record.controlname == "CARRIER-DETAIL") {
-            this.carrier_id = _Record.id;
-            this.carrier_name = _Record.name;
+            this.ms.state.carrier_id = _Record.id;
+            this.ms.state.carrier_name = _Record.name;
         }
 
     }
@@ -244,8 +265,8 @@ export class ShipTrackMasterComponent {
 
     ////function for handling LIST/NEW/EDIT Buttons
     ActionHandler(action: string, id: string) {
-        this.ErrorMessage = '';
-        this.InfoMessage = '';
+        this.ms.state.ErrorMessage = '';
+        this.ms.state.InfoMessage = '';
     }
 
 
@@ -254,7 +275,7 @@ export class ShipTrackMasterComponent {
     //// Query List Data
     List(_type: string, mailsent: any) {
 
-        this.search_list_opr_type = this.list_opr_type;
+        this.search_list_opr_type = this.ms.state.list_opr_type;
         this.loading = true;
         this.selectcheck = false;
         this.selectcheckbox = false;
@@ -270,31 +291,33 @@ export class ShipTrackMasterComponent {
             company_code: this.gs.globalVariables.comp_code,
             branch_code: this.gs.globalVariables.branch_code,
             year_code: this.gs.globalVariables.year_code,
-            page_count: this.page_count,
-            page_current: this.page_current,
-            page_rows: this.page_rows,
-            page_rowcount: this.page_rowcount,
-            from_date: this.from_date,
-            to_date: this.to_date,
-            list_cust_id: this.list_cust_id,
-            list_cust_name: this.list_cust_name,
+            page_count: this.ms.state.page_count,
+            page_current: this.ms.state.page_current,
+            page_rows: this.ms.state.page_rows,
+            page_rowcount: this.ms.state.page_rowcount,
+            from_date: this.ms.state.from_date,
+            to_date: this.ms.state.to_date,
+            list_cust_id: this.ms.state.list_cust_id,
+            list_cust_name: this.ms.state.list_cust_name,
             report_folder: this.gs.globalVariables.report_folder,
             file_pkid: this.gs.getGuid(),
             sort_colname: this.sort_colname,
             root_folder: this.gs.defaultValues.root_folder,
-            house_no: this.house_no,
-            master_no: this.master_no,
-            container_no: this.container_no,
-            carrier_id: this.carrier_id
+            house_no: this.ms.state.house_no,
+            master_no: this.ms.state.master_no,
+            container_no: this.ms.state.container_no,
+            carrier_id: this.ms.state.carrier_id
         };
 
         if (_type == "MAIL")
             SearchData.type = "EXCEL";
         else
             SearchData.type = _type;
-        this.ErrorMessage = '';
-        this.InfoMessage = '';
-        this.mainService.List(SearchData)
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
+        this.ms.state.ErrorMessage = '';
+        this.ms.state.InfoMessage = '';
+        this.ms.List(SearchData)
             .subscribe(response => {
                 this.loading = false;
                 if (_type == 'EXCEL') {
@@ -323,16 +346,16 @@ export class ShipTrackMasterComponent {
                     this.open(mailsent);
                 }
                 else {
-                    this.RecordList = response.list;
-                    this.page_count = response.page_count;
-                    this.page_current = response.page_current;
-                    this.page_rowcount = response.page_rowcount;
+                    this.ms.state.RecordList = response.list;
+                    this.ms.state.page_count = response.page_count;
+                    this.ms.state.page_current = response.page_current;
+                    this.ms.state.page_rowcount = response.page_rowcount;
                 }
             },
                 error => {
                     this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
-                    alert(this.ErrorMessage);
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
+                    alert(this.ms.state.ErrorMessage);
                 });
     }
 
@@ -345,17 +368,17 @@ export class ShipTrackMasterComponent {
         switch (field) {
             case 'master_no':
                 {
-                    this.master_no = this.master_no.toUpperCase();
+                    this.ms.state.master_no = this.ms.state.master_no.toUpperCase();
                     break;
                 }
             case 'house_no':
                 {
-                    this.house_no = this.house_no.toUpperCase();
+                    this.ms.state.house_no = this.ms.state.house_no.toUpperCase();
                     break;
                 }
                 case 'container_no':
                 {
-                    this.container_no = this.container_no.toUpperCase();
+                    this.ms.state.container_no = this.ms.state.container_no.toUpperCase();
                     break;
                 }
         }

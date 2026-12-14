@@ -1,3 +1,4 @@
+import { User } from '../../admin/models/user';
 import { GlobalVariables } from '../../core/models/globalvariables';
 
 export class Joborderm {
@@ -193,5 +194,239 @@ export const initialState: iJobordermModel = {
   page_count: 0,
   page_current: 0,
   page_rows: 15,
+  page_rowcount: 0
+}
+
+export interface iOnlineTrackModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Joborderm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  master_no: string;
+  house_no: string;
+  job_docno: string;
+  ord_invoice: string;
+  ord_po: string;
+  list_exp_id: string;
+  list_exp_name: string;
+  list_exp_code: string;
+  list_imp_id: string;
+  list_imp_name: string;
+  list_imp_code: string;
+  list_agent_id: string;
+  list_agent_name: string;
+  list_agent_code: string;
+
+  sort_colname: string;
+  ord_showpending: boolean;
+  ord_status: string;
+  
+  ftpTransfertype: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateOnlineTrack: iOnlineTrackModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  master_no: '',
+  house_no: '',
+  job_docno: '',
+  ord_invoice: '',
+  ord_po: '',
+  list_exp_id: '',
+  list_exp_name: '',
+  list_exp_code: '',
+  list_imp_id: '',
+  list_imp_name: '',
+  list_imp_code: '',
+  list_agent_id: '',
+  list_agent_name: '',
+  list_agent_code: '',
+
+  sort_colname: '',
+  ord_showpending: false,
+  ord_status: '',
+  
+  ftpTransfertype: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 15,
+  page_rowcount: 0
+}
+
+export interface iOnlineTrackMasterModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Joborderm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  master_no: string;
+  house_no: string;
+  job_docno: string;
+  ord_invoice: string;
+  ord_po: string;
+  list_exp_id: string;
+  list_exp_name: string;
+  list_exp_code: string;
+  list_imp_id: string;
+  list_imp_name: string;
+  list_imp_code: string;
+  list_agent_id: string;
+  list_agent_name: string;
+  list_agent_code: string;
+
+  sort_colname: string;
+  ord_showpending: boolean;
+  ord_status: string;
+  
+  ftpTransfertype: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateOnlineTrackMaster: iOnlineTrackMasterModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  master_no: '',
+  house_no: '',
+  job_docno: '',
+  ord_invoice: '',
+  ord_po: '',
+  list_exp_id: '',
+  list_exp_name: '',
+  list_exp_code: '',
+  list_imp_id: '',
+  list_imp_name: '',
+  list_imp_code: '',
+  list_agent_id: '',
+  list_agent_name: '',
+  list_agent_code: '',
+
+  sort_colname: '',
+  ord_showpending: false,
+  ord_status: '',
+  
+  ftpTransfertype: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
+
+export interface iOnlineTrackMaster2Model {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Joborderm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  master_no: string;
+  house_no: string;
+  job_docno: string;
+  list_tp_code: string;
+  ord_po: string;
+  list_opr_type: string;
+  ord_status: string;
+  
+  is_both: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateOnlineTrackMaster2: iOnlineTrackMaster2Model = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  master_no: '',
+  house_no: '',
+  job_docno: '',
+  list_tp_code: '',
+  ord_po: '',
+
+  list_opr_type: '',
+  ord_status: '',
+  
+  is_both: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
   page_rowcount: 0
 }

@@ -174,3 +174,65 @@ export class LinerBkm {
   HblBkmPartyList: HblBkmParty[] = [];
 }
 
+export interface iLinerBkmModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: LinerBkm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  list_opr_type: string;
+  list_cust_id: string;
+  list_cust_name: string;
+  list_cust_code: string;
+  container_no: string;
+  carrier_id: string;
+  carrier_name: string;
+  master_no: string;
+  house_no: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iLinerBkmModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  list_opr_type: '',
+  list_cust_id: '',
+  list_cust_name: '',
+  list_cust_code: '',
+  container_no: '',
+  carrier_id: '',
+  carrier_name: '',
+  master_no: '',
+  house_no: '',
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}

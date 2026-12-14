@@ -9,15 +9,14 @@ import { JobOrder_VM } from '../models/joborder';
 @Injectable()
 export class OrderListService {
 
-  constructor(
-    private http2: HttpClient,
-    private gs: GlobalService) {
-  }
-
   private screen_id = '';
   private screen_type = '';
   public state: iJobordermModel = { ...initialState };
 
+  constructor(
+    private http2: HttpClient,
+    private gs: GlobalService) {
+  }
 
   public init(_screen_id: string, _screen_type: string) {
     this.screen_id = _screen_id;

@@ -66,7 +66,6 @@ export class TravelExpenseComponent {
         this.ms.init(this.menuid);
         if (this.ms.state.mode == "ADD")
             this.ActionHandler('LIST', '');
-            ///this.ActionHandler('ADD', '');
         else if (this.ms.state.mode == "EDIT")
             this.ActionHandler('EDIT', this.ms.state.pkid)
     }
