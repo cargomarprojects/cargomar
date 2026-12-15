@@ -27,19 +27,19 @@ export class CostingComponent {
   menu_record: any;
 
   modal: any;
-  selectedRowIndex: number = -1;
+  /// selectedRowIndex: number = -1;
   // selectedRowIndex = 0;
   folder_id: string;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
   print_format: string = "SUMMARY";
 
-  searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// searchstring = '';
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   printfcbank: boolean = false;
 
@@ -63,12 +63,12 @@ export class CostingComponent {
   sub: any;
   urlid: string;
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
   refno = '';
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
   tot_acc_amt: number = 0;
 
 
@@ -76,7 +76,7 @@ export class CostingComponent {
   AGENTADDRECORD: SearchTable = new SearchTable();
   CURRECORD: SearchTable = new SearchTable();
   // Array For Displaying List
-  RecordList: Costingm[] = [];
+  /// RecordList: Costingm[] = [];
   RecordDetList: Costingd[] = [];
   // Single Record for add/edit/view details
   Record: Costingm = new Costingm;
@@ -84,13 +84,13 @@ export class CostingComponent {
 
   constructor(
     private modalService: NgbModal,
-    private mainService: CostingService,
+    public ms: CostingService,
     private route: ActivatedRoute,
     public gs: GlobalService
   ) {
-    this.page_count = 0;
-    this.page_rows = 30;
-    this.page_current = 0;
+    // this.page_count = 0;
+    // this.page_rows = 30;
+    // this.page_current = 0;
 
     // URL Query Parameter 
     this.sub = this.route.queryParams.subscribe(params => {
@@ -109,13 +109,24 @@ export class CostingComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid)
   }
 
   InitComponent() {
     this.AttachList = new Array<any>();
     this.bPrint = false;
     this.bAdmin = false;
-    this.currentTab = 'LIST';
+    /// this.currentTab = 'LIST';
     this.menu_record = this.gs.getMenu(this.menuid);
     if (this.menu_record) {
       this.title = this.menu_record.menu_name;
@@ -125,7 +136,7 @@ export class CostingComponent {
     }
     this.InitColumns();
     this.InitLov();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   InitColumns() {
@@ -134,6 +145,26 @@ export class CostingComponent {
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
+  }
+
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+      row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+      });
+    }
   }
 
   InitLov(action: string = '') {
@@ -206,26 +237,28 @@ export class CostingComponent {
     }
   }
   //function for handling LIST/NEW/EDIT Buttons
-  ActionHandler(action: string, id: string, _selectedRowIndex: number = -1) {
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
+  // ActionHandler(action: string, id: string, _selectedRowIndex: number = -1) {
+  ActionHandler(action: string, id: string) {
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.selectedRowIndex = _selectedRowIndex;
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      /// this.selectedRowIndex = _selectedRowIndex;
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
     }
   }
@@ -238,9 +271,9 @@ export class CostingComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -250,43 +283,47 @@ export class CostingComponent {
   List(_type: string) {
 
     this.loading = true;
-    this.selectedRowIndex = -1;
+    /// this.selectedRowIndex = -1;
 
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       sortby: '',
-      from_date: this.gs.globalData.cost_sea_fromdate,
-      to_date: this.gs.globalData.cost_sea_todate,
+      /// from_date: this.gs.globalData.cost_sea_fromdate,
+      /// to_date: this.gs.globalData.cost_sea_todate,
+      from_date: this.ms.state.from_date,
+      to_date: this.ms.state.to_date,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount,
       report_folder: this.gs.globalVariables.report_folder
     };
 
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
-          this.page_count = response.page_count;
-          this.page_current = response.page_current;
-          this.page_rowcount = response.page_rowcount;
+          this.ms.state.RecordList = response.list;
+          this.ms.state.page_count = response.page_count;
+          this.ms.state.page_current = response.page_current;
+          this.ms.state.page_rowcount = response.page_rowcount;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -296,13 +333,13 @@ export class CostingComponent {
     this.loading = true;
 
     let SearchData = {
-      pkid: this.pkid,
+      pkid: this.ms.state.pkid,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
     };
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
-    this.mainService.Process(SearchData)
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.Process(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.Record.cost_buy_pp = response.buy_pp;
@@ -319,8 +356,8 @@ export class CostingComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -336,9 +373,9 @@ export class CostingComponent {
 
     this.print_format = "SUMMARY";
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.Record = new Costingm();
-    this.Record.cost_pkid = this.pkid;
+    this.Record.cost_pkid = this.ms.state.pkid;
     this.Record.cost_refno = "";
     this.Record.cost_folderno = "";
     this.Record.cost_mblid = "";
@@ -385,7 +422,7 @@ export class CostingComponent {
     this.Record.cost_type = 'SEA';
     this.Record.cost_source = 'SEA EXPORT COSTING';
     this.Record.cost_book_cntr = '';
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.Record.cost_jv_posted = false;
     this.Record.cost_print_bank = false;
     //this.InitDetList();
@@ -424,17 +461,17 @@ export class CostingComponent {
     let SearchData = {
       pkid: Id,
     };
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -467,11 +504,11 @@ export class CostingComponent {
     if (this.Record.cost_edit_code.indexOf("{D}") >= 0)
       this.lock_date = false;
 
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     if (this.Record.cost_jv_posted) {
-      this.ErrorMessage = "Cannot Edit, Already Posted/Allocated";
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = "Cannot Edit, Already Posted/Allocated";
+      alert(this.ms.state.ErrorMessage);
     }
 
   }
@@ -485,35 +522,35 @@ export class CostingComponent {
     this.FindTotal();
 
     this.loading = true;
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.Record.rec_category = this.type;
     this.Record._globalvariables = this.gs.globalVariables;
     //this.Record.DetailList = this.RecordDetList;
-    this.mainService.Save(this.Record)
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        if (this.mode == 'ADD') {
+        if (this.ms.state.mode == 'ADD') {
           this.Record.cost_refno = response.docno;
         }
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
         //  alert(this.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   allvalid() {
     let sError: string = "";
     let bret: boolean = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (this.Record.cost_jv_posted) {
       bret = false;
@@ -530,7 +567,7 @@ export class CostingComponent {
       sError += "| Date Cannot Be Blank";
     }
 
-    if (this.mode == "EDIT") {
+    if (this.ms.state.mode == "EDIT") {
 
       if (this.Record.cost_currency_code == '' || this.Record.cost_currency_id == '') {
         bret = false;
@@ -557,19 +594,20 @@ export class CostingComponent {
     }
 
     if (bret === false) {
-      this.ErrorMessage = sError;
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = sError;
+      alert(this.ms.state.ErrorMessage);
     }
     return bret;
   }
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
-    var REC = this.RecordList.find(rec => rec.cost_pkid == this.Record.cost_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.cost_pkid == this.Record.cost_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
       REC.cost_folderno = this.Record.cost_folderno;
@@ -675,8 +713,8 @@ export class CostingComponent {
     }
   }
   SearchRecord(controlname: string, controlid: string = "") {
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
     this.Record.cost_mblid = '';
     this.Record.cost_mblno = '';
     this.Record.cost_agent_id = '';
@@ -714,8 +752,8 @@ export class CostingComponent {
     this.gs.SearchRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = '';
-        this.ErrorMessage = '';
+        this.ms.state.InfoMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (controlname == 'cost_folderno') {
           if (response.costing.length > 0) {
             this.Record.cost_mblid = response.costing[0].cost_mblid;
@@ -749,28 +787,30 @@ export class CostingComponent {
           }
           else {
             this.Record.cost_folderno = '';
-            this.ErrorMessage = 'Invalid Folder';
-            alert(this.ErrorMessage);
+            this.ms.state.ErrorMessage = 'Invalid Folder';
+            alert(this.ms.state.ErrorMessage);
           }
         }
 
         if (controlname == 'releasecosting') {
-          var REC = this.RecordList.find(rec => rec.cost_pkid == controlid)
+          var REC = this.ms.state.RecordList.find(rec => rec.cost_pkid == controlid)
           if (REC != null) {
             REC.cost_jv_posted = false;
           }
-          this.InfoMessage = "Successfully Released";
-          alert(this.InfoMessage);
+          this.ms.state.InfoMessage = "Successfully Released";
+          alert(this.ms.state.InfoMessage);
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
   Close() {
+    if(this.ms.state.currentTab != 'LIST')
+      this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 
@@ -862,7 +902,7 @@ export class CostingComponent {
     this.loading = true;
     let SearchData = {
       type: _type,
-      pkid: this.pkid,
+      pkid: this.ms.state.pkid,
       report_folder: '',
       folderid: '',
       branch_code: '',
@@ -874,7 +914,7 @@ export class CostingComponent {
       format: this.print_format
     };
     SearchData.type = _type;
-    SearchData.pkid = this.pkid;
+    SearchData.pkid = this.ms.state.pkid;
     SearchData.report_folder = this.gs.globalVariables.report_folder;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
     SearchData.folderid = this.folder_id;
@@ -882,17 +922,17 @@ export class CostingComponent {
     SearchData.printfcbank = this.printfcbank == true ? 'Y' : 'N';
     SearchData.format = this.print_format;
 
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
-    this.mainService.PrintNote(SearchData)
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.PrintNote(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -918,9 +958,9 @@ export class CostingComponent {
   }
 
   ShowCostSent(costsent: any, id: string, _refno: string) {
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
-    this.pkid = id;
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.pkid = id;
     this.refno = _refno;
     this.open(costsent);
   }
@@ -934,7 +974,7 @@ export class CostingComponent {
     //    REC.cost_checked_on = params.sdate;
     //}
 
-    for (let rec of this.RecordList.filter(rec => rec.cost_pkid == params.sid)) {
+    for (let rec of this.ms.state.RecordList.filter(rec => rec.cost_pkid == params.sid)) {
       if (params.saction == "SENT-ON")
         rec.cost_sent_on = params.sdate;
       if (params.saction == "CHECKED-ON")
@@ -960,19 +1000,19 @@ export class CostingComponent {
       user_code: this.gs.globalVariables.user_code,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.DeleteRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.DeleteRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Deleted Successfully";
-        this.RecordList.splice(this.RecordList.findIndex(rec => rec.cost_pkid == Id), 1);
-        alert(this.InfoMessage);
+        this.ms.state.InfoMessage = "Deleted Successfully";
+        this.ms.state.RecordList.splice(this.ms.state.RecordList.findIndex(rec => rec.cost_pkid == Id), 1);
+        alert(this.ms.state.InfoMessage);
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -985,35 +1025,35 @@ export class CostingComponent {
   }
 
   GenerateXml(ftpsent: any) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    if (this.pkid.trim().length <= 0) {
-      this.ErrorMessage = "\n\r | Invalid ID";
-      alert(this.ErrorMessage);
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    if (this.ms.state.pkid.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "\n\r | Invalid ID";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
     this.loading = true;
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     let SearchData = {
       report_folder: this.gs.globalVariables.report_folder,
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       agent_code: this.Record.cost_jv_agent_code,
       agent_name: this.Record.cost_jv_agent_name,
-      cost_pkid: this.pkid,
+      cost_pkid: this.ms.state.pkid,
       format: this.print_format
     };
 
     SearchData.report_folder = this.gs.globalVariables.report_folder;
     SearchData.company_code = this.gs.globalVariables.comp_code;
     SearchData.branch_code = this.gs.globalVariables.branch_code;
-    SearchData.cost_pkid = this.pkid;
+    SearchData.cost_pkid = this.ms.state.pkid;
     SearchData.agent_code = this.Record.cost_jv_agent_code;
     SearchData.agent_name = this.Record.cost_jv_agent_name;
     SearchData.format = this.print_format;
 
-    this.mainService.GenerateXmlCostingInvoice(SearchData)
+    this.ms.GenerateXmlCostingInvoice(SearchData)
       .subscribe(response => {
         this.loading = false;
         //this.InfoMessage = response.savemsg;
@@ -1036,8 +1076,8 @@ export class CostingComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -1051,11 +1091,11 @@ export class CostingComponent {
 
 
   PrintInvoice(reportformat: string, _type: string = 'PDF', _invid: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (_invid.trim().length <= 0) {
-      this.ErrorMessage = "Invalid Invoice ID";
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = "Invalid Invoice ID";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
@@ -1099,8 +1139,8 @@ export class CostingComponent {
     SearchData.folderid = this.folder_id;
     SearchData.report_caption = "INVOICE";
     SearchData.menuadmin = this.bAdmin == true ? "Y" : "N";
-    this.ErrorMessage = '';
-    this.mainService.GenerateInvoice(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.GenerateInvoice(SearchData)
       .subscribe(response => {
         this.loading = false;
         // if (_type == 'MAIL') {
@@ -1112,8 +1152,8 @@ export class CostingComponent {
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
