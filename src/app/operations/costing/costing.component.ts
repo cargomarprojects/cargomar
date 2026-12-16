@@ -119,7 +119,7 @@ export class CostingComponent {
     if (this.ms.state.mode == "ADD")
       this.ActionHandler('LIST', '');
     else if (this.ms.state.mode == "EDIT")
-      this.ActionHandler('EDIT', this.ms.state.pkid)
+      this.ActionHandler('EDIT', this.ms.state.pkid);
   }
 
   InitComponent() {
