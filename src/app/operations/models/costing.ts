@@ -230,6 +230,7 @@ export class Costingd {
 
 
 }
+
 export interface iCostingmModel {
   // filter Values
   Initialized: boolean;
@@ -256,6 +257,150 @@ export interface iCostingmModel {
 };
 
 export const initialState: iCostingmModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  searchstring: '',
+
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
+
+export interface iDrcrModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Costingm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  searchstring: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateDrcr: iDrcrModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  searchstring: '',
+
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
+
+export interface iAgentInvoiceModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Costingm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  searchstring: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateAgentInvoice: iAgentInvoiceModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+  InfoMessage: '',
+
+  from_date: '',
+  to_date: '',
+  searchstring: '',
+
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 30,
+  page_rowcount: 0
+}
+
+export interface iAirCostingModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Costingm[];
+
+  ErrorMessage: string;
+  InfoMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  searchstring: string;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialStateAirCosting: iAirCostingModel = {
   Initialized: false,
   selectedRowIndex: 0,
   mode: '',

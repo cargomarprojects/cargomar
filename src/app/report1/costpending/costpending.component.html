@@ -7,7 +7,7 @@
 </div>
 
 
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
   <div class="page-list">
     <div class="page-search">
       <div class="row">
@@ -15,13 +15,13 @@
           <div class="form-group row">
             <label class="col-4 col-form-label col-form-label-sm">From Date</label>
             <div class="col-8">
-              <app-date [inputdate]="from_date" (ValueChanged)="from_date=$event"></app-date>
+              <app-date [inputdate]="ms.state.from_date" (ValueChanged)="ms.state.from_date=$event"></app-date>
             </div>
           </div>
           <div class="form-group row">
             <label class="col-4 col-form-label col-form-label-sm">To Date</label>
             <div class="col-8">
-              <app-date [inputdate]="to_date" (ValueChanged)="to_date=$event"></app-date>
+              <app-date [inputdate]="ms.state.to_date" (ValueChanged)="ms.state.to_date=$event"></app-date>
             </div>
           </div>
         </div>
@@ -33,7 +33,7 @@
                 <option [value]="'CREATED'">CREATED</option>
                 <option [value]="'MBL'">MBL</option>
               </select>-->
-              <select class="form-control form-control-sm" [(ngModel)]="sort_colname" >
+              <select class="form-control form-control-sm" [(ngModel)]="ms.state.sort_colname" >
                 <option *ngFor="let rec of SortList" [value]="rec.colname">{{rec.colheadername}}</option>
               </select>
             </div>
@@ -41,7 +41,7 @@
           <div class="form-group row">
             <label class="col-4 col-form-label  col-form-label-sm">Category</label>
             <div class="col-8">
-              <select class="form-control form-control-sm" [(ngModel)]="category">
+              <select class="form-control form-control-sm" [(ngModel)]="ms.state.category">
                 <option [value]="'ALL'">ALL</option>
                 <option [value]="'MBL-SE'">SEA EXPORT</option>
                 <option [value]="'MBL-AE'">AIR EXPORT</option>
@@ -55,12 +55,15 @@
           <div class="form-group row">
             <label class="col-sm-2 col-form-label col-form-label-sm">Branch</label>
             <div class="col-sm-4">
-              <app-autocomplete [disabled]="!bCompany" #BrLov [inputdata]="BRRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete>
+              <!-- <app-autocomplete [disabled]="!bCompany" #BrLov [inputdata]="BRRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+              <app-autocomplete3 [disabled]="!bCompany" [controlname]="'BRANCH'" [tabletype]="'BRANCH'" [displaycolumn]="'CODE'" 
+                [displaydata]="ms.state.branch_code" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
             </div>
             <div class="col-sm-6">
-              <input *ngIf="bCompany" type="checkbox" [(ngModel)]="all" (change)="OnChange('all')">
+              <input *ngIf="bCompany" type="checkbox" [(ngModel)]="ms.state.all" (change)="OnChange('all')">
               <span *ngIf="bCompany"> All&nbsp;</span>
-              <input type="checkbox" [(ngModel)]="bpending" (change)="OnChange('bpending')">
+              <input type="checkbox" [(ngModel)]="ms.state.bpending" (change)="OnChange('bpending')">
               <span>Pending Only</span>
             </div>
           </div>
@@ -88,11 +91,11 @@
           <th>FOLDER-NO</th>
           <th>SENT-ON</th>
           <th>MBL-NO</th>
-          <th *ngIf="category=='MBL-SE'||category=='MBL-AE'">SHIPPER</th>
-          <th *ngIf="category=='MBL-SE'||category=='MBL-AE'">CONSIGNEE</th>
+          <th *ngIf="ms.state.category=='MBL-SE'||ms.state.category=='MBL-AE'">SHIPPER</th>
+          <th *ngIf="ms.state.category=='MBL-SE'||ms.state.category=='MBL-AE'">CONSIGNEE</th>
           <th>CONTAINERS</th>
-          <th *ngIf="category=='MBL-SE'">VESSEL</th>
-          <th *ngIf="category=='MBL-SE'">VOYAGE</th>
+          <th *ngIf="ms.state.category=='MBL-SE'">VESSEL</th>
+          <th *ngIf="ms.state.category=='MBL-SE'">VOYAGE</th>
           <th>SOB-DATE</th>
           <th>SOB-CONF</th>
           <th>COST-REFNO</th>
@@ -104,7 +107,7 @@
         </tr>
       </thead>
       <tbody class="page-body-tbody">
-        <tr  *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex=i" >
+        <tr  *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex=i" >
           <td *ngIf="bCompany">{{rec.rec_branch_code}}</td>
           <td>{{rec.rec_created_date}}</td>
           <td>{{rec.mbl_agent_name}}</td>
@@ -112,11 +115,11 @@
           <td>{{rec.mbl_folder_no}}</td>
           <td>{{rec.mbl_folder_sent_date}}</td>
           <td>{{rec.mbl_bl_no}}</td>
-          <td *ngIf="category=='MBL-SE'||category=='MBL-AE'">{{rec.exporter_name}}</td>
-          <td *ngIf="category=='MBL-SE'||category=='MBL-AE'">{{rec.importer_name}}</td>
+          <td *ngIf="ms.state.category=='MBL-SE'||ms.state.category=='MBL-AE'">{{rec.exporter_name}}</td>
+          <td *ngIf="ms.state.category=='MBL-SE'||ms.state.category=='MBL-AE'">{{rec.importer_name}}</td>
           <td style="word-break: break-all;" >{{rec.mbl_book_cntr}}</td>
-          <td *ngIf="category=='MBL-SE'">{{rec.mbl_vessel_name}}</td>
-          <td *ngIf="category=='MBL-SE'">{{rec.mbl_voyage_no}}</td>
+          <td *ngIf="ms.state.category=='MBL-SE'">{{rec.mbl_vessel_name}}</td>
+          <td *ngIf="ms.state.category=='MBL-SE'">{{rec.mbl_voyage_no}}</td>
           <td>{{rec.mbl_sob_date}}</td>
           <td>{{rec.mbl_pol_etd_confirm}}</td>
           <td>{{rec.cost_refno}}</td>
@@ -139,9 +142,9 @@
 
 <App-Wait [visible]="loading" [msg]="'Please Wait'"></App-Wait>
 
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+  {{ms.state.ErrorMessage}}
 </div>
-<div *ngIf="InfoMessage" class="alert alert-success">
-  {{InfoMessage}}
+<div *ngIf="ms.state.InfoMessage" class="alert alert-success">
+  {{ms.state.InfoMessage}}
 </div>

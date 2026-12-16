@@ -1,16 +1,17 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
-import { Location } from '@angular/common';
+import { Component, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { CostPending } from '../models/costpending';
-import { RepService } from '../services/report.service';
+import { CostPendingService } from '../services/costpending.service';
+/// import { RepService } from '../services/report.service';
 //EDIT-AJITH-20-10-2021
 
 @Component({
   selector: 'app-costpending',
   templateUrl: './costpending.component.html',
-  providers: [RepService]
+  /// providers: [RepService]
+  providers: [CostPendingService]
 })
 
 export class CostPendingComponent {
@@ -22,28 +23,28 @@ export class CostPendingComponent {
   menu_record: any;
   sub: any;
   urlid: string;
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
 
-  ErrorMessage = "";
-  InfoMessage = "";
-  mode = '';
-  pkid = '';
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
+  /// mode = '';
+  /// pkid = '';
 
-  branch_code: string = '';
-  sort_colname: string = 'mbl.rec_created_date';
+  /// branch_code: string = '';
+  /// sort_colname: string = 'mbl.rec_created_date';
   type_date: string = '';
-  from_date: string = '';
-  to_date: string = '';
-  category: string = 'MBL-SE';
+  /// from_date: string = '';
+  /// to_date: string = '';
+  /// category: string = 'MBL-SE';
 
   bCompany = false;
   bAdmin = false;
   showamount = false;
   disableSave = true;
   loading = false;
-  all: boolean = false;
-  bpending: boolean = true;
-  currentTab = 'LIST';
+  /// all: boolean = false;
+  /// bpending: boolean = true;
+  /// currentTab = 'LIST';
   searchstring = '';
 
   SearchData = {
@@ -68,14 +69,15 @@ export class CostPendingComponent {
 
   SortList: any[] = [];
   // Array For Displaying List
-  RecordList: CostPending[] = [];
+  /// RecordList: CostPending[] = [];
   // Single Record for add/edit/view details
   Record: CostPending = new CostPending;
 
   BRRECORD: SearchTable = new SearchTable();
 
   constructor(
-    private mainService: RepService,
+    /// private mainService: RepService,
+    public ms: CostPendingService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
@@ -96,6 +98,12 @@ export class CostPendingComponent {
   ngOnInit() {
     if (!this.InitCompleted) {
       this.InitComponent();
+    }
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.ms.state.all = this.bCompany;
+      this.ms.state.Initialized = true;
     }
   }
 
@@ -120,15 +128,15 @@ export class CostPendingComponent {
   }
 
   Init() {
-    this.branch_code = this.gs.globalVariables.branch_code;
-    this.category = "MBL-SE";
-    this.sort_colname = "mbl.rec_created_date";
-    this.from_date = this.gs.defaultValues.monthbegindate;
-    this.to_date = this.gs.defaultValues.today;
-    this.all = this.bCompany;
-    if (this.gs.globalVariables.branch_code == 'COKAF' || this.gs.globalVariables.branch_code == 'DELAF' || this.gs.globalVariables.branch_code == 'BLRAF'
-      || this.gs.globalVariables.branch_code == 'CHNAF' || this.gs.globalVariables.branch_code == 'MBYAF')
-      this.category = "MBL-AE";
+    /// this.branch_code = this.gs.globalVariables.branch_code;
+    /// this.category = "MBL-SE";
+    /// this.sort_colname = "mbl.rec_created_date";
+    /// this.from_date = this.gs.defaultValues.monthbegindate;
+    /// this.to_date = this.gs.defaultValues.today;
+    /// this.all = this.bCompany;
+    /// if (this.gs.globalVariables.branch_code == 'COKAF' || this.gs.globalVariables.branch_code == 'DELAF' || this.gs.globalVariables.branch_code == 'BLRAF'
+    ///   || this.gs.globalVariables.branch_code == 'CHNAF' || this.gs.globalVariables.branch_code == 'MBYAF')
+    ///   this.category = "MBL-AE";
   }
 
   // Destroy Will be called when this component is closed
@@ -136,19 +144,38 @@ export class CostPendingComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+      row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+      });
+    }
+  }
 
   initLov(caption: string = '') {
-    this.BRRECORD = new SearchTable();
-    this.BRRECORD.controlname = "BRANCH";
-    this.BRRECORD.displaycolumn = "CODE";
-    this.BRRECORD.type = "BRANCH";
-    this.BRRECORD.id = "";
-    this.BRRECORD.code = this.gs.globalVariables.branch_code;
+    /// this.BRRECORD = new SearchTable();
+    /// this.BRRECORD.controlname = "BRANCH";
+    /// this.BRRECORD.displaycolumn = "CODE";
+    /// this.BRRECORD.type = "BRANCH";
+    /// this.BRRECORD.id = "";
+    /// this.BRRECORD.code = this.gs.globalVariables.branch_code;
   }
 
   LovSelected(_Record: SearchTable) {
     if (_Record.controlname == "BRANCH") {
-      this.branch_code = _Record.code;
+      this.ms.state.branch_code = _Record.code;
     }
 
   }
@@ -166,12 +193,13 @@ export class CostPendingComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = "";
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = "";
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
   }
 
@@ -182,9 +210,9 @@ export class CostPendingComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -192,8 +220,8 @@ export class CostPendingComponent {
 
   // Query List Data
   List(_type: string) {
-    this.InfoMessage = '';
-    this.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
     //if (this.from_date.trim().length <= 0) {
     //  this.ErrorMessage = "From Date Cannot Be Blank";
     //  return;
@@ -203,9 +231,9 @@ export class CostPendingComponent {
     //  return;
     //}
 
-    if (this.branch_code.trim().length <= 0) {
-      this.ErrorMessage = "Branch Code Cannot Be Blank";
-      alert(this.ErrorMessage);
+    if (this.ms.state.branch_code.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "Branch Code Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
     // if (_type == "SCREEN" && this.all == true) {
@@ -219,26 +247,28 @@ export class CostPendingComponent {
     }
 
     this.loading = true;
-    this.pkid = this.gs.getGuid();
-    this.SearchData.pkid = this.pkid;
+    this.ms.state.pkid = this.gs.getGuid();
+    this.SearchData.pkid = this.ms.state.pkid;
     this.SearchData.report_folder = this.gs.globalVariables.report_folder;
     this.SearchData.company_code = this.gs.globalVariables.comp_code;
-    this.SearchData.branch_code = this.branch_code;
+    this.SearchData.branch_code = this.ms.state.branch_code;
     this.SearchData.year_code = this.gs.globalVariables.year_code;
     this.SearchData.searchstring = this.searchstring.toUpperCase();
     this.SearchData.type = _type;
     this.SearchData.type_date = this.type_date;
-    this.SearchData.from_date = this.from_date;
-    this.SearchData.to_date = this.to_date;
-    this.SearchData.category = this.category;
-    this.SearchData.sort_colname = this.sort_colname;
-    this.SearchData.all = this.all;
-    this.SearchData.bpending = this.bpending;
+    this.SearchData.from_date = this.ms.state.from_date;
+    this.SearchData.to_date = this.ms.state.to_date;
+    this.SearchData.category = this.ms.state.category;
+    this.SearchData.sort_colname = this.ms.state.sort_colname;
+    this.SearchData.all = this.ms.state.all;
+    this.SearchData.bpending = this.ms.state.bpending;
     this.SearchData.user_code = this.gs.globalVariables.user_code;
     this.SearchData.admin = this.showamount;
 
-    this.ErrorMessage = '';
-    this.mainService.PendingList(this.SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.PendingList(this.SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
@@ -249,13 +279,14 @@ export class CostPendingComponent {
           }
         }
         else {
-          this.RecordList = response.list;
+          this.ms.state.RecordList = response.list;
         }
       },
         error => {
           this.loading = false;
-          this.RecordList = null;
-          this.ErrorMessage = this.gs.getError(error);
+          // this.RecordList = null;
+          this.ms.state.RecordList = [];
+          this.ms.state.ErrorMessage = this.gs.getError(error);
         });
   }
 
@@ -267,7 +298,8 @@ export class CostPendingComponent {
   }
 
   OnChange(field: string) {
-    this.RecordList = null;
+    // this.RecordList = null;
+    this.ms.state.RecordList = [];
   }
 
   UpdateNoCosting(event: any) {
@@ -289,7 +321,7 @@ export class CostPendingComponent {
   //}
 
   SearchRecord(controlname: string, controlid: string, controlyn: string) {
-    this.InfoMessage = '';
+    this.ms.state.InfoMessage = '';
 
     if (controlid.trim().length <= 0)
       return;
@@ -309,23 +341,23 @@ export class CostPendingComponent {
     this.gs.SearchRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = '';
+        this.ms.state.InfoMessage = '';
         if (response.nocosting.length > 0) {
 
           //var REC = this.RecordList.find(rec => rec.mbl_pkid == controlid)
           //if (REC != null) {
           //  REC.mbl_nocosting = response.nocosting;
           //}
-          for (let rec of this.RecordList.filter(rec => rec.mbl_pkid == controlid)) {
+          for (let rec of this.ms.state.RecordList.filter(rec => rec.mbl_pkid == controlid)) {
             rec.mbl_nocosting = response.nocosting;
             rec.cost_date = response.nocostingdate;
           }
-          this.InfoMessage = "Save Complete";
+          this.ms.state.InfoMessage = "Save Complete";
         }
       },
         error => {
           this.loading = false;
-          this.InfoMessage = this.gs.getError(error);
+          this.ms.state.InfoMessage = this.gs.getError(error);
         });
   }
 }
