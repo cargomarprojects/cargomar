@@ -79,22 +79,28 @@
       <div class="col-sm-4">
         <div class="form-group row">
           <label class="col-2 col-form-label col-form-label-sm" (click)="focus()">Type</label>
-          <div class="col-6">
+          <div class="col-4">
             <input disabled type="text" class="form-control form-control-sm" [(ngModel)]="Record.blf_type"
               (blur)="OnBlur('blf_type')" required maxlength="8" />
           </div>
+          <label class="col-2 col-form-label col-form-label-sm">Format</label>
           <div class="col-4">
-            <button [disabled]="loading" (click)="Save()" class="btn btn-success btn-sm">Save</button>
+            <select class="form-control form-control-sm" [(ngModel)]="Record.blf_format">
+              <option [value]="'S'">STATIONERY</option>
+              <option [value]="'T'">TEMPLATE</option>
+            </select>
           </div>
         </div>
 
         <div class="form-group row">
           <label class="col-2 col-form-label  col-form-label-sm">Name</label>
-          <div class="col-6">
-            <input [disabled]="this.gs.globalVariables.user_code != 'ADMIN'" type="text" class="form-control form-control-sm" [(ngModel)]="Record.blf_name"
-              (blur)="OnBlur('blf_name')" required maxlength="250" />
-          </div>
           <div class="col-4">
+            <input [disabled]="this.gs.globalVariables.user_code != 'ADMIN'" type="text"
+              class="form-control form-control-sm" [(ngModel)]="Record.blf_name" (blur)="OnBlur('blf_name')" required
+              maxlength="250" />
+          </div>
+          <div class="col-6">
+            <button [disabled]="loading" (click)="Save()" class="btn btn-success btn-sm mr-1">Save</button>
             <button [disabled]="loading" (click)="InitCanvas()" class="btn btn-info btn-sm">Show Lines</button>
           </div>
         </div>
@@ -216,7 +222,8 @@
                         (blur)="OnBlur('blf_col_width', rec)" />
                     </td>
                     <td>
-                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_font" (blur)="OnBlur('blf_col_font', rec)">
+                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_font"
+                        (blur)="OnBlur('blf_col_font', rec)">
                         <option [value]="'Arial'">Arial</option>
                         <option [value]="'Calibri'">Calibri</option>
                         <option [value]="'Times New Roman'">Times New Roman</option>
@@ -228,7 +235,8 @@
                         (blur)="OnBlur('blf_col_font_size', rec)" />
                     </td>
                     <td>
-                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_style_font" (blur)="OnBlur('blf_col_style_font', rec)">
+                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_style_font"
+                        (blur)="OnBlur('blf_col_style_font', rec)">
                         <option [value]="'N'">Normal</option>
                         <option [value]="'B'">Bold</option>
                         <option [value]="'I'">Italic</option>
@@ -236,14 +244,16 @@
                       </select>
                     </td>
                     <td>
-                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_style_align" (blur)="OnBlur('blf_col_style_align', rec)">
+                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_style_align"
+                        (blur)="OnBlur('blf_col_style_align', rec)">
                         <option [value]="'L'">Left</option>
                         <option [value]="'C'">Center</option>
                         <option [value]="'R'">Right</option>
                       </select>
                     </td>
                     <td>
-                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_enabled" (blur)="OnBlur('blf_col_enabled', rec)">
+                      <select class="form-control form-control-sm" [(ngModel)]="rec.blf_col_enabled"
+                        (blur)="OnBlur('blf_col_enabled', rec)">
                         <option [value]="'Y'">YES</option>
                         <option [value]="'N'">NO</option>
                       </select>

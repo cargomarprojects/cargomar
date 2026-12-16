@@ -261,6 +261,7 @@ export class BlFormaterComponent {
     this.Record.blf_pkid = this.pkid;
     this.Record.blf_type = '';
     this.Record.blf_name = '';
+    this.Record.blf_format = 'S';
 
     this.Record.rec_mode = this.mode;
 
