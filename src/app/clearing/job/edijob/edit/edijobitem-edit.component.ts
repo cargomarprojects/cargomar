@@ -131,7 +131,7 @@ export class EdijobItemEditComponent {
             .subscribe(response => {
                 this.loading = false;
                 this.FindMissingData();
-                alert("Record Updated");
+                alert("Record Updated ( ITM# "+_rec.itm_slno +" )");
             },
                 error => {
                     this.loading = false;
@@ -139,34 +139,7 @@ export class EdijobItemEditComponent {
                     alert(this.ErrorMessage);
                 });
     }
-
-
-    lUpdateALLRecord(_feildName: string) {
-
-        let _rec: EdiJobItem = new EdiJobItem;
-        for (let rec of this.RecordList) {
-            _rec = rec;
-            break;
-        }
-
-        _rec.itm_feild_name = _feildName;
-        this.loading = true;
-        this.ErrorMessage = '';
-        this.InfoMessage = '';
-        _rec._globalvariables = this.gs.globalVariables;
-        this.mainService.UpdateItemRecord(_rec)
-            .subscribe(response => {
-                this.loading = false;
-                this.FindMissingData();
-                alert("Record Updated");
-            },
-                error => {
-                    this.loading = false;
-                    this.ErrorMessage = this.gs.getError(error);
-                    alert(this.ErrorMessage);
-                });
-    }
-
+ 
     UpdateALLRecord(_feildName: any) {
         this.loading = true;
         let fieldName: keyof EdiJobItem = _feildName;
