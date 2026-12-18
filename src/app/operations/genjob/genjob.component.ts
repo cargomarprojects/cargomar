@@ -365,6 +365,8 @@ export class GenJobComponent {
 
   NewRecord() {
 
+    this.ms.state.old_shipper_id = '';
+    this.ms.state.old_billto_id = '';
     this.ms.state.pkid = this.gs.getGuid();
     this.Record = new GenJobm();
     this.Record.gj_pkid = this.ms.state.pkid;
@@ -481,13 +483,29 @@ export class GenJobComponent {
     this.TYPERECORD.code = this.Record.gj_type_code;
     this.TYPERECORD.name = this.Record.gj_type_name;
 
-
+    // old shipper id and bill to id
+    this.ms.state.old_shipper_id = this.Record.gj_shipper_id;
+    this.ms.state.old_billto_id = this.Record.hbl_billto_id;
 
     this.Record.rec_mode = this.ms.state.mode;
   }
 
-  // Save Data
+
   Save() {
+    try {
+      if (this.ms.state.old_shipper_id != this.Record.gj_shipper_id || this.ms.state.old_billto_id != this.Record.hbl_billto_id)
+        this.CheckCrLimit(true);
+      else
+        this.SaveFinal();
+    }
+    catch (error) {
+      this.ms.state.ErrorMessage = this.gs.getError(error);
+      alert(this.ms.state.ErrorMessage);
+    }
+  }
+
+  // Save Data
+  SaveFinal() {
     if (!this.allvalid())
       return;
     this.loading = true;
@@ -503,6 +521,10 @@ export class GenJobComponent {
         this.ms.state.InfoMessage = "Save Complete";
         this.ms.state.mode = 'EDIT';
         this.Record.rec_mode = this.ms.state.mode;
+
+        this.Record.gj_unlockid = '';
+        this.ms.state.old_shipper_id = this.Record.gj_shipper_id;
+        this.ms.state.old_billto_id = this.Record.hbl_billto_id;
         this.RefreshList();
         alert(this.ms.state.InfoMessage);
       },
@@ -805,7 +827,7 @@ export class GenJobComponent {
           if (response.unlockid != '') {
             this.Record.gj_unlockid = response.unlockid;
           }
-          // this.SaveFinal();
+          this.SaveFinal();
         }
       },
         error => {

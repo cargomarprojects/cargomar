@@ -102,6 +102,10 @@ export interface iGenJobmModel {
   InfoMessage: string;
   ErrorMessage: string;
 
+  //credit limit check
+  old_shipper_id: string;
+  old_billto_id: string;
+
   //Search Values
   searchstring: string;
 
@@ -120,7 +124,8 @@ export const initialState: iGenJobmModel = {
   list_format: '',
   currentTab: 'LIST',
   RecordList: [],
-
+  old_shipper_id: '',
+  old_billto_id: '',
   InfoMessage: '',
   ErrorMessage: '',
 
