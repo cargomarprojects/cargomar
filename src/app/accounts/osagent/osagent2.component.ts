@@ -1,14 +1,12 @@
 
 import { Component, Input, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-
 import { ActivatedRoute } from '@angular/router';
-import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { GlobalService } from '../../core/services/global.service';
-
 import { OsAgentReport } from '../models/osagent';
-
-import { AccReportService } from '../services/accreport.service';
+import { OsAgent2Service } from '../services/osagent2.service';
 import { SearchTable } from '../../shared/models/searchtable';
+/// import { AccReportService } from '../services/accreport.service';
 //CREATE-AJITH-25-09-2021
 //EDIT-AJITH-27-09-2021
 //EDIT-AJITH-28-09-2021
@@ -18,7 +16,7 @@ import { SearchTable } from '../../shared/models/searchtable';
 @Component({
   selector: 'app-osagent2',
   templateUrl: './osagent2.component.html',
-  providers: [AccReportService]
+  providers: [OsAgent2Service]
 })
 
 
@@ -35,7 +33,7 @@ export class OsAgent2Component {
 
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
   modal: any;
   searchstring = '';
 
@@ -48,10 +46,10 @@ export class OsAgent2Component {
   agent_code: string;
   agent_name: string;
   category: string;
-  category_type: string;
-  curr_id: string;
-  curr_code: string;
-  curr_amt_above: number = 4999;
+  /// category_type: string;
+  /// curr_id: string;
+  /// curr_code: string;
+  /// curr_amt_above: number = 4999;
 
   isoverdue: boolean = false;
   bCompany = false;
@@ -63,14 +61,14 @@ export class OsAgent2Component {
 
   ACCRECORD: SearchTable = new SearchTable();
 
-  BRRECORD: SearchTable = new SearchTable();
-  AGENTRECORD: SearchTable = new SearchTable();
-  CURRECORD: SearchTable = new SearchTable();
+  /// BRRECORD: SearchTable = new SearchTable();
+  /// AGENTRECORD: SearchTable = new SearchTable();
+  /// CURRECORD: SearchTable = new SearchTable();
 
-  ErrorMessage = "";
+  /// ErrorMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
   sSubject: string = '';
   sMsg: string = '';
@@ -99,18 +97,19 @@ export class OsAgent2Component {
     category_type: '',
     isoverdue: false,
     all: false,
-    curr_amt_above: this.curr_amt_above
+    curr_amt_above: 0,
+    /// curr_amt_above: this.ms.state.curr_amt_above
   };
 
 
   // Array For Displaying List
-  RecordList: OsAgentReport[] = [];
+  /// RecordList: OsAgentReport[] = [];
   // Single Record for add/edit/view details
   Record: OsAgentReport = new OsAgentReport;
 
   constructor(
     private modalService: NgbModal,
-    private mainService: AccReportService,
+    public ms: OsAgent2Service,
     private route: ActivatedRoute,
     public gs: GlobalService
   ) {
@@ -134,6 +133,13 @@ export class OsAgent2Component {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW', 'SUMMARY');
+      this.ms.state.Initialized = true;
+    }
   }
 
   InitComponent() {
@@ -155,22 +161,43 @@ export class OsAgent2Component {
     this.Init();
     this.LoadCombo();
     this.InitLov();
-    this.List('NEW', 'SUMMARY');
+    /// this.List('NEW', 'SUMMARY');
   }
   Init() {
 
     this.branch_code = this.gs.globalVariables.branch_code;
     this.branch_name = this.gs.globalVariables.branch_name;
     this.agent_id = '';
-    this.curr_id = '';
     this.category = "ALL";
-    this.category_type = "SUMMARY";
+    /// this.curr_id = '';
+    /// this.category_type = "SUMMARY";
 
   }
   // Destroy Will be called when this component is closed
   ngOnDestroy() {
     this.sub.unsubscribe();
   }
+
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+      row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+      });
+    }
+  }
+
 
   InitLov() {
 
@@ -184,29 +211,29 @@ export class OsAgent2Component {
     this.ACCRECORD.name = "";
 
 
-    this.BRRECORD = new SearchTable();
-    this.BRRECORD.controlname = "BRANCH";
-    this.BRRECORD.displaycolumn = "CODE";
-    this.BRRECORD.type = "BRANCH";
-    this.BRRECORD.id = "";
-    this.BRRECORD.code = this.gs.globalVariables.branch_code;
+    /// this.BRRECORD = new SearchTable();
+    /// this.BRRECORD.controlname = "BRANCH";
+    /// this.BRRECORD.displaycolumn = "CODE";
+    /// this.BRRECORD.type = "BRANCH";
+    /// this.BRRECORD.id = "";
+    /// this.BRRECORD.code = this.gs.globalVariables.branch_code;
 
-    this.AGENTRECORD = new SearchTable();
-    this.AGENTRECORD.controlname = "AGENT";
-    this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
-    this.AGENTRECORD.displaycolumn = "NAME";
-    this.AGENTRECORD.type = "CUSTOMER";
-    this.AGENTRECORD.id = "";
-    this.AGENTRECORD.code = "";
-    this.AGENTRECORD.name = "";
+    /// this.AGENTRECORD = new SearchTable();
+    /// this.AGENTRECORD.controlname = "AGENT";
+    /// this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
+    /// this.AGENTRECORD.displaycolumn = "NAME";
+    /// this.AGENTRECORD.type = "CUSTOMER";
+    /// this.AGENTRECORD.id = "";
+    /// this.AGENTRECORD.code = "";
+    /// this.AGENTRECORD.name = "";
 
-    this.CURRECORD = new SearchTable();
-    this.CURRECORD.controlname = "CURRENCY";
-    this.CURRECORD.displaycolumn = "CODE";
-    this.CURRECORD.type = "CURRENCY";
-    this.CURRECORD.id = "";
-    this.CURRECORD.code = "";
-    this.CURRECORD.name = "";
+    /// this.CURRECORD = new SearchTable();
+    /// this.CURRECORD.controlname = "CURRENCY";
+    /// this.CURRECORD.displaycolumn = "CODE";
+    /// this.CURRECORD.type = "CURRENCY";
+    /// this.CURRECORD.id = "";
+    /// this.CURRECORD.code = "";
+    /// this.CURRECORD.name = "";
 
   }
 
@@ -226,8 +253,8 @@ export class OsAgent2Component {
       this.agent_name = _Record.name;
     }
     if (_Record.controlname == "CURRENCY") {
-      this.curr_id = _Record.id;
-      this.curr_code = _Record.code;
+      this.ms.state.curr_id = _Record.id;
+      this.ms.state.curr_code = _Record.code;
 
     }
 
@@ -240,11 +267,11 @@ export class OsAgent2Component {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
     }
   }
 
@@ -256,9 +283,9 @@ export class OsAgent2Component {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -268,17 +295,17 @@ export class OsAgent2Component {
   List(_type: string, _category_type: string, mailsent: any = null) {
 
     if (this.to_date.trim().length <= 0) {
-      this.ErrorMessage = 'To Date Cannot Be Blank';
-      alert(this.ErrorMessage);
+      this.ms.state.ErrorMessage = 'To Date Cannot Be Blank';
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
-    this.category_type = _category_type;
+    this.ms.state.category_type = _category_type;
     this.loading = true;
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.SearchData.type = _type;
-    this.SearchData.pkid = this.pkid;
+    this.SearchData.pkid = this.ms.state.pkid;
     this.SearchData.report_folder = this.gs.globalVariables.report_folder;
     this.SearchData.company_code = this.gs.globalVariables.comp_code;
 
@@ -303,13 +330,16 @@ export class OsAgent2Component {
     this.SearchData.agent_id = this.agent_id;
     this.SearchData.agent_name = this.agent_name;
     this.SearchData.agent_code = this.agent_code;
-    this.SearchData.curr_id = this.curr_id;
-    this.SearchData.curr_code = this.curr_code;
+    this.SearchData.curr_id = this.ms.state.curr_id;
+    this.SearchData.curr_code = this.ms.state.curr_code;
     this.SearchData.category = this.category;
-    this.SearchData.category_type = this.category_type;
-    this.SearchData.curr_amt_above = this.curr_amt_above;
-    this.ErrorMessage = '';
-    this.mainService.OsAgent2(this.SearchData)
+    this.SearchData.category_type = this.ms.state.category_type;
+    this.SearchData.curr_amt_above = this.ms.state.curr_amt_above;
+
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.OsAgent2(this.SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
@@ -330,13 +360,13 @@ export class OsAgent2Component {
           this.open(mailsent);
         }
         else {
-          this.RecordList = response.list;
+          this.ms.state.RecordList = response.list;
         }
       },
         error => {
           this.loading = false;
-          this.ErrorMessage = this.gs.getError(error);
-          alert(this.ErrorMessage);
+          this.ms.state.ErrorMessage = this.gs.getError(error);
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -348,7 +378,8 @@ export class OsAgent2Component {
   }
 
   OnChange(field: string) {
-    this.RecordList = null;
+    /// this.RecordList = null;/
+    this.ms.state.RecordList = [];
 
   }
 

@@ -6,7 +6,7 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
 
   <div class="page-list">
     <div class="page-search">
@@ -15,20 +15,23 @@
           <div class="form-group row">
             <label class="col-sm-3 col-form-label col-form-label-sm">Type</label>
             <div class="col-sm-3">
-              <select class="form-control form-control-sm" [(ngModel)]="category_type" (change)="OnChange('all')">
+              <select class="form-control form-control-sm" [(ngModel)]="ms.state.category_type" (change)="OnChange('all')">
                 <option [value]="'SUMMARY'">SUMMARY</option>
                 <option [value]="'AGING'">AGING</option>
               </select>
             </div>
-            <label *ngIf="category_type=='AGING'" class="col-sm-3 col-form-label col-form-label-sm">Currency</label>
-            <div *ngIf="category_type=='AGING'" class="col-sm-3">
-              <app-autocomplete #CsdLov [inputdata]="CURRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete>
+            <label *ngIf="ms.state.category_type=='AGING'" class="col-sm-3 col-form-label col-form-label-sm">Currency</label>
+            <div *ngIf="ms.state.category_type=='AGING'" class="col-sm-3">
+              <!-- <app-autocomplete #CsdLov [inputdata]="CURRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+              <app-autocomplete3 [controlname]="'CURRENCY'" [tabletype]="'CURRENCY'"
+                [displaycolumn]="'CODE'" [displaydata]="ms.state.curr_code" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
             </div>
-            <label *ngIf="category_type=='SUMMARY'" class="col-sm-3 col-form-label col-form-label-sm">Curr.Amt Above
+            <label *ngIf="ms.state.category_type=='SUMMARY'" class="col-sm-3 col-form-label col-form-label-sm">Curr.Amt Above
             </label>
-            <div *ngIf="category_type=='SUMMARY'" class="col-sm-3">
+            <div *ngIf="ms.state.category_type=='SUMMARY'" class="col-sm-3">
               <input type="number" class="col form-control form-control-sm" name="Search2"
-                [(ngModel)]="curr_amt_above" />
+                [(ngModel)]="ms.state.curr_amt_above" />
             </div>
           </div>
         </div>
@@ -36,11 +39,11 @@
         <div class="col-sm-2">
           <div class="form-group row">
             <div class="col-sm-12">
-              <button [disabled]="loading" (click)="List('NEW',category_type)"
+              <button [disabled]="loading" (click)="List('NEW',ms.state.category_type)"
                 class="btn btn-primary btn-sm mr-1">Process</button>
-              <button *ngIf="bExcel" [disabled]="loading" (click)="List('EXCEL',category_type)"
+              <button *ngIf="bExcel" [disabled]="loading" (click)="List('EXCEL',ms.state.category_type)"
                 class="btn btn-primary btn-sm mr-1">Excel</button>
-              <button *ngIf="bMail" [disabled]="loading" (click)="List('MAIL',category_type,mailsent)"
+              <button *ngIf="bMail" [disabled]="loading" (click)="List('MAIL',ms.state.category_type,mailsent)"
                 class="btn btn-primary btn-sm">Mail</button>
             </div>
           </div>
@@ -53,7 +56,7 @@
     </div>
   </div>
 
-  <div *ngIf="category_type=='SUMMARY'" class="page-body table-responsive fixedTableHead my-0 p-0"
+  <div *ngIf="ms.state.category_type=='SUMMARY'" class="page-body table-responsive fixedTableHead my-0 p-0"
     style="height: calc(100vh - 265px);">
     <table class="table table-bordered table-hover table-sm table-striped">
       <thead class="page-body-thead">
@@ -67,8 +70,8 @@
       </thead>
 
       <tbody class="page-body-tbody">
-        <tr [style.color]="rec.rowcolor" *ngFor="let rec of RecordList; let i = index"
-          [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex= i">
+        <tr [style.color]="rec.rowcolor" *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i"
+          [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex= i">
           <td>{{rec.acc_name}}</td>
           <td align='right'>{{ rec.usd | number : '1.2-2' }}</td>
           <td align='right'>{{ rec.eur | number : '1.2-2' }}</td>
@@ -79,7 +82,7 @@
     </table>
   </div>
 
-  <div *ngIf="category_type=='AGING'" class="page-body table-responsive fixedTableHead my-0 p-0"
+  <div *ngIf="ms.state.category_type=='AGING'" class="page-body table-responsive fixedTableHead my-0 p-0"
     style="height: calc(100vh - 265px);">
     <table class="table table-bordered table-hover table-sm table-striped">
       <thead class="page-body-thead">
@@ -97,8 +100,8 @@
         </tr>
       </thead>
       <tbody class="page-body-tbody">
-        <tr [style.color]="rec.rowcolor" *ngFor="let rec of RecordList; let i = index"
-          [class.active]="i == selectedRowIndex" (mousedown)="selectedRowIndex= i">
+        <tr [style.color]="rec.rowcolor" *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i"
+          [class.active]="i == ms.state.selectedRowIndex" (mousedown)="ms.state.selectedRowIndex= i">
           <td>{{rec.acc_name}}</td>
           <td>{{rec.curr_code}}</td>
           <td align='right'>{{ rec.G1 | number : '1.2-2' }}</td>
@@ -122,8 +125,8 @@
 
 <!-- <br /> -->
 
-<div *ngIf="ErrorMessage" class="alert alert-info">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-info">
+  {{ms.state.ErrorMessage}}
 </div>
 
 <ng-template #mailsent let-c="close" let-d="dismiss">
@@ -135,7 +138,7 @@
   </div>
   <div class="modal-body">
     <app-mail [pkid]="gs.globalVariables.user_pkid"
-      [type]="category_type=='AGING'?'AGENT-OS-AGING-REPORT':'AGENT-OS-SUMMARY-REPORT'" [defaultto_ids]="sTo_ids"
+      [type]="ms.state.category_type=='AGING'?'AGENT-OS-AGING-REPORT':'AGENT-OS-SUMMARY-REPORT'" [defaultto_ids]="sTo_ids"
       [sHtml]="sHtml" [defaultmessage]="sMsg" [defaultsubject]="sSubject" [updateto_ids]=true
       [AttachList]="AttachList"></app-mail>
   </div>
