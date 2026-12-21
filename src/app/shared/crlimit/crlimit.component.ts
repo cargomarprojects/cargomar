@@ -84,7 +84,7 @@ export class CrLimitComponent {
     for (let propName in changes) {
       if (propName == 'visible') {
         if (this.visible) {
-           this.Init();
+          this.Init();
           this.LoadCombo();
           if (this.parentid)
             this.List('NEW');
@@ -100,7 +100,7 @@ export class CrLimitComponent {
   }
 
   LoadCombo() {
-    this.TypeList = [{ "name": "JOB SEA EXPORT" }, { "name": "JOB AIR EXPORT" }, { "name": "SI SEA EXPORT" }, { "name": "SI AIR EXPORT" }, { "name": "SI SEA IMPORT" }, { "name": "SI AIR IMPORT" }];
+    this.TypeList = [{ "name": "JOB SEA EXPORT" }, { "name": "JOB AIR EXPORT" }, { "name": "SI SEA EXPORT" }, { "name": "SI AIR EXPORT" }, { "name": "SI SEA IMPORT" }, { "name": "SI AIR IMPORT" }, { "name": "GENERAL JOB" }];
     this.setJobType();
   }
 

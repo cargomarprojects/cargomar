@@ -92,9 +92,9 @@
           </div>
           <div class="form-group row">
             <label class="col-sm-2 col-form-label col-form-label-sm"></label>
-            <div class="col-sm-10">
+            <div class="col-sm-10 pt-1">
               <button class="btn btn-sm btn-primary mr-1" (click)="Save()">Save</button>
-              <button *ngIf="mode=='EDIT'" class="btn btn-sm btn-primary mr-1"
+              <button class="btn btn-sm btn-primary mr-1" [disabled]="mode!='EDIT'"
                 (click)="MailCreditLimitRequest()">Mail</button>
               <button class="btn btn-sm btn-primary mr-1" (click)="close1()">Close</button>
             </div>
