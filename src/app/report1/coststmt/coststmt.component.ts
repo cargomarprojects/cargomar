@@ -85,8 +85,8 @@ export class CoststmtComponent {
 
   // BRRECORD: SearchTable = new SearchTable();
 
-  AGENTRECORD: SearchTable = new SearchTable();
-  CURRECORD: SearchTable = new SearchTable();
+  /// AGENTRECORD: SearchTable = new SearchTable();
+  /// CURRECORD: SearchTable = new SearchTable();
 
 
   constructor(
@@ -186,22 +186,22 @@ export class CoststmtComponent {
     //this.BRRECORD.id = "";
     //this.BRRECORD.code = this.gs.globalVariables.branch_code;
 
-    this.AGENTRECORD = new SearchTable();
-    this.AGENTRECORD.controlname = "AGENT";
-    this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
-    this.AGENTRECORD.displaycolumn = "NAME";
-    this.AGENTRECORD.type = "CUSTOMER";
-    this.AGENTRECORD.id = "";
-    this.AGENTRECORD.code = "";
-    this.AGENTRECORD.name = "";
+    /// this.AGENTRECORD = new SearchTable();
+    /// this.AGENTRECORD.controlname = "AGENT";
+    /// this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
+    /// this.AGENTRECORD.displaycolumn = "NAME";
+    /// this.AGENTRECORD.type = "CUSTOMER";
+    /// this.AGENTRECORD.id = "";
+    /// this.AGENTRECORD.code = "";
+    /// this.AGENTRECORD.name = "";
 
-    this.CURRECORD = new SearchTable();
-    this.CURRECORD.controlname = "CURRENCY";
-    this.CURRECORD.displaycolumn = "CODE";
-    this.CURRECORD.type = "CURRENCY";
-    this.CURRECORD.id = "";
-    this.CURRECORD.code = "";
-    this.CURRECORD.name = "";
+    /// this.CURRECORD = new SearchTable();
+    /// this.CURRECORD.controlname = "CURRENCY";
+    /// this.CURRECORD.displaycolumn = "CODE";
+    /// this.CURRECORD.type = "CURRENCY";
+    /// this.CURRECORD.id = "";
+    /// this.CURRECORD.code = "";
+    /// this.CURRECORD.name = "";
 
 
   }

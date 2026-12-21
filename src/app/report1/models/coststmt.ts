@@ -90,3 +90,47 @@ export const initialState: iCoststmtModel = {
   page_rows: 10,
   page_rowcount: 0
 }
+
+export interface iCostBillingModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: Coststmt[];
+
+  ErrorMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  agent_id: string;
+  agent_code: string;
+  agent_name: string;
+  curr_id: string;
+  curr_code: string;
+
+  // Page Values
+};
+
+export const initialStateCostBilling: iCostBillingModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+
+  from_date: '',
+  to_date: '',
+  agent_id: '',
+  agent_code: '',
+  agent_name: '',
+  curr_id: '',
+  curr_code: '',
+}
