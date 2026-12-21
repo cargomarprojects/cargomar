@@ -361,7 +361,7 @@ export class PostingComponent {
     }
     if (this.Record.jv_agent_id.trim().length <= 0) {
       bret = false;
-      sError += "| Fright Code Need To Be Selected";
+      sError += "| Agent Need To Be Selected";
     }
     if (bret === false) {
       this.ErrorMessage = sError;
