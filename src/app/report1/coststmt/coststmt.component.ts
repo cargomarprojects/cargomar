@@ -4,12 +4,14 @@ import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { Coststmt } from '../models/coststmt';
-import { RepService } from '../services/report.service';
+import { CoststmtService } from '../services/coststmt.service';
+/// import { RepService } from '../services/report.service';
 
 @Component({
   selector: 'app-coststmt',
   templateUrl: './coststmt.component.html',
-  providers: [RepService]
+  /// providers: [RepService]
+  providers: [CoststmtService]
 })
 
 export class CoststmtComponent {
@@ -24,33 +26,33 @@ export class CoststmtComponent {
   menu_record: any;
   sub: any;
   urlid: string;
-  selectedRowIndex = 0;
-  ErrorMessage = "";
-  mode = '';
-  pkid = '';
+  /// selectedRowIndex = 0;
+  /// ErrorMessage = "";
+  /// mode = '';
+  /// pkid = '';
 
   rec_category: string = "";
   type_date: string = '';
-  from_date: string = '';
-  to_date: string = '';
+  /// from_date: string = '';
+  /// to_date: string = '';
   branch_name: string;
   branch_code: string;
   job_type: string;
 
-  agent_id: string;
-  agent_code: string;
-  agent_name: string;
-  curr_id: string;
-  curr_code: string;
+  /// agent_id: string;
+  /// agent_code: string;
+  /// agent_name: string;
+  /// curr_id: string;
+  /// curr_code: string;
 
 
   disableSave = true;
   bCompany = false;
   all: boolean = false;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
   searchstring = '';
-  showinr: boolean = false;
+  /// showinr: boolean = false;
   showinrList: boolean = false;
 
   SearchData = {
@@ -77,7 +79,7 @@ export class CoststmtComponent {
   };
 
   // Array For Displaying List
-  RecordList: Coststmt[] = [];
+  /// RecordList: Coststmt[] = [];
   // Single Record for add/edit/view details
   Record: Coststmt = new Coststmt;
 
@@ -88,7 +90,7 @@ export class CoststmtComponent {
 
 
   constructor(
-    private mainService: RepService,
+    public ms: CoststmtService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
@@ -113,6 +115,7 @@ export class CoststmtComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
@@ -134,16 +137,16 @@ export class CoststmtComponent {
 
     this.type_date = "DATE";
     this.job_type = "ALL";
-    this.RecordList = null;
+    /// this.RecordList = null;
     this.branch_code = this.gs.globalVariables.branch_code;
     this.branch_name = this.gs.globalVariables.branch_name;
-    this.from_date = this.gs.globalVariables.year_start_date;
-    this.to_date = this.gs.globalVariables.year_end_date;
+    /// this.from_date = this.gs.globalVariables.year_start_date;
+    /// this.to_date = this.gs.globalVariables.year_end_date;
 
-    this.agent_id = '';
-    this.agent_name = '';
-    this.curr_id = '';
-    this.curr_code = '';
+    /// this.agent_id = '';
+    /// this.agent_name = '';
+    /// this.curr_id = '';
+    /// this.curr_code = '';
 
   }
 
@@ -152,6 +155,27 @@ export class CoststmtComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+      row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+      });
+    }
+  }
+
+  agent_where = " CUST_IS_AGENT = 'Y' ";
 
   initLov(caption: string = '') {
 
@@ -191,13 +215,13 @@ export class CoststmtComponent {
     }
 
     if (_Record.controlname == "AGENT") {
-      this.agent_id = _Record.id;
-      this.agent_code = _Record.code;
-      this.agent_name = _Record.name;
+      this.ms.state.agent_id = _Record.id;
+      this.ms.state.agent_code = _Record.code;
+      this.ms.state.agent_name = _Record.name;
     }
     if (_Record.controlname == "CURRENCY") {
-      this.curr_id = _Record.id;
-      this.curr_code = _Record.code;
+      this.ms.state.curr_id = _Record.id;
+      this.ms.state.curr_code = _Record.code;
 
     }
 
@@ -208,11 +232,11 @@ export class CoststmtComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
     }
   }
 
@@ -223,9 +247,9 @@ export class CoststmtComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
 
     return this.disableSave;
@@ -234,34 +258,34 @@ export class CoststmtComponent {
   // Query List Data
   List(_type: string) {
 
-    this.ErrorMessage = '';
-    if (this.from_date.trim().length <= 0) {
-      this.ErrorMessage = "From Date Cannot Be Blank";
-      alert(this.ErrorMessage);
+    this.ms.state.ErrorMessage = '';
+    if (this.ms.state.from_date.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "From Date Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
-    if (this.to_date.trim().length <= 0) {
-      this.ErrorMessage = "To Date Cannot Be Blank";
-      alert(this.ErrorMessage);
-      return;
-    }
-
-    if (this.curr_id.trim().length <= 0) {
-      this.ErrorMessage = "Currency Cannot Be Blank";
-      alert(this.ErrorMessage);
-      return;
-    }
-    if (this.agent_id.trim().length <= 0) {
-      this.ErrorMessage = "Agent Cannot Be Blank";
-      alert(this.ErrorMessage);
+    if (this.ms.state.to_date.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "To Date Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
       return;
     }
 
-    this.showinrList = this.showinr;
+    if (this.ms.state.curr_id.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "Currency Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
+      return;
+    }
+    if (this.ms.state.agent_id.trim().length <= 0) {
+      this.ms.state.ErrorMessage = "Agent Cannot Be Blank";
+      alert(this.ms.state.ErrorMessage);
+      return;
+    }
+
+    this.showinrList = this.ms.state.showinr;
 
     this.loading = true;
-    this.pkid = this.gs.getGuid();
-    this.SearchData.pkid = this.pkid;
+    this.ms.state.pkid = this.gs.getGuid();
+    this.SearchData.pkid = this.ms.state.pkid;
     this.SearchData.report_folder = this.gs.globalVariables.report_folder;
     this.SearchData.company_code = this.gs.globalVariables.comp_code;
     this.SearchData.branch_code = this.gs.globalVariables.branch_code;
@@ -271,32 +295,35 @@ export class CoststmtComponent {
     this.SearchData.type = _type;
     this.SearchData.rec_category = this.rec_category;
     this.SearchData.type_date = this.type_date;
-    this.SearchData.from_date = this.from_date;
-    this.SearchData.to_date = this.to_date;
+    this.SearchData.from_date = this.ms.state.from_date;
+    this.SearchData.to_date = this.ms.state.to_date;
     this.SearchData.job_type = this.job_type;
 
-    this.SearchData.agent_id = this.agent_id;
-    this.SearchData.agent_name = this.agent_name;
-    this.SearchData.agent_code = this.agent_code;
-    this.SearchData.curr_id = this.curr_id;
-    this.SearchData.curr_code = this.curr_code;
-    this.SearchData.showinr = this.showinr;
+    this.SearchData.agent_id = this.ms.state.agent_id;
+    this.SearchData.agent_name = this.ms.state.agent_name;
+    this.SearchData.agent_code = this.ms.state.agent_code;
+    this.SearchData.curr_id = this.ms.state.curr_id;
+    this.SearchData.curr_code = this.ms.state.curr_code;
+    this.SearchData.showinr = this.ms.state.showinr;
     //this.SearchData.all = this.all;
 
-    this.ErrorMessage = '';
-    this.mainService.CostStmtList(this.SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.CostStmtList(this.SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
+          this.ms.state.RecordList = response.list;
         }
       },
         error => {
           this.loading = false;
-          this.RecordList = null;
-          this.ErrorMessage = this.gs.getError(error);
+          /// this.RecordList = null;
+          this.ms.state.RecordList = [];
+          this.ms.state.ErrorMessage = this.gs.getError(error);
         });
   }
 
@@ -304,7 +331,8 @@ export class CoststmtComponent {
     this.gs.DownloadFile(this.gs.globalVariables.report_folder, filename, filetype, filedisplayname);
   }
   OnChange(field: string) {
-    this.RecordList = null;
+    /// this.RecordList = null;
+    this.ms.state.RecordList = [];
 
   }
   Close() {
