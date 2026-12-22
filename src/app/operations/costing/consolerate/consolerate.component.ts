@@ -1,10 +1,9 @@
-import { Component, Input, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
-import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
+import { Component, Input } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../../core/services/global.service';
 import { Consolerate } from '../../models/consolerate';
 import { ConsolerateService } from '../../services/consolerate.service';
-import { SearchTable } from '../../../shared/models/searchtable';
 
 @Component({
   selector: 'app-consolerate',
@@ -19,16 +18,16 @@ export class ConsolerateComponent {
   @Input() type: string = '';
   InitCompleted: boolean = false;
   menu_record: any;
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
   disableSave = true;
   loading = false;
-  currentTab = 'LIST';
+  /// currentTab = 'LIST';
 
-  searchstring = '';
-  page_count = 0;
-  page_current = 0;
-  page_rows = 0;
-  page_rowcount = 0;
+  /// searchstring = '';
+  /// page_count = 0;
+  /// page_current = 0;
+  /// page_rows = 0;
+  /// page_rowcount = 0;
 
   upload_date: string = '';
   irn: string = '';
@@ -46,33 +45,33 @@ export class ConsolerateComponent {
   lbl_ex_rate: string = 'Ex. Rate @ 1 GBP = ';
   grp_dest_exp: string = 'DESTINATION EXPENSE (GBP) ';
   grp_dest_inc: string = 'DESTINATION INCOME (GBP)';
-  min_rate: boolean = false;
+  /// min_rate: boolean = false;
 
-  ErrorMessage = "";
-  InfoMessage = "";
+  /// ErrorMessage = "";
+  /// InfoMessage = "";
 
-  mode = '';
-  pkid = '';
+  /// mode = '';
+  /// pkid = '';
 
 
   // Array For Displaying List
-  RecordList: Consolerate[] = [];
+  /// RecordList: Consolerate[] = [];
   // Single Record for add/edit/view details
   Record: Consolerate = new Consolerate;
 
-  BRRECORD: SearchTable = new SearchTable();
+  /// BRRECORD: SearchTable = new SearchTable();
   // AGENTRECORD: SearchTable = new SearchTable();
 
   constructor(
     private modalService: NgbModal,
-    private mainService: ConsolerateService,
+    public ms: ConsolerateService,
     private route: ActivatedRoute,
     private gs: GlobalService
 
   ) {
-    this.page_count = 0;
-    this.page_rows = 25;
-    this.page_current = 0;
+    /// this.page_count = 0;
+    /// this.page_rows = 25;
+    /// this.page_current = 0;
 
 
     // URL Query Parameter 
@@ -93,6 +92,18 @@ export class ConsolerateComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+
+    this.ms.init(this.menuid, this.type);
+
+    if(!this.ms.state.Initialized){
+      this.List('NEW');
+      this.ms.state.Initialized = true;
+    }
+
+    if (this.ms.state.mode == "ADD")
+      this.ActionHandler('LIST', '');
+    else if (this.ms.state.mode == "EDIT")
+      this.ActionHandler('EDIT', this.ms.state.pkid);
   }
 
   InitComponent() {
@@ -104,7 +115,7 @@ export class ConsolerateComponent {
 
     this.InitLov();
     // this.LoadCombo();
-    this.List("NEW");
+    /// this.List("NEW");
   }
 
   // Destroy Will be called when this component is closed
@@ -112,6 +123,25 @@ export class ConsolerateComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+      row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+      });
+    }
+  }
 
   LoadCombo() {
     
@@ -119,12 +149,12 @@ export class ConsolerateComponent {
 
   InitLov() {
 
-    this.BRRECORD = new SearchTable();
-    this.BRRECORD.controlname = "BRANCH";
-    this.BRRECORD.displaycolumn = "CODE";
-    this.BRRECORD.type = "BRANCH";
-    this.BRRECORD.id = "";
-    this.BRRECORD.code = "";
+    /// this.BRRECORD = new SearchTable();
+    /// this.BRRECORD.controlname = "BRANCH";
+    /// this.BRRECORD.displaycolumn = "CODE";
+    /// this.BRRECORD.type = "BRANCH";
+    /// this.BRRECORD.id = "";
+    /// this.BRRECORD.code = "";
 
 
     //this.AGENTRECORD = new SearchTable();
@@ -154,24 +184,25 @@ export class ConsolerateComponent {
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
+      this.restoreRowPosition();
     }
     else if (action === 'ADD') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'ADD';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'ADD';
       this.ResetControls();
       this.NewRecord();
     }
     else if (action === 'EDIT') {
-      this.currentTab = 'DETAILS';
-      this.mode = 'EDIT';
+      this.ms.state.currentTab = 'DETAILS';
+      this.ms.state.mode = 'EDIT';
       this.ResetControls();
-      this.pkid = id;
+      this.ms.state.pkid = id;
       this.GetRecord(id);
 
     }
@@ -185,9 +216,9 @@ export class ConsolerateComponent {
 
     if (this.menu_record.rights_admin)
       this.disableSave = false;
-    if (this.mode == "ADD" && this.menu_record.rights_add)
+    if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
       this.disableSave = false;
-    if (this.mode == "EDIT" && this.menu_record.rights_edit)
+    if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
       this.disableSave = false;
     return this.disableSave;
   }
@@ -200,42 +231,44 @@ export class ConsolerateComponent {
     let SearchData = {
       type: _type,
       rowtype: this.type,
-      searchstring: this.searchstring.toUpperCase(),
+      searchstring: this.ms.state.searchstring.toUpperCase(),
       company_code: this.gs.globalVariables.comp_code,
       branch_code: this.gs.globalVariables.branch_code,
       year_code: this.gs.globalVariables.year_code,
       upload_date: this.upload_date,
-      min_rate: this.min_rate,
-      page_count: this.page_count,
-      page_current: this.page_current,
-      page_rows: this.page_rows,
-      page_rowcount: this.page_rowcount
+      min_rate: this.ms.state.min_rate,
+      page_count: this.ms.state.page_count,
+      page_current: this.ms.state.page_current,
+      page_rows: this.ms.state.page_rows,
+      page_rowcount: this.ms.state.page_rowcount
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.List(SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.List(SearchData)
       .subscribe(response => {
         this.loading = false;
-        this.RecordList = response.list;
-        this.page_count = response.page_count;
-        this.page_current = response.page_current;
-        this.page_rowcount = response.page_rowcount;
+        this.ms.state.RecordList = response.list;
+        this.ms.state.page_count = response.page_count;
+        this.ms.state.page_current = response.page_current;
+        this.ms.state.page_rowcount = response.page_rowcount;
       },
       error => {
         this.loading = false;
-        this.ErrorMessage = this.gs.getError(error);
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = this.gs.getError(error);
+        alert(this.ms.state.ErrorMessage);
       });
   }
 
 
   NewRecord() {
 
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
 
     this.Record = new Consolerate();
-    this.Record.cr_pkid = this.pkid;
+    this.Record.cr_pkid = this.ms.state.pkid;
     this.Record.cr_agent_name = 'ACTION';
     this.Record.cr_branch_code = '';
     this.Record.cr_branch_name = '';
@@ -270,7 +303,7 @@ export class ConsolerateComponent {
 
     this.Record.cr_rate_code = '';
     this.Record.cr_rate_value = 0;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
 
     this.InitLov();
     this.OnChange('ACTION');
@@ -287,9 +320,9 @@ export class ConsolerateComponent {
       pkid: Id,
     };
 
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
-    this.mainService.GetRecord(SearchData)
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
+    this.ms.GetRecord(SearchData)
       .subscribe(response => {
         this.loading = false;
         this.LoadData(response.record);
@@ -297,14 +330,14 @@ export class ConsolerateComponent {
       },
       error => {
         this.loading = false;
-        this.ErrorMessage = this.gs.getError(error);
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = this.gs.getError(error);
+        alert(this.ms.state.ErrorMessage);
       });
   }
 
   LoadData(_Record: Consolerate) {
     this.Record = _Record;
-    this.Record.rec_mode = this.mode;
+    this.Record.rec_mode = this.ms.state.mode;
     this.InitLov();
     this.OnChange(this.Record.cr_agent_name);
     // this.AGENTRECORD.name = this.Record.cr_agent_name;
@@ -321,17 +354,17 @@ export class ConsolerateComponent {
     //  return;
 
     this.loading = true;
-    this.ErrorMessage = '';
-    this.InfoMessage = '';
+    this.ms.state.ErrorMessage = '';
+    this.ms.state.InfoMessage = '';
 
     this.Record._globalvariables = this.gs.globalVariables;
-    this.Record.min_rate = this.min_rate;
-    this.mainService.Save(this.Record)
+    this.Record.min_rate = this.ms.state.min_rate;
+    this.ms.Save(this.Record)
       .subscribe(response => {
         this.loading = false;
-        this.InfoMessage = "Save Complete";
-        this.mode = 'EDIT';
-        this.Record.rec_mode = this.mode;
+        this.ms.state.InfoMessage = "Save Complete";
+        this.ms.state.mode = 'EDIT';
+        this.Record.rec_mode = this.ms.state.mode;
         this.RefreshList();
 
 
@@ -339,8 +372,8 @@ export class ConsolerateComponent {
       },
       error => {
         this.loading = false;
-        this.ErrorMessage = this.gs.getError(error);
-        alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = this.gs.getError(error);
+        alert(this.ms.state.ErrorMessage);
       });
   }
 
@@ -368,12 +401,13 @@ export class ConsolerateComponent {
 
   RefreshList() {
 
-    if (this.RecordList == null)
+    if (this.ms.state.RecordList == null)
       return;
 
-    var REC = this.RecordList.find(rec => rec.cr_pkid == this.Record.cr_pkid);
+    var REC = this.ms.state.RecordList.find(rec => rec.cr_pkid == this.Record.cr_pkid);
     if (REC == null) {
-      this.RecordList.push(this.Record);
+      this.ms.state.RecordList.push(this.Record);
+      this.ms.state.selectedRowIndex = this.ms.state.RecordList.length - 1;
     }
     else {
 
@@ -587,11 +621,14 @@ export class ConsolerateComponent {
   }
 
   OnChange2(field: string) {
-    this.RecordList = null;
+    /// this.RecordList = null;
+    this.ms.state.RecordList = [];
 
   }
 
   Close() {
+    if(this.ms.state.currentTab != 'LIST')
+      this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
 
