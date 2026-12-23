@@ -70,7 +70,8 @@
             </div>
           </div>
         </div>
-        <div *ngIf="gs.globalVariables.user_code != 'GSTAUDIT'&&gs.globalVariables.user_code != 'AJITH'" class="form-group row">
+        <div *ngIf="gs.globalVariables.user_code != 'GSTAUDIT'&&gs.globalVariables.user_code != 'AJITH'"
+          class="form-group row">
           <label class="col-2 col-form-label col-form-label-sm">Type</label>
           <div class="col-10 input-group input-group-sm">
             <select class="form-control form-control-sm" [(ngModel)]="format_type" (change)="OnChange('format_type')">
@@ -145,8 +146,10 @@
           <label class="col-2 col-form-label col-form-label-sm"></label>
           <div class="col-10">
             <div>
-              <input *ngIf="bCompany&&format_type!='COSTING-INVOICE'" type="checkbox" [(ngModel)]="all" (change)="OnChange('all')" id="_chkallbr">
-              <label *ngIf="bCompany&&format_type!='COSTING-INVOICE'" class="col-form-label col-form-label-sm" for="_chkallbr"> All
+              <input *ngIf="bCompany&&format_type!='COSTING-INVOICE'" type="checkbox" [(ngModel)]="all"
+                (change)="OnChange('all')" id="_chkallbr">
+              <label *ngIf="bCompany&&format_type!='COSTING-INVOICE'" class="col-form-label col-form-label-sm"
+                for="_chkallbr"> All
                 Branch&nbsp;&nbsp;</label>
               <input *ngIf="format_type=='PURCHASE-RATE-WISE'" type="checkbox" [(ngModel)]="print_new_format"
                 id="_chknewformat">
@@ -466,6 +469,9 @@
             <th class="text-right">IGST-AMT</th>
             <th class="text-right">GST%</th>
             <th class="text-right">GST-AMT</th>
+            <th>PYMT-DATE</th>
+            <th class="text-right">AMT-PAID</th>
+            <th>PEND-DAYS</th>
           </tr>
         </thead>
         <tbody class="page-body-tbody">
@@ -501,6 +507,9 @@
             <td align='right'>{{ rec.jv_igst_amt | number : '1.2-2' }}</td>
             <td align='right'>{{ rec.jv_gst_rate | number : '1.2-2' }}</td>
             <td align='right'>{{ rec.jv_gst_amt | number : '1.2-2' }}</td>
+            <td>{{rec.jvh_paid_date}}</td>
+            <td align='right'>{{ rec.jvh_paid_amt | number : '1.2-2' }}</td>
+            <td>{{rec.jvh_pay_pending_days}}</td>
           </tr>
         </tbody>
       </table>

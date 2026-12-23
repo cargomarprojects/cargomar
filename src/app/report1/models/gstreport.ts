@@ -63,6 +63,10 @@ export class GstReport {
   jvh_curr_code: string;
   jvh_exrate: number;
   jvh_net_famt: number;
+  jvh_paid_amt: number;
+  jvh_paid_date: string;
+  jvh_pay_pending_days: number;
+
 
   gstr2b_List: Gstr2bDownload[] = [];
   _globalvariables: GlobalVariables;
