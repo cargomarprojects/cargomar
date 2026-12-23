@@ -111,7 +111,7 @@
                 <th align='right'>CBM</th>
                 <th>SIGN-FILES</th>
                 <th>PROCESSED</th>
-                <th>REMARKS</th>
+                <th style="min-width: 250px;">REMARKS</th>
                 <th>REMOVE</th>
               </tr>
             </thead>
@@ -148,10 +148,16 @@
                 <td align='right'>{{rec.cbm | number : '1.3-3'}}</td>
                 <td class="hlink" (click)="SignFiles(rec.pkid)">SIGN FILE</td>
                 <td>{{rec.processed}}</td>
-                <td>{{rec.remarks}}</td>
+                <td>
+                  <!-- {{rec.remarks}} -->
+                  <span class="remark-ellipsis" [title]="rec.remarks">
+                    {{ rec.remarks }}
+                  </span>
+                </td>
                 <td>
                   <span *ngIf="rec.processed=='N'">
-                    <i class="fa fa-trash fa-lg pointer" aria-hidden="true" (click)="RemoveRow(rec.pkid,rec.job_ref_no)"></i>
+                    <i class="fa fa-trash fa-lg pointer" aria-hidden="true"
+                      (click)="RemoveRow(rec.pkid,rec.job_ref_no)"></i>
                   </span>
                 </td>
               </tr>

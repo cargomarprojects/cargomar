@@ -364,6 +364,11 @@ export class EdijobComponent {
         //   if (!this.gs.isBlank(this.tabsetCtrl))
         //     this.tabsetCtrl.select('tab2');
         if (response.error) {
+          for (let rec1 of response.errorlist) {
+            for (let rec of this.RecordList.filter(rec => rec.pkid == rec1.pkid)) {
+              rec.remarks = rec1.remarks;
+            }
+          }
           this.FindMissingData(datamap);
           alert(response.error);
         } else {

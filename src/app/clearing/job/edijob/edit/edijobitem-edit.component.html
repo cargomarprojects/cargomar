@@ -1,9 +1,9 @@
 <div class="page-box">
     <div class="row">
-        <div class="col-sm-6">
+        <div class="col-sm-4">
             <div class="form-group row">
                 <label class="col-sm-2 col-form-label col-form-label-sm">Invoice#</label>
-                <div class="col-sm-4">
+                <div class="col-sm-6">
                     <select class="form-control form-control-sm" name="jtype" [(ngModel)]="search_inv_pkid">
                         <option *ngFor="let rec of InvoiceList" [value]="rec.pkid">{{rec.inv_no}}</option>
                     </select>
@@ -12,6 +12,11 @@
                     <button [disabled]="loading" (click)="ChangeInvoiceList()"
                         class="btn btn-primary btn-sm  mr-1">Find</button>
                 </div>
+            </div>
+        </div>
+        <div class="col-sm-8">
+            <div class="form-group row">
+                <label class="col-sm-12 col-form-label col-form-label-sm text-danger">Column-wise Update: The first row's value in the selected column will be copied to all rows in that column.<br>Row-wise Update: Updates will be applied only to the items within the selected row.</label>
             </div>
         </div>
     </div>
