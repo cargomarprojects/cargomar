@@ -341,8 +341,8 @@ export class ConsolerateComponent {
     this.InitLov();
     this.OnChange(this.Record.cr_agent_name);
     // this.AGENTRECORD.name = this.Record.cr_agent_name;
-    this.BRRECORD.name = this.Record.cr_branch_name;
-    this.BRRECORD.code = this.Record.cr_branch_code;
+    //this.BRRECORD.name = this.Record.cr_branch_name;
+    //this.BRRECORD.code = this.Record.cr_branch_code;
   }
 
 
