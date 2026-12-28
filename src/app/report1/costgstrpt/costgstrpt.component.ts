@@ -4,12 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { CostGstRpt } from '../models/costgstrpt';
-import { RepService } from '../services/report.service';
+import { CostGstRptService } from '../services/costgstrpt.service';
 
 @Component({
     selector: 'app-costgstrpt',
     templateUrl: './costgstrpt.component.html',
-    providers: [RepService]
+    providers: [CostGstRptService]
 })
 
 export class CostGstRptComponent {
@@ -22,26 +22,26 @@ export class CostGstRptComponent {
     menu_record: any;
     sub: any;
     urlid: string;
-    selectedRowIndex = 0;
-    ErrorMessage = "";
-    mode = '';
-    pkid = '';
+    /// selectedRowIndex = 0;
+    /// ErrorMessage = "";
+    /// mode = '';
+    /// pkid = '';
 
-    from_date: string = '';
-    to_date: string = '';
-    branch_name: string = '';
-    branch_code: string = '';
+    /// from_date: string = '';
+    /// to_date: string = '';
+    /// branch_name: string = '';
+    /// branch_code: string = '';
 
-    agent_id: string;
-    agent_code: string;
-    agent_name: string;
+    /// agent_id: string;
+    /// agent_code: string;
+    /// agent_name: string;
 
     disableSave = true;
     bCompany = false;
     all: boolean = false;
     loading = false;
-    currentTab = 'LIST';
-    searchstring = '';
+    /// currentTab = 'LIST';
+    /// searchstring = '';
 
     SearchData = {
         type: '',
@@ -60,16 +60,16 @@ export class CostGstRptComponent {
     };
 
     // Array For Displaying List
-    RecordList: CostGstRpt[] = [];
+    /// RecordList: CostGstRpt[] = [];
     // Single Record for add/edit/view details
     Record: CostGstRpt = new CostGstRpt;
 
     // BRRECORD: SearchTable = new SearchTable();
 
-    AGENTRECORD: SearchTable = new SearchTable();
-    BRRECORD: SearchTable = new SearchTable();
+    /// AGENTRECORD: SearchTable = new SearchTable();
+    /// BRRECORD: SearchTable = new SearchTable();
     constructor(
-        private mainService: RepService,
+        public ms: CostGstRptService,
         private route: ActivatedRoute,
         private gs: GlobalService
     ) {
@@ -91,6 +91,7 @@ export class CostGstRptComponent {
         if (!this.InitCompleted) {
             this.InitComponent();
         }
+        this.ms.init(this.menuid, this.type);
     }
 
     InitComponent() {
@@ -109,11 +110,11 @@ export class CostGstRptComponent {
 
     Init() {
 
-        this.RecordList = null;
-        this.from_date = this.gs.defaultValues.monthbegindate;
-        this.to_date = this.gs.defaultValues.today;
-        this.agent_id = '';
-        this.agent_name = '';
+        /// this.RecordList = null;
+        /// this.from_date = this.gs.defaultValues.monthbegindate;
+        /// this.to_date = this.gs.defaultValues.today;
+        /// this.agent_id = '';
+        /// this.agent_name = '';
     }
 
     // Destroy Will be called when this component is closed
@@ -121,37 +122,58 @@ export class CostGstRptComponent {
         this.sub.unsubscribe();
     }
 
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+        this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+        row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+        });
+        }
+    }
+
+    agent_where = " CUST_IS_AGENT = 'Y' ";
 
     initLov(caption: string = '') {
 
-        this.AGENTRECORD = new SearchTable();
-        this.AGENTRECORD.controlname = "AGENT";
-        this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
-        this.AGENTRECORD.displaycolumn = "NAME";
-        this.AGENTRECORD.type = "CUSTOMER";
-        this.AGENTRECORD.id = "";
-        this.AGENTRECORD.code = "";
-        this.AGENTRECORD.name = "";
+        /// this.AGENTRECORD = new SearchTable();
+        /// this.AGENTRECORD.controlname = "AGENT";
+        /// this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
+        /// this.AGENTRECORD.displaycolumn = "NAME";
+        /// this.AGENTRECORD.type = "CUSTOMER";
+        /// this.AGENTRECORD.id = "";
+        /// this.AGENTRECORD.code = "";
+        /// this.AGENTRECORD.name = "";
 
-        this.BRRECORD = new SearchTable();
-        this.BRRECORD.controlname = "BRANCH";
-        this.BRRECORD.displaycolumn = "CODE";
-        this.BRRECORD.type = "BRANCH";
-        this.BRRECORD.id = "";
-        this.BRRECORD.code = "";
-        this.BRRECORD.name = "";
+        /// this.BRRECORD = new SearchTable();
+        /// this.BRRECORD.controlname = "BRANCH";
+        /// this.BRRECORD.displaycolumn = "CODE";
+        /// this.BRRECORD.type = "BRANCH";
+        /// this.BRRECORD.id = "";
+        /// this.BRRECORD.code = "";
+        /// this.BRRECORD.name = "";
     }
 
     LovSelected(_Record: SearchTable) {
 
         if (_Record.controlname == "AGENT") {
-            this.agent_id = _Record.id;
-            this.agent_code = _Record.code;
-            this.agent_name = _Record.name;
+            this.ms.state.agent_id = _Record.id;
+            this.ms.state.agent_code = _Record.code;
+            this.ms.state.agent_name = _Record.name;
         }
         if (_Record.controlname == "BRANCH") {
-            this.branch_code = _Record.code;
-            this.branch_name = _Record.name;
+            this.ms.state.branch_code = _Record.code;
+            this.ms.state.branch_name = _Record.name;
         }
     }
     LoadCombo() {
@@ -160,11 +182,11 @@ export class CostGstRptComponent {
 
     //function for handling LIST/NEW/EDIT Buttons
     ActionHandler(action: string, id: string) {
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (action == 'LIST') {
-            this.mode = '';
-            this.pkid = '';
-            this.currentTab = 'LIST';
+            this.ms.state.mode = '';
+            this.ms.state.pkid = '';
+            this.ms.state.currentTab = 'LIST';
         }
     }
 
@@ -175,9 +197,9 @@ export class CostGstRptComponent {
 
         if (this.menu_record.rights_admin)
             this.disableSave = false;
-        if (this.mode == "ADD" && this.menu_record.rights_add)
+        if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
             this.disableSave = false;
-        if (this.mode == "EDIT" && this.menu_record.rights_edit)
+        if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
             this.disableSave = false;
 
         return this.disableSave;
@@ -186,53 +208,56 @@ export class CostGstRptComponent {
     // Query List Data
     List(_type: string) {
 
-        this.ErrorMessage = '';
-        if (this.from_date.trim().length <= 0) {
-            this.ErrorMessage = "From Date Cannot Be Blank";
-            alert(this.ErrorMessage);
+        this.ms.state.ErrorMessage = '';
+        if (this.ms.state.from_date.trim().length <= 0) {
+            this.ms.state.ErrorMessage = "From Date Cannot Be Blank";
+            alert(this.ms.state.ErrorMessage);
             return;
         }
-        if (this.to_date.trim().length <= 0) {
-            this.ErrorMessage = "To Date Cannot Be Blank";
-            alert(this.ErrorMessage);
+        if (this.ms.state.to_date.trim().length <= 0) {
+            this.ms.state.ErrorMessage = "To Date Cannot Be Blank";
+            alert(this.ms.state.ErrorMessage);
             return;
         }
 
         this.loading = true;
-        this.pkid = this.gs.getGuid();
-        this.SearchData.pkid = this.pkid;
+        this.ms.state.pkid = this.gs.getGuid();
+        this.SearchData.pkid = this.ms.state.pkid;
         this.SearchData.report_folder = this.gs.globalVariables.report_folder;
         this.SearchData.company_code = this.gs.globalVariables.comp_code;
-        if (this.branch_code) {
-            this.SearchData.branch_code = this.branch_code;
-            this.SearchData.branch_name = this.branch_name;
+        if (this.ms.state.branch_code) {
+            this.SearchData.branch_code = this.ms.state.branch_code;
+            this.SearchData.branch_name = this.ms.state.branch_name;
         } else {
             this.SearchData.branch_code = '';
             this.SearchData.branch_name = '';
         }
         this.SearchData.year_code = this.gs.globalVariables.year_code;
-        this.SearchData.searchstring = this.searchstring.toUpperCase();
+        this.SearchData.searchstring = this.ms.state.searchstring.toUpperCase();
         this.SearchData.type = _type;
-        this.SearchData.from_date = this.from_date;
-        this.SearchData.to_date = this.to_date;
-        this.SearchData.agent_id = this.agent_id;
-        this.SearchData.agent_name = this.agent_name;
+        this.SearchData.from_date = this.ms.state.from_date;
+        this.SearchData.to_date = this.ms.state.to_date;
+        this.SearchData.agent_id = this.ms.state.agent_id;
+        this.SearchData.agent_name = this.ms.state.agent_name;
 
-        this.ErrorMessage = '';
-        this.mainService.CostGstList(this.SearchData)
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
+        this.ms.state.ErrorMessage = '';
+        this.ms.CostGstList(this.SearchData)
             .subscribe(response => {
                 this.loading = false;
                 if (_type == 'EXCEL')
                     this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
                 else {
-                    this.RecordList = response.list;
+                    this.ms.state.RecordList = response.list;
                 }
             },
                 error => {
                     this.loading = false;
-                    this.RecordList = null;
-                    this.ErrorMessage = this.gs.getError(error);
-                    alert(this.ErrorMessage);
+                    /// this.RecordList = null;
+                    this.ms.state.RecordList = [];
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
+                    alert(this.ms.state.ErrorMessage);
                 });
     }
 
@@ -240,7 +265,8 @@ export class CostGstRptComponent {
         this.gs.DownloadFile(this.gs.globalVariables.report_folder, filename, filetype, filedisplayname);
     }
     OnChange(field: string) {
-        this.RecordList = null;
+        /// this.RecordList = null;
+        this.ms.state.RecordList = [];
 
     }
     Close() {
