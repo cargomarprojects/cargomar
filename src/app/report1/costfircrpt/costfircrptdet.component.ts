@@ -3,7 +3,8 @@ import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { CostFircRpt } from '../models/costfircrpt';
-import { RepService } from '../services/report.service';
+import { CostFircRptService } from '../services/costfircrpt.service';
+/// import { RepService } from '../services/report.service';
 
 @Component({
     selector: 'app-costfircrptdet',
@@ -37,7 +38,8 @@ export class CostFircRptDetComponent {
     selectedRowIndex = 0;
 
     constructor(
-        private mainService: RepService,
+        /// private mainService: RepService,
+        private mainService: CostFircRptService,
         private route: ActivatedRoute,
         public gs: GlobalService
     ) {

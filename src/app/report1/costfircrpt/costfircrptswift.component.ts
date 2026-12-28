@@ -4,11 +4,13 @@ import { NgbModal, ModalDismissReasons } from '@ng-bootstrap/ng-bootstrap';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { CostFircRpt } from '../models/costfircrpt';
+import { CostFircRptService } from '../services/costfircrpt.service';
 import { RepService } from '../services/report.service';
 
 @Component({
     selector: 'app-costfircrptswift',
     templateUrl: './costfircrptswift.component.html',
+    // providers: [RepService]
 })
 export class CostFircRptSWiftComponent {
 
@@ -49,7 +51,8 @@ export class CostFircRptSWiftComponent {
 
     constructor(
         private modalService: NgbModal,
-        private mainService: RepService,
+        /// private mainService: RepService,
+        private mainService: CostFircRptService,
         private route: ActivatedRoute,
         public gs: GlobalService
     ) {
