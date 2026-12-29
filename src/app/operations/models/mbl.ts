@@ -134,6 +134,7 @@ export class Mblm {
   mbl_coloader_name: string;
   mbl_ship_conf_date: string;
   mbl_cargo_handover_date: string;
+  mbl_stage: string;
 
   lock_record: boolean;
 
@@ -141,7 +142,7 @@ export class Mblm {
   rec_category: string;
   rec_created_by: string;
   rec_created_date: string;
-  
+
   _globalvariables: GlobalVariables;
   HblList: Hblm[] = [];
   TransitList: Trackingm[] = [];

@@ -71,6 +71,8 @@ export class ImpMblSeaAirComponent {
   chk_foldersent: boolean = false;
   foldersent: boolean = false;
   folder_chk: boolean = false;
+  shipmentstage: string = "ALL";
+  jobtype: string = "ALL";
 
   mode = '';
   pkid = '';
@@ -609,7 +611,9 @@ export class ImpMblSeaAirComponent {
       page_rowcount: this.page_rowcount,
       from_date: this.gs.globalData.mbl_fromdate,
       to_date: this.gs.globalData.mbl_todate,
-      report_folder: this.gs.globalVariables.report_folder
+      report_folder: this.gs.globalVariables.report_folder,
+      jobtype: this.jobtype,
+      shipmentstage: this.shipmentstage
     };
 
     this.ErrorMessage = '';
@@ -728,7 +732,7 @@ export class ImpMblSeaAirComponent {
     this.Record.mbl_ship_conf_date = '';
     this.Record.mbl_cargo_handover_date = '';
     this.Record.mbl_track_comments = '';
-
+    this.Record.mbl_stage = 'CARRIER A/N PENDING';
     this.InitDefault();
     this.InitLov();
     this.Record.lock_record = false;
@@ -876,6 +880,7 @@ export class ImpMblSeaAirComponent {
         this.mode = 'EDIT';
         this.Record.rec_mode = this.mode;
         this.foldersent = response.foldersent;
+        this.Record.mbl_stage = response.mbl_stage;
         alert(this.InfoMessage);
         this.RefreshList();
       },
@@ -1185,6 +1190,8 @@ export class ImpMblSeaAirComponent {
             this.ErrorMessage = response.serror;
           else {
             this.foldersent = response.foldersent;
+            if (this.foldersent)
+              this.Record.mbl_stage = 'SHIPMENT COMPLETED';
             this.InfoMessage = 'Save Complete';
           }
         }

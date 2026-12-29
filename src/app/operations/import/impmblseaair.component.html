@@ -1,8 +1,10 @@
 <div class="page-header">
   <div class="col">
     <label>{{title}}</label>
-    <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('LIST','')" class="btn btn-primary btn-sm">List</button>
-    <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('ADD','')" class="btn btn-primary btn-sm">New</button>
+    <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('LIST','')"
+      class="btn btn-primary btn-sm">List</button>
+    <button *ngIf="!invokefromRpt" [disabled]="loading" (click)="ActionHandler('ADD','')"
+      class="btn btn-primary btn-sm">New</button>
     <button *ngIf="!invokefromRpt" class="btn btn-primary btn-sm" (click)="Close()">Close</button>
     <button *ngIf="invokefromRpt" class="btn btn-primary btn-sm" (click)="Return()">Return</button>
     <i *ngIf="loading" class="fa fa-spinner"></i>
@@ -14,7 +16,7 @@
   <div class="page-search">
 
     <div class="row">
-      <div class="col-sm-12">
+      <!-- <div class="col-sm-12">
         <div class="form-group row">
           <label style="padding-right:0px" class="col-sm-1 col-form-label col-form-label-sm">From Date</label>
           <div style="padding-right:0px;padding-left:0px" class="col-sm-1">
@@ -26,7 +28,6 @@
             <app-date [inputdate]="gs.globalData.mbl_todate" (ValueChanged)="gs.globalData.mbl_todate=$event">
             </app-date>
           </div>
-          <!-- <label style="padding-right:0px" class="col-sm-1 col-form-label col-form-label-sm">Search</label> -->
           <div class="col-sm-2" style="padding-right:0px">
             <select class="form-control form-control-sm" [(ngModel)]="searchby">
               <option [value]="'ALL'">ALL</option>
@@ -54,7 +55,89 @@
               class="btn btn-primary btn-sm">Print</button>
           </div>
         </div>
+      </div> -->
+      <div class="col-sm-3">
+        <div class="form-group row">
+          <label style="padding-right:0px" class="col-sm-4 col-form-label col-form-label-sm">From Date</label>
+          <div style="padding-right:0px;padding-left:0px" class="col-sm-8">
+            <app-date [inputdate]="gs.globalData.mbl_fromdate" (ValueChanged)="gs.globalData.mbl_fromdate=$event">
+            </app-date>
+          </div>
+        </div>
+        <div class="form-group row">
+          <label style="padding-right:0px" class="col-sm-4 col-form-label col-form-label-sm">To Date</label>
+          <div style="padding-right:0px;padding-left:0px" class="col-sm-8">
+            <app-date [inputdate]="gs.globalData.mbl_todate" (ValueChanged)="gs.globalData.mbl_todate=$event">
+            </app-date>
+          </div>
+        </div>
       </div>
+      <div class="col-sm-3">
+        <div class="form-group row">
+          <label style="padding-right:0px" class="col-sm-4 col-form-label col-form-label-sm">Type</label>
+          <div style="padding-right:0px;padding-left:0px" class="col-sm-8">
+            <select class="form-control form-control-sm" name="jtype" [(ngModel)]="jobtype">
+              <option [value]="'ALL'">ALL</option>
+              <option [value]="'BOTH'">BOTH</option>
+              <option [value]="'CLEARING'">CLEARING</option>
+              <option [value]="'FORWARDING'">FORWARDING</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group row">
+          <label style="padding-right:0px" class="col-sm-4 col-form-label col-form-label-sm">Shpt.Stage</label>
+          <div style="padding-right:0px;padding-left:0px" class="col-sm-8">
+            <select class="form-control form-control-sm" name="stype" [(ngModel)]="shipmentstage">
+              <option [value]="'ALL'">ALL</option>
+              <option [value]="''">NIL</option>
+              <option [value]="'CARRIER A/N PENDING'">CARRIER A/N PENDING</option>
+              <option [value]="'CARRIER A/N RECEIVED'">CARRIER A/N RECEIVED</option>
+              <option [value]="'OUR A/N SENT'">OUR A/N SENT</option>
+              <option [value]="'CUSTOMS CLEARED'">CUSTOMS CLEARED</option>
+              <option [value]="'CARGO RELEASED'">CARGO RELEASED</option>
+              <option [value]="'CARGO DELIVERED'">CARGO DELIVERED</option>
+              <option [value]="'SHIPMENT COMPLETED'">SHIPMENT COMPLETED</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="form-group row">
+          <div class="col-sm-12" style="padding-right:0px">
+            <select class="form-control form-control-sm" [(ngModel)]="searchby">
+              <option [value]="'ALL'">ALL</option>
+              <option [value]="'MBLBK'"><span *ngIf="type=='SEA IMPORT'">MBLBK#</span><span
+                  *ngIf="type=='AIR IMPORT'">MAWBK#</span></option>
+              <option [value]="'MBLNO'"><span *ngIf="type=='SEA IMPORT'">MBL#</span><span
+                  *ngIf="type=='AIR IMPORT'">MAWB#</span></option>
+              <option [value]="'BOOKNO'">BOOK#</option>
+              <option [value]="'FOLDER'">FOLDER</option>
+              <option [value]="'AGENT'">AGENT</option>
+              <option [value]="'CARRIER'">CARRIER</option>
+              <option [value]="'POL'">POL</option>
+              <option [value]="'POD'">POD</option>
+              <option [value]="'BENO'">BENO</option>
+              <option *ngIf="type=='SEA IMPORT'" [value]="'CONTAINER'">CONTAINER</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group row">
+          <div class="col-sm-12" style="padding-right:0px">
+            <input type="text" class="col form-control form-control-sm" name="Search" [(ngModel)]="searchstring"
+              (blur)="OnBlur('searchstring')" />
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="form-group row">
+          <div class="col-sm-12">
+            <button [disabled]="loading" (click)="List('NEW')" class="btn btn-primary btn-sm">Search</button>
+            <button *ngIf='bPrint' [disabled]="loading" (click)="List('EXCEL')"
+              class="btn btn-primary btn-sm">Print</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -79,6 +162,7 @@
         <tr>
           <th><span *ngIf="type=='SEA IMPORT'">MBLBK#</span><span *ngIf="type=='AIR IMPORT'">MAWBK#</span></th>
           <th>DATE</th>
+          <th>SHPT.STAGE</th>
           <th>BOOK#</th>
           <th><span *ngIf="type=='SEA IMPORT'">MBL#</span><span *ngIf="type=='AIR IMPORT'">MAWB#</span></th>
           <th><span *ngIf="type=='SEA IMPORT'">MBL DATE</span><span *ngIf="type=='AIR IMPORT'">MAWB DATE</span></th>
@@ -91,6 +175,7 @@
           <th>POL</th>
           <th>POD</th>
           <th>POFD</th>
+          <th>JOB.TYPE</th>
           <th *ngIf="type == 'SEA IMPORT'" class="text-right">TEU</th>
           <th *ngIf="type == 'AIR IMPORT'" class="text-right">GR.WT</th>
           <th *ngIf="type == 'AIR IMPORT'" class="text-right">CH.WT</th>
@@ -111,6 +196,7 @@
           (mousedown)="selectedRowIndex=i">
           <td class="hlink" (click)="ActionHandler('EDIT',rec.mbl_pkid)">{{rec.mbl_bookslno}}</td>
           <td>{{rec.mbl_cf_date}}</td>
+          <td>{{rec.mbl_stage}}</td>
           <td>{{rec.mbl_book_no}}</td>
           <td>{{rec.mbl_no}}</td>
           <td>{{rec.mbl_date}}</td>
@@ -123,6 +209,7 @@
           <td>{{rec.mbl_pol_name}}</td>
           <td>{{rec.mbl_pod_name}}</td>
           <td>{{rec.mbl_pofd_name}}</td>
+          <td>{{rec.mbl_jobtype}}</td>
           <td *ngIf="type == 'SEA IMPORT'" class="text-right">{{rec.mbl_teu}}</td>
           <td *ngIf="type == 'AIR IMPORT'" class="text-right">{{rec.mbl_grwt | number : '1.3-3'}}</td>
           <td *ngIf="type == 'AIR IMPORT'" class="text-right">{{rec.mbl_chwt | number : '1.3-3'}}</td>
@@ -486,7 +573,21 @@
                     (blur)="OnBlur('mbl_description')" required maxlength="60" />
                 </div>
               </div>
-
+              <div class="form-group row">
+                <label class="col-sm-2 col-form-label col-form-label-sm">Shpt.Stage</label>
+                <div class="col-sm-10">
+                  <select class="form-control form-control-sm" [(ngModel)]="Record.mbl_stage">
+                    <option [value]="''">NIL</option>
+                    <option [value]="'CARRIER A/N PENDING'">CARRIER A/N PENDING</option>
+                    <option [value]="'CARRIER A/N RECEIVED'">CARRIER A/N RECEIVED</option>
+                    <option [value]="'OUR A/N SENT'">OUR A/N SENT</option>
+                    <option [value]="'CUSTOMS CLEARED'">CUSTOMS CLEARED</option>
+                    <option [value]="'CARGO RELEASED'">CARGO RELEASED</option>
+                    <option [value]="'CARGO DELIVERED'">CARGO DELIVERED</option>
+                    <option [value]="'SHIPMENT COMPLETED'">SHIPMENT COMPLETED</option>
+                  </select>
+                </div>
+              </div>
               <div class="form-group row">
                 <div *ngIf="type == 'SEA IMPORT'" class="offset-2 col-8">
                   <button [disabled]="(loading || Record.mbl_folder_no != ''|| mode=='ADD')"
