@@ -117,6 +117,7 @@ export class GstReconRepComponent {
     this.bAdmin = false;
     this.bPrint = false;
     this.bSave = false;
+    this.bDocs = false;
     this.bLock = false;
     this.bSaveRc = false;
     this.bAmendment = this.gs.globalVariables.user_code == "ADMIN";
@@ -128,6 +129,7 @@ export class GstReconRepComponent {
       this.bCompany = this.menu_record.rights_company;
       this.bAdmin = this.menu_record.rights_admin;
       this.bPrint = this.menu_record.rights_print;
+      this.bDocs = this.menu_record.rights_docs;
       if (this.menu_record.rights_add || this.menu_record.rights_edit)
         this.bSave = true;
       if (this.menu_record.rights_approval.length > 0) {

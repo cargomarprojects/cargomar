@@ -129,7 +129,7 @@ export class GstReconRepService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/GstReconRep/SaveIncludeItc', SearchData, this.gs.headerparam2('authorized'));
   }
 
- ImsRejectedList(SearchData: any) {
+  ImsRejectedList(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/GstReconRep/ImsRejectedList', SearchData, this.gs.headerparam2('authorized'));
   }
 
@@ -149,6 +149,9 @@ export class GstReconRepService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/GstReconRep/UpdateRcItcClaim', SearchData, this.gs.headerparam2('authorized'));
   }
 
+  GetDocHeaderID(SearchData: any) {
+    return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/GstReconRep/GetDocHeaderID', SearchData, this.gs.headerparam2('authorized'));
+  }
 
 }
 

@@ -24,6 +24,7 @@ export class GstReconRepItcComponent {
   @Input() bCompany: boolean = false;
   @Input() bAmendment: boolean = false;
   @Input() bLock: boolean = false;
+   
 
   InitCompleted: boolean = false;
   menu_record: any;
@@ -38,6 +39,8 @@ export class GstReconRepItcComponent {
 
   gstin_supplier: string = "";
   period_id: string = "";
+  doc_gst_pkid: string = "";
+  doc_upload_desc: string = "";
   //period: string = "";
   // claim_period: string = "";
 
@@ -571,5 +574,49 @@ export class GstReconRepItcComponent {
   closeModal() {
     this.modal.close();
 
+  }
+
+  ShowDocuments(doc: any) {
+
+    this.open(doc);
+  }
+
+
+  GetDocHeaderID(doc: any) {
+    this.ErrorMessage = '';
+    this.loading = true;
+    let SearchData = {
+      state_code: '',
+      download_period: ''
+    };
+    SearchData.download_period = this.mainService.state.gst_recon_itc_year + this.mainService.state.gst_recon_itc_month;
+    SearchData.state_code = this.mainService.state.gst_recon_itc_state_code;
+    this.ErrorMessage = '';
+    this.mainService.GetDocHeaderID(SearchData)
+      .subscribe(response => {
+        this.loading = false;
+        this.doc_gst_pkid = response.gst_pkid;
+        this.doc_upload_desc = this.mainService.state.gst_recon_itc_state_name + '-' + this.mainService.state.gst_recon_itc_year + ' ' + this.getMonthName(this.mainService.state.gst_recon_itc_month);
+        if (this.doc_gst_pkid)
+          this.open(doc);
+        else
+          alert('Invalid ID');
+      },
+        error => {
+          this.loading = false;
+          this.ErrorMessage = this.gs.getError(error);
+          alert(this.ErrorMessage);
+        });
+  }
+
+  getMonthName(_id: string) {
+    let smon: string = _id;
+    if (this.MonList != null) {
+      var REC = this.MonList.find(rec => rec.id == _id);
+      if (REC != null) {
+        smon = REC.name;
+      }
+    }
+    return smon;
   }
 }

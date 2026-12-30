@@ -65,7 +65,8 @@
               class="btn btn-primary btn-sm mr-1">Excel</button>
             <button *ngIf="bLock" [disabled]="loading" (click)="LockState()"
               class="btn btn-primary btn-sm">Lock</button>
-
+            <button *ngIf="bDocs" [disabled]="loading" (click)="GetDocHeaderID(doc)"
+              class="btn btn-primary btn-sm">Doc</button>
           </div>
         </div>
       </div>
@@ -182,9 +183,10 @@
               <option [value]="'PENDING'">PENDING</option>
               <option [value]="'REJECTED'">REJECTED</option>
               <option [value]="'POS'">POS</option>
-              <option *ngIf="rec.download_source=='GSTR-2B'"  [value]="'IMS-PENDING'">IMS-PENDING</option>
-              <option *ngIf="rec.download_source=='GSTR-2B'"  [value]="'IMS-REJECTED'">IMS-REJECTED</option>
-              <option  *ngIf="rec.download_source=='PURCHASE'" [value]="'UNCLAIMED ITC REVERSAL - PY'">UNCLAIMED ITC REVERSAL - PY</option>
+              <option *ngIf="rec.download_source=='GSTR-2B'" [value]="'IMS-PENDING'">IMS-PENDING</option>
+              <option *ngIf="rec.download_source=='GSTR-2B'" [value]="'IMS-REJECTED'">IMS-REJECTED</option>
+              <option *ngIf="rec.download_source=='PURCHASE'" [value]="'UNCLAIMED ITC REVERSAL - PY'">UNCLAIMED ITC
+                REVERSAL - PY</option>
               <option [value]="'OP'">OP</option>
               <option [value]="'P.Y'">P.Y</option>
             </select>
@@ -301,4 +303,19 @@
     </div>
   </div>
 
+</ng-template>
+
+<ng-template #doc let-c="close" let-d="dismiss">
+  <div class="modal-header">
+     <h4 class="modal-title">Documents&nbsp;<span *ngIf="doc_upload_desc" style="color: red">{{doc_upload_desc}}</span></h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-upload [pkid]="doc_gst_pkid" [type]="'GSTR2B-ITC'"></app-upload>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-light" (click)="c('Close click')">Close</button>
+  </div>
 </ng-template>
