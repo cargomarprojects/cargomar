@@ -732,7 +732,7 @@ export class ImpMblSeaAirComponent {
     this.Record.mbl_ship_conf_date = '';
     this.Record.mbl_cargo_handover_date = '';
     this.Record.mbl_track_comments = '';
-    this.Record.mbl_stage = 'CARRIER A/N PENDING';
+    this.Record.mbl_stage = 'WAITING FOR CARRIER A/N';
     this.InitDefault();
     this.InitLov();
     this.Record.lock_record = false;
@@ -1002,6 +1002,7 @@ export class ImpMblSeaAirComponent {
       REC.mbl_chwt = this.Record.mbl_chwt;
       REC.mbl_exp_name = this.Record.mbl_exp_name;
       REC.mbl_imp_name = this.Record.mbl_imp_name;
+      REC.mbl_stage = this.Record.mbl_stage;
     }
   }
 
@@ -1344,6 +1345,43 @@ export class ImpMblSeaAirComponent {
 
   Return() {
     this.gs.ClosePage('', false);
+  }
+
+
+  UpdateShipmentStage() {
+    this.loading = true;
+    this.InfoMessage = "";
+    this.ErrorMessage = "";
+    let SearchData = {
+      pkid: '',
+      hbl_folder_no: '',
+      hbl_folder_sent_date: '',
+      user_code: '',
+      hbl_stage: '',
+      company_code: '',
+      branch_code: '',
+      rec_category: ''
+    };
+
+    SearchData.pkid = this.Record.mbl_pkid;
+    SearchData.hbl_folder_no = this.Record.mbl_folder_no;
+    SearchData.hbl_folder_sent_date = this.Record.mbl_folder_sent_date;
+    SearchData.hbl_stage = this.Record.mbl_stage;
+    SearchData.company_code = this.gs.globalVariables.comp_code,
+      SearchData.branch_code = this.gs.globalVariables.branch_code,
+      SearchData.rec_category = this.type;
+    SearchData.user_code = this.gs.globalVariables.user_code;
+    this.mainService.UpdateShipmentStage(SearchData)
+      .subscribe(response => {
+        this.loading = false;
+        this.Record.mbl_stage = response.mbl_stage;
+        this.RefreshList();
+      },
+        error => {
+          this.loading = false;
+          this.ErrorMessage = this.gs.getError(error);
+          alert(this.ErrorMessage);
+        });
   }
 
 }

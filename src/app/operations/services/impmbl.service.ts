@@ -46,5 +46,8 @@ export class ImpMblService {
       return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/ImpMbl/UpdateTracking', Record, this.gs.headerparam2('authorized'));
     }
 
+    UpdateShipmentStage(SearchData: any) {
+      return this.http2.post<any>(this.gs.baseUrl + '/api/Operations/ImpMbl/UpdateShipmentStage', SearchData, this.gs.headerparam2('authorized'));
+    }
 }
 
