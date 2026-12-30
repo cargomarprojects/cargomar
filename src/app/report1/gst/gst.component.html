@@ -399,6 +399,9 @@
             <th class="text-right">GST-AMT</th>
             <th>GST-RET-STATUS</th>
             <th>GST-CLAIM-PRD</th>
+            <th *ngIf="display_format_type=='PURCHASE'">PYMT-DATE</th>
+            <th *ngIf="display_format_type=='PURCHASE'" class="text-right">AMT-PAID</th>
+            <th *ngIf="display_format_type=='PURCHASE'">PEND-DAYS</th>
           </tr>
         </thead>
         <tbody class="page-body-tbody">
@@ -430,6 +433,9 @@
             <td align='right'>{{ rec.jv_gst_amt | number : '1.2-2' }}</td>
             <td>{{rec.jvh_gst_ret_status}}</td>
             <td>{{rec.jvh_gst_claimed_period_disp}}</td>
+            <td *ngIf="display_format_type=='PURCHASE'">{{rec.jvh_paid_date}}</td>
+            <td *ngIf="display_format_type=='PURCHASE'" align='right'>{{ rec.jvh_paid_amt | number : '1.2-2' }}</td>
+            <td *ngIf="display_format_type=='PURCHASE'">{{rec.jvh_pay_pending_days}}</td>
           </tr>
         </tbody>
       </table>
