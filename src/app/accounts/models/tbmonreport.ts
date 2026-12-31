@@ -27,3 +27,45 @@ export class TBMonReport {
     rec_mode: string;
     _globalvariables: GlobalVariables;
 }
+
+export interface iTBMonReportModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: TBMonReport[];
+
+  ErrorMessage: string;
+
+  //Search Values
+  acc_id: string;
+  acc_code: string;
+  acc_name: string;
+  branch_code: string;
+  branch_name: string;
+  searchstring: string;
+
+};
+
+export const initialState: iTBMonReportModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+
+  acc_id: '',
+  acc_code: '',
+  acc_name: '',
+  branch_code: '',
+  branch_name: '',
+  searchstring: '',
+
+}
