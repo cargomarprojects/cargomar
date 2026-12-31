@@ -273,6 +273,8 @@ export class ArApComponent {
         this.PARTYRECORD.where = " acc_type_id in (select actype_pkid from actypem where rec_company_code ='" + this.gs.globalVariables.comp_code + "'  and actype_name = 'CREDITORS') ";
       if (this.type == 'PN-JV' || this.type == 'PN-CI')
         this.PARTYRECORD.where = " (acc_type_id in (select actype_pkid from actypem where rec_company_code ='" + this.gs.globalVariables.comp_code + "'  and actype_name in ('CREDITORS','ASSET'))) or (acc_group_id in (select acgrp_pkid from acgroupm where rec_company_code ='" + this.gs.globalVariables.comp_code + "'  and acgrp_name in ('SECURED LOANS'))) ";
+      if (this.type == 'PN-RC')
+        this.PARTYRECORD.where = " (acc_pkid in (select cust_pkid from customerm where rec_company_code ='" + this.gs.globalVariables.comp_code + "'  and cust_is_ungst='Y') )";
     }
     if (saction == 'PARTYADDRESS' || saction == '') {
       this.PARTYADDRECORD = new SearchTable();
@@ -368,10 +370,6 @@ export class ArApComponent {
       this.Record.jvh_acc_id = _Record.id;
       this.Record.jvh_acc_code = _Record.code;
       this.Record.jvh_acc_name = _Record.name;
-
-
-
-
 
       if (_bchanged) {
         this.InitLov('PARTYADDRESS');
@@ -667,7 +665,7 @@ export class ArApComponent {
     if (this.subtype == "AP")
       this.Record.jvh_cc_category = "MBL SEA EXPORT";
 
-    // General Expenses
+    // General Expenses or General Expenses RCM
     if (this.editdoc == 'N') {
       this.Record.jvh_cc_category = "NA";
       this.lock_cc = true;
@@ -695,6 +693,10 @@ export class ArApComponent {
     else
       this.Record.jvh_banktype = 'NA';
     this.Record.jvh_crdays = 0;
+
+    //General Expenses RCM
+    if (this.type == 'PN-RC')
+      this.Record.jvh_rc = true;
 
     this.ProcessPendingList = false;
 
@@ -1259,7 +1261,7 @@ export class ArApComponent {
   onFocusout(field: string, _content: any = null) {
     var oldChar2 = / /gi;//replace all blank space in a string
     if (field == 'jvh_reference') {
-      if (this.type == 'PN' || this.type == 'PN-JV') {
+      if (this.type == 'PN' || this.type == 'PN-JV' || this.type == 'PN-RC') {
         this.Record.jvh_reference = this.Record.jvh_reference.replace(oldChar2, '').toUpperCase();
       }
       if (!this.gs.isBlank(this.Record.jvh_reference)) {
@@ -1268,7 +1270,7 @@ export class ArApComponent {
     }
 
     if (field == 'jvh_org_invno') {
-      if (this.type == 'PN' || this.type == 'PN-JV') {
+      if (this.type == 'PN' || this.type == 'PN-JV' || this.type == 'PN-RC') {
         this.Record.jvh_org_invno = this.Record.jvh_org_invno.replace(oldChar2, '').toUpperCase();
       }
       if (!this.gs.isBlank(this.Record.jvh_org_invno)) {
@@ -1277,7 +1279,7 @@ export class ArApComponent {
     }
 
     if (field === 'jvh_reference_date') {
-      if (this.type == 'PN' || this.type == 'PN-JV') {
+      if (this.type == 'PN' || this.type == 'PN-JV' || this.type == 'PN-RC') {
         if (!this.gs.isBlank(this.Record.jvh_date) && !this.gs.isBlank(this.Record.jvh_reference_date)) {
           this.IsDatesInSameMonth(this.Record.jvh_reference_date, _content);
         }
@@ -1285,7 +1287,7 @@ export class ArApComponent {
     }
 
     if (field === 'jvh_org_invdt') {
-      if (this.type == 'PN' || this.type == 'PN-JV') {
+      if (this.type == 'PN' || this.type == 'PN-JV' || this.type == 'PN-RC') {
         if (!this.gs.isBlank(this.Record.jvh_date) && !this.gs.isBlank(this.Record.jvh_org_invdt)) {
           this.IsDatesInSameMonth(this.Record.jvh_org_invdt, _content);
         }
@@ -1797,7 +1799,7 @@ export class ArApComponent {
     }
 
 
-    if (this.type == "PN-JV" && this.Recorddet.jv_drcr == "DR") {
+    if ((this.type == "PN-JV" || this.type == "PN-RC") && this.Recorddet.jv_drcr == "DR") {
       if (this.Recorddet.jv_acc_type_name == 'DIRECT INCOME' || this.Recorddet.jv_acc_type_name == 'DIRECT EXPENSE' || this.Recorddet.jv_acc_type_name == 'INDIRECT INCOME' || this.Recorddet.jv_acc_type_name == 'INDIRECT EXPENSE') {
         if (this.Recorddet.jv_paid_to.toString().trim().length <= 0) {
           this.ErrorMessage = 'Paid to cannot be blank';
@@ -2617,7 +2619,7 @@ export class ArApComponent {
   }
 
   getNarration() {
-    if (this.type != 'PN-JV')
+    if (this.type != 'PN-JV' && this.type != 'PN-RC')
       return;
     let str: string = '';
     let catg: string = '';

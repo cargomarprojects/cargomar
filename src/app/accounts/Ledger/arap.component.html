@@ -240,9 +240,9 @@
         </div>
 
         <div class="form-group row">
-          <label *ngIf="!(mode == 'EDIT'&&lock_record&&type=='PN-JV')"
+          <label *ngIf="!(mode == 'EDIT'&&lock_record&&(type=='PN-JV'||type=='PN-RC'))"
             class="col-2 col-form-label col-form-label-sm">Desc</label>
-          <div *ngIf="mode == 'EDIT'&&lock_record&&type=='PN-JV'" class="col-2">
+          <div *ngIf="mode == 'EDIT'&&lock_record&&(type=='PN-JV'||type=='PN-RC')" class="col-2">
             <button [disabled]="loading" (click)="UpdateInvoice()" class="btn btn-success btn-sm">InvUpdt</button>
           </div>
           <div class="col-5 input-group input-group-sm">
@@ -268,7 +268,7 @@
             <span>GST</span>
           </div>
           <div class="col-sm-2">
-            <input type="checkbox" [disabled]="editdoc=='Y'||type=='PN-CI'" (click)="RcCheckBox()"
+            <input type="checkbox" [disabled]="editdoc=='Y'||type=='PN-CI'||type=='PN-RC'" (click)="RcCheckBox()"
               [(ngModel)]="Record.jvh_rc">
             <span>RC</span>
           </div>
@@ -616,7 +616,7 @@
             </div>
           </div>
 
-          <div *ngIf="type=='PN-JV'" class="form-group row">
+          <div *ngIf="type=='PN-JV'||type=='PN-RC'" class="form-group row">
             <label class="col-2 col-form-label  col-form-label-sm">Paid.To</label>
             <div class="col-10">
               <input type="text" class="form-control form-control-sm" [(ngModel)]="Recorddet.jv_paid_to"
@@ -624,7 +624,7 @@
             </div>
           </div>
 
-          <div *ngIf="type=='PN-JV'" class="form-group row">
+          <div *ngIf="type=='PN-JV'||type=='PN-RC'" class="form-group row">
             <label class="col-2 col-form-label  col-form-label-sm">Pay.Reason</label>
             <div class="col-10">
               <input type="text" class="form-control form-control-sm" [(ngModel)]="Recorddet.jv_pay_reason"
@@ -711,8 +711,8 @@
       <div class="col-sm-4">
         <div class="form-group row">
           <label class="col-2 col-form-label  col-form-label-sm" (click)="getNarration()"
-            [style.text-decoration]="type=='PN-JV'?'underline':'none'"
-            [style.cursor]="type=='PN-JV'?'pointer':'default'"> Narration
+            [style.text-decoration]="type=='PN-JV'||type=='PN-RC'?'underline':'none'"
+            [style.cursor]="type=='PN-JV'||type=='PN-RC'?'pointer':'default'"> Narration
           </label>
           <div class="col-10">
             <textarea rows="3" class="form-control form-control-sm" [(ngModel)]="Record.jvh_narration" required
