@@ -264,7 +264,7 @@
         <div class="form-group row">
           <label class="col-2 col-form-label col-form-label-sm">Gst</label>
           <div class="col-sm-2">
-            <input type="checkbox" (click)="GstCheckBox()" [(ngModel)]="Record.jvh_gst">
+            <input type="checkbox" [disabled]="type=='PN-RC'" (click)="GstCheckBox()" [(ngModel)]="Record.jvh_gst">
             <span>GST</span>
           </div>
           <div class="col-sm-2">
