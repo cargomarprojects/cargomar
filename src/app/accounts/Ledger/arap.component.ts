@@ -695,9 +695,10 @@ export class ArApComponent {
     this.Record.jvh_crdays = 0;
 
     //General Expenses RCM
-    if (this.type == 'PN-RC')
+    if (this.type == 'PN-RC') {
+      this.Record.jvh_gst = true;
       this.Record.jvh_rc = true;
-
+    }
     this.ProcessPendingList = false;
 
     this.InitLov();
@@ -2529,7 +2530,10 @@ export class ArApComponent {
       }
     }
     if (this.Record.jvh_cc_category == "NA") {
-      this.ACCRECORD.where = " (acc_type_id  in(select actype_pkid from actypem where rec_company_code ='" + this.gs.globalVariables.comp_code + "' and actype_name in('DIRECT INCOME', 'DIRECT EXPENSE','INDIRECT INCOME','INDIRECT EXPENSE','ASSET')) or acc_code in ('195','194IA','TDSPAY','194H','194C','194','194A','194J','194I','192B'))";
+      if (this.type == "PN-RC")
+        this.ACCRECORD.where = " acc_rcm = 'Y' ";
+      else
+        this.ACCRECORD.where = " (acc_type_id  in(select actype_pkid from actypem where rec_company_code ='" + this.gs.globalVariables.comp_code + "' and actype_name in('DIRECT INCOME', 'DIRECT EXPENSE','INDIRECT INCOME','INDIRECT EXPENSE','ASSET')) or acc_code in ('195','194IA','TDSPAY','194H','194C','194','194A','194J','194I','192B'))";
     }
 
   }
