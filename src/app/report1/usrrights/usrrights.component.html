@@ -5,7 +5,7 @@
         <i *ngIf="loading" class="fa fa-spinner"></i>
     </div>
 </div>
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
     <div class="page-list">
         <div class="page-search">
             <div class="row">
@@ -14,18 +14,18 @@
                         <label class="col-sm-1 col-form-label col-form-label-sm">User</label>
                         <div class="col-sm-3">
                             <input type="text" class="col form-control form-control-sm" name="Searchusr"
-                                [(ngModel)]="searchuser" />
+                                [(ngModel)]="ms.state.searchuser" />
                         </div>
                         <label class="col-sm-1 col-form-label col-form-label-sm">Menu</label>
                         <div class="col-sm-3">
                             <input type="text" class="col form-control form-control-sm" name="Searchm"
-                                [(ngModel)]="searchmenu" />
+                                [(ngModel)]="ms.state.searchmenu" />
                         </div>
                         <label class="col-sm-1 col-form-label col-form-label-sm">Branch</label>
                         <div class="col-sm-3">
                             <app-autocomplete3 [controlname]="'BR'" [tabletype]="'BRANCH'" [displaycolumn]="'CODE'"
-                            [displaydata]="branch_code" (ValueChanged)="LovSelected($event)">
-                          </app-autocomplete3>
+                                [displaydata]="ms.state.branch_code" (ValueChanged)="LovSelected($event)">
+                            </app-autocomplete3>
                         </div>
                     </div>
                 </div>
@@ -64,8 +64,8 @@
                 </tr>
             </thead>
             <tbody class="page-body-tbody">
-                <tr *ngFor="let rec of RecordList; let i = index" [class.active]="i == selectedRowIndex"
-                    (mousedown)="selectedRowIndex=i">
+                <tr *ngFor="let rec of ms.state.RecordList; let i = index" [id]="'row-' + i" [class.active]="i == ms.state.selectedRowIndex"
+                    (mousedown)="ms.state.selectedRowIndex=i">
                     <td>{{rec.user_name}}</td>
                     <td>{{rec.branch_code}}</td>
                     <td>{{rec.menu_name}}</td>
@@ -88,6 +88,6 @@
 </div>
 <br />
 <App-Wait [visible]="loading" [msg]="'Please Wait'"></App-Wait>
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-    {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+    {{ms.state.ErrorMessage}}
 </div>

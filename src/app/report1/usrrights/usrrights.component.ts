@@ -1,16 +1,15 @@
 
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
-import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalService } from '../../core/services/global.service';
 import { SearchTable } from '../../shared/models/searchtable';
 import { UsrRights } from '../models/usrrights';
-import { RepService } from '../services/report.service';
+import { UsrRightsService } from '../services/usrrights.service';
 
 @Component({
   selector: 'app-usrrights',
   templateUrl: './usrrights.component.html',
-  providers: [RepService]
+  providers: [UsrRightsService]
 })
 
 export class UsrRightsComponent {
@@ -23,14 +22,14 @@ export class UsrRightsComponent {
   menu_record: any;
   sub: any;
   urlid: string;
-  selectedRowIndex = 0;
+  /// selectedRowIndex = 0;
   
-  ErrorMessage = "";
-  mode = '';
-  pkid = '';
+  /// ErrorMessage = "";
+  /// mode = '';
+  /// pkid = '';
   rec_category: string = "";
-  branch_name: string;
-  branch_code: string;
+  /// branch_name: string;
+  /// branch_code: string;
    
 
   bExcel = false;
@@ -38,9 +37,9 @@ export class UsrRightsComponent {
   bCompany = false;
   loading = false;
 
-  currentTab = 'LIST';
-  searchuser = '';
-  searchmenu = '';
+  /// currentTab = 'LIST';
+  /// searchuser = '';
+  /// searchmenu = '';
 
   SearchData = {
     type: '',
@@ -54,12 +53,13 @@ export class UsrRightsComponent {
   };
 
   // Array For Displaying List
-  RecordList: UsrRights[] = [];
+  /// RecordList: UsrRights[] = [];
   // Single Record for add/edit/view details
   Record: UsrRights = new UsrRights;
 
   constructor(
-    private mainService: RepService,
+    /// private mainService: RepService,
+    public ms: UsrRightsService,
     private route: ActivatedRoute,
     private gs: GlobalService
   ) {
@@ -84,6 +84,7 @@ export class UsrRightsComponent {
     if (!this.InitCompleted) {
       this.InitComponent();
     }
+    this.ms.init(this.menuid, this.type);
   }
 
   InitComponent() {
@@ -104,9 +105,9 @@ export class UsrRightsComponent {
 
   Init() {
      
-    this.RecordList = null;
-    this.branch_code = '';
-    this.branch_name = '';
+    /// this.RecordList = null;
+    /// this.branch_code = '';
+    /// this.branch_name = '';
 
   }
 
@@ -115,23 +116,48 @@ export class UsrRightsComponent {
     this.sub.unsubscribe();
   }
 
+  ngAfterViewInit() {
+    this.restoreRowPosition();
+  }
+
+  restoreRowPosition(){
+    setTimeout(() => {
+      this.scrollToRowPosition();
+    }, 100);
+  }
+
+  scrollToRowPosition() {
+    const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+    if (row) {
+      row.scrollIntoView({
+          behavior: 'auto',
+          block: 'center'
+      });
+    }
+  }
+
   initLov(caption: string = '') {
   }
 
   LovSelected(_Record: SearchTable) {
-    this.branch_code=_Record.code;
-    this.branch_name=_Record.name;
+    /// this.branch_code=_Record.code;
+    /// this.branch_name=_Record.name;
+
+    if (_Record.controlname == "BR") {
+      this.ms.state.branch_code=_Record.code;
+      this.ms.state.branch_name=_Record.name;
+    }
   }
   LoadCombo() {
   }
 
   //function for handling LIST/NEW/EDIT Buttons
   ActionHandler(action: string, id: string) {
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     if (action == 'LIST') {
-      this.mode = '';
-      this.pkid = '';
-      this.currentTab = 'LIST';
+      this.ms.state.mode = '';
+      this.ms.state.pkid = '';
+      this.ms.state.currentTab = 'LIST';
     }
   }
  
@@ -139,7 +165,7 @@ export class UsrRightsComponent {
   // Query List Data
   List(_type: string) {
 
-    this.ErrorMessage = '';
+    this.ms.state.ErrorMessage = '';
     // if (this.searchstring.trim().length <= 0) {
     //   this.RecordList = null;
     //   this.ErrorMessage = "Container Cannot Be Blank";
@@ -147,30 +173,33 @@ export class UsrRightsComponent {
     // }
 
     this.loading = true;
-    this.pkid = this.gs.getGuid();
+    this.ms.state.pkid = this.gs.getGuid();
     this.SearchData.type = _type;
-    this.SearchData.pkid = this.pkid;
+    this.SearchData.pkid = this.ms.state.pkid;
     this.SearchData.report_folder = this.gs.globalVariables.report_folder;
     this.SearchData.company_code = this.gs.globalVariables.comp_code;
-    this.SearchData.branch_code = this.branch_code;
-    this.SearchData.branch_name = this.branch_name;
-    this.SearchData.searchuser = this.searchuser.toUpperCase();
-    this.SearchData.searchmenu = this.searchmenu.toUpperCase();
+    this.SearchData.branch_code = this.ms.state.branch_code;
+    this.SearchData.branch_name = this.ms.state.branch_name;
+    this.SearchData.searchuser = this.ms.state.searchuser.toUpperCase();
+    this.SearchData.searchmenu = this.ms.state.searchmenu.toUpperCase();
 
-    this.ErrorMessage = '';
-    this.mainService.UserRightsList(this.SearchData)
+    this.ms.state.selectedRowIndex = 0;
+    this.restoreRowPosition();
+    this.ms.state.ErrorMessage = '';
+    this.ms.UserRightsList(this.SearchData)
       .subscribe(response => {
         this.loading = false;
         if (_type == 'EXCEL')
           this.Downloadfile(response.filename, response.filetype, response.filedisplayname);
         else {
-          this.RecordList = response.list;
+          this.ms.state.RecordList = response.list;
         }
       },
       error => {
         this.loading = false;
-        this.RecordList = null;
-        this.ErrorMessage = this.gs.getError(error);
+        /// this.RecordList = null;
+        this.ms.state.RecordList = [];
+        this.ms.state.ErrorMessage = this.gs.getError(error);
       });
   }
 
