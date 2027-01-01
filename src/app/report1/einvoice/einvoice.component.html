@@ -14,13 +14,13 @@
 
       <div class="col-md-3">
         <div class="form-group row">
-          <label class="col-2 col-form-label col-form-label-sm">FromDate</label>
+          <label class="col-2 col-form-label col-form-label-sm">From</label>
           <div class="col-10">
             <app-date [inputdate]="from_date" (ValueChanged)="from_date=$event"></app-date>
           </div>
         </div>
         <div class="form-group row">
-          <label class="col-2 col-form-label col-form-label-sm">ToDate</label>
+          <label class="col-2 col-form-label col-form-label-sm">To</label>
           <div class="col-10">
             <app-date [inputdate]="to_date" (ValueChanged)="to_date=$event"></app-date>
           </div>
@@ -33,10 +33,10 @@
         </div>
       </div>
 
-      <div class="col-md-4">
+      <div class="col-md-6">
         <div class="form-group row">
-          <label class="col-2 col-form-label col-form-label-sm">Branch</label>
-          <div class="col-10">
+          <label class="col-sm-2 col-form-label col-form-label-sm">Branch</label>
+          <div class="col-sm-6">
             <app-autocomplete3 [disabled]="!bCompany" [controlname]="controlname" [tabletype]="tabletype"
               [subtype]="subtype" [where]="where" [displaycolumn]="'NAME'" [displaydata]="displaydata"
               (ValueChanged)="LovSelected($event)">
@@ -44,8 +44,8 @@
           </div>
         </div>
         <div class="form-group row">
-          <label class="col-2 col-form-label col-form-label-sm">Type</label>
-          <div class="col-10 pt-1">
+          <label class="col-sm-2 col-form-label col-form-label-sm">Type</label>
+          <div class="col-sm-10 pt-1">
            
             <input *ngIf="binvoice" type="checkbox" [(ngModel)]="invoice" id="_chkinvoice">
             <label *ngIf="binvoice" class="col-form-label col-form-label-sm" for="_chkinvoice">INVOICE</label>
@@ -59,13 +59,16 @@
             <input *ngIf="bcn" type="checkbox" [(ngModel)]="cn" id="_chkcn">
             <label *ngIf="bcn" class="col-form-label col-form-label-sm" for="_chkcn">CN</label>
 
+            <input *ngIf="brcm" type="checkbox" [(ngModel)]="rcm" id="_chkrcm">
+            <label *ngIf="brcm" class="col-form-label col-form-label-sm" for="_chkrcm">RCM</label>
+
             <input type="checkbox" [(ngModel)]="pendinginvoice" id="_chkpendinvoice">
             <label class="col-form-label col-form-label-sm" for="_chkpendinvoice">PENDING</label>
           </div>
         </div>
         <div class="form-group row">
-          <label class="col-2 col-form-label col-form-label-sm"></label>
-          <div class="col-10">
+          <label class="col-sm-2 col-form-label col-form-label-sm"></label>
+          <div class="col-sm-10">
             <button [disabled]="loading" (click)="List('NEW')" class="btn btn-primary btn-sm mr-1">Search</button>
             <button [disabled]="loading" (click)="List('EXCEL')" class="btn btn-primary btn-sm mr-1"
               *ngIf='bPrint'>Print</button>

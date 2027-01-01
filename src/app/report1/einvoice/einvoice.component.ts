@@ -51,12 +51,14 @@ export class EinvoiceComponent {
   exportinvoice: boolean = false;
   dn: boolean = false;
   cn: boolean = false;
+  rcm: boolean = false;
 
   bmanual: boolean = false;
   binvoice: boolean = false;
   bexportinvoice: boolean = false;
   bdn: boolean = false;
   bcn: boolean = false;
+  brcm: boolean = false;
 
   gst_only: boolean = true;
   pendinginvoice: boolean = false;
@@ -93,6 +95,7 @@ export class EinvoiceComponent {
     exportinvoice: false,
     dn: false,
     cn: false,
+    rcm: false,
     pendinginvoice: false,
     page_count: 0,
     page_current: 0,
@@ -148,7 +151,7 @@ export class EinvoiceComponent {
     this.menu_record = this.gs.getMenu(this.menuid);
 
     if (this.gs.globalVariables.user_code == "ADMIN") {
-      this.binvoice = true; this.bexportinvoice = true; this.bdn = true; this.bcn = true; this.bAdmin = true;
+      this.binvoice = true; this.bexportinvoice = true; this.bdn = true; this.bcn = true; this.bAdmin = true; this.brcm = true;
     }
 
     if (this.menu_record) {
@@ -158,10 +161,10 @@ export class EinvoiceComponent {
       apr = this.menu_record.rights_approval;
 
       if (this.menu_record.rights_admin) {
-        this.binvoice = true; this.bexportinvoice = true; this.bdn = true; this.bcn = true; this.bmanual = true; this.bAdmin = true;
+        this.binvoice = true; this.bexportinvoice = true; this.bdn = true; this.bcn = true; this.bmanual = true; this.bAdmin = true; this.brcm = true;
       }
       else {
-        this.binvoice = false; this.bexportinvoice = false; this.bdn = false; this.bcn = false; this.bmanual = false; this.bAdmin = false;
+        this.binvoice = false; this.bexportinvoice = false; this.bdn = false; this.bcn = false; this.bmanual = false; this.bAdmin = false; this.brcm = false;
       }
 
       if (apr.toString().indexOf('{IN}') >= 0)
@@ -174,6 +177,8 @@ export class EinvoiceComponent {
         this.bcn = true;
       if (apr.toString().indexOf('{MANUAL}') >= 0)
         this.bmanual = true;
+      if (apr.toString().indexOf('{RCM}') >= 0)
+        this.brcm = true;
 
       this.bPrint = this.menu_record.rights_print;
       this.bEmail = this.menu_record.rights_email;
@@ -298,6 +303,7 @@ export class EinvoiceComponent {
     this.SearchData.exportinvoice = this.exportinvoice;
     this.SearchData.dn = this.dn;
     this.SearchData.cn = this.cn;
+    this.SearchData.rcm = this.rcm;
     this.SearchData.pendinginvoice = this.pendinginvoice;
     if (this.branch_code == '')
       this.SearchData.all = true;
