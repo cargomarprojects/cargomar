@@ -42,3 +42,43 @@ export class payhistoryReport {
   allocation: number;
   xref_stm_no:string;
 }
+
+export interface iPayHistoryReportModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: payhistoryReport[];
+
+  ErrorMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  agent_id: string;
+  agent_code: string;
+  agent_name: string;
+
+};
+
+export const initialState: iPayHistoryReportModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+
+  from_date: '',
+  to_date: '',
+  agent_id: '',
+  agent_code: '',
+  agent_name: '',
+
+}
