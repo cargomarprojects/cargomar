@@ -21,3 +21,41 @@ export class UsrRights {
 
     _globalvariables: GlobalVariables;
 }
+
+export interface iUsrRightsModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: UsrRights[];
+
+  ErrorMessage: string;
+
+  //Search Values
+  searchuser: string;
+  searchmenu: string;
+  branch_code: string;
+  branch_name: string;
+
+};
+
+export const initialState: iUsrRightsModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+
+  searchuser: '',
+  searchmenu: '',
+  branch_code: '',
+  branch_name: '',
+
+}

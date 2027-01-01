@@ -50,9 +50,9 @@ export class RepService {
   PrintList(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Accounts/Stmt/PrintList', SearchData, this.gs.headerparam2('authorized'));
   }
-  PendingList(SearchData: any) {
-    return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/PendingList', SearchData, this.gs.headerparam2('authorized'));
-  }
+  /// PendingList(SearchData: any) {
+  ///   return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/PendingList', SearchData, this.gs.headerparam2('authorized'));
+  /// }
 
   // DsrList(SearchData: any) {
   //   return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/DsrList', SearchData, this.gs.headerparam2('authorized'));
@@ -76,9 +76,9 @@ export class RepService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Costing/Posting/SaveRebate', Record, this.gs.headerparam2('authorized'));
   }
 
-  EgmList(SearchData: any) {
-    return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/EgmList', SearchData, this.gs.headerparam2('authorized'));
-  }
+  /// EgmList(SearchData: any) {
+  ///   return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/EgmList', SearchData, this.gs.headerparam2('authorized'));
+  /// }
 
   BrokList(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/BrokList', SearchData, this.gs.headerparam2('authorized'));
@@ -92,9 +92,9 @@ export class RepService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/AirInvList', SearchData, this.gs.headerparam2('authorized'));
   }
 
-  TeuClrList(SearchData: any) {
-    return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/TeuClrList', SearchData, this.gs.headerparam2('authorized'));
-  }
+  /// TeuClrList(SearchData: any) {
+  ///   return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/TeuClrList', SearchData, this.gs.headerparam2('authorized'));
+  /// }
 
   CostStmtList(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/CostStmtList', SearchData, this.gs.headerparam2('authorized'));
@@ -187,9 +187,9 @@ export class RepService {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/ChangeInvStatus', SearchData, this.gs.headerparam2('authorized'));
   }
 
-  UserRightsList(SearchData: any) {
-    return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/UserRightsList', SearchData, this.gs.headerparam2('authorized'));
-  }
+  /// UserRightsList(SearchData: any) {
+  ///   return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/UserRightsList', SearchData, this.gs.headerparam2('authorized'));
+  /// }
   ShipmentReport(SearchData: any) {
     return this.http2.post<any>(this.gs.baseUrl + '/api/Report1/ReportList/ShipmentReport', SearchData, this.gs.headerparam2('authorized'));
   }
