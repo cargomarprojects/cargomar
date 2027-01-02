@@ -96,7 +96,7 @@ export class CostAllocationComponent {
     }
     this.ms.init(this.menuid, this.type);
 
-    if(!this.ms.state.Initialized){
+    if (!this.ms.state.Initialized) {
       this.List('NEW');
       this.ms.state.Initialized = true;
     }
@@ -133,7 +133,7 @@ export class CostAllocationComponent {
     this.restoreRowPosition();
   }
 
-  restoreRowPosition(){
+  restoreRowPosition() {
     setTimeout(() => {
       this.scrollToRowPosition();
     }, 100);
@@ -143,8 +143,8 @@ export class CostAllocationComponent {
     const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
     if (row) {
       row.scrollIntoView({
-          behavior: 'auto',
-          block: 'center'
+        behavior: 'auto',
+        block: 'center'
       });
     }
   }
@@ -450,7 +450,7 @@ export class CostAllocationComponent {
         error => {
           this.loading = false;
           this.ms.state.ErrorMessage = this.gs.getError(error);
-
+          alert(this.ms.state.ErrorMessage);
         });
   }
 
@@ -523,7 +523,7 @@ export class CostAllocationComponent {
 
 
   Close() {
-    if(this.ms.state.currentTab != 'LIST')
+    if (this.ms.state.currentTab != 'LIST')
       this.ActionHandler('LIST', '');
     this.gs.ClosePage('home');
   }
