@@ -6,7 +6,7 @@
   </div>
 </div>
 
-<div *ngIf="currentTab=='LIST'" class="page-list">
+<div *ngIf="ms.state.currentTab=='LIST'" class="page-list">
 
   <div class="page-list">
     <div class="page-search">
@@ -15,13 +15,13 @@
           <div class="form-group row">
             <label class="col-4 col-form-label col-form-label-sm">From Date</label>
             <div class="col-8">
-              <app-date [inputdate]="from_date" (ValueChanged)="from_date=$event"></app-date>
+              <app-date [inputdate]="ms.state.from_date" (ValueChanged)="ms.state.from_date=$event"></app-date>
             </div>
           </div>
           <div class="form-group row">
             <label class="col-4 col-form-label col-form-label-sm">To Date</label>
             <div class="col-8">
-              <app-date #todate [inputdate]="to_date" (ValueChanged)="to_date=$event"></app-date>
+              <app-date #todate [inputdate]="ms.state.to_date" (ValueChanged)="ms.state.to_date=$event"></app-date>
             </div>
           </div>
         </div>
@@ -29,15 +29,19 @@
           <div class="form-group row">
             <label class="col-4 col-form-label col-form-label-sm">Shipper</label>
             <div class="col-8">
-              <app-autocomplete #ExporterLov [inputdata]="EXPRECORD" (ValueChanged)="LovSelected($event)">
-              </app-autocomplete>
+              <!-- <app-autocomplete #ExporterLov [inputdata]="EXPRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+              <app-autocomplete3 [controlname]="'SHIPPER'" [tabletype]="'CUSTOMER'" [where]="shipper_where"
+                [displaycolumn]="'NAME'" [displaydata]="ms.state.shipper_name" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
             </div>
           </div>
           <div class="form-group row">
             <label class="col-4 col-form-label col-form-label-sm">Consignee</label>
             <div class="col-8">
-              <app-autocomplete #ImporterLov [inputdata]="IMPRECORD" (ValueChanged)="LovSelected($event)">
-              </app-autocomplete>
+              <!-- <app-autocomplete #ImporterLov [inputdata]="IMPRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+              <app-autocomplete3 [controlname]="'CONSIGNEE'" [tabletype]="'CUSTOMER'" [where]="consignee_where"
+                [displaycolumn]="'NAME'" [displaydata]="ms.state.consignee_name" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
             </div>
           </div>
         </div>
@@ -45,15 +49,19 @@
           <div class="form-group row">
             <label class="col-sm-2 col-form-label col-form-label-sm">Agent</label>
             <div class="col-8">
-              <app-autocomplete #AgentAddLov [inputdata]="AGENTRECORD" (ValueChanged)="LovSelected($event)">
-              </app-autocomplete>
+              <!-- <app-autocomplete #AgentAddLov [inputdata]="AGENTRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+              <app-autocomplete3 [controlname]="'AGENT'" [tabletype]="'CUSTOMER'" [where]="agent_where"
+                [displaycolumn]="'NAME'" [displaydata]="ms.state.agent_name" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
             </div>
           </div>
           <div class="form-group row">
             <label class="col-sm-2 col-form-label col-form-label-sm">Carrier</label>
             <div class="col-8">
-              <app-autocomplete #CarrierAddLov [inputdata]="CARRIERRECORD" (ValueChanged)="LovSelected($event)">
-              </app-autocomplete>
+              <!-- <app-autocomplete #CarrierAddLov [inputdata]="CARRIERRECORD" (ValueChanged)="LovSelected($event)"></app-autocomplete> -->
+              <app-autocomplete3 [controlname]="'CARRIER'" [tabletype]="'SEA CARRIER'" [where]="''"
+                [displaycolumn]="'NAME'" [displaydata]="ms.state.carrier_name" (ValueChanged)="LovSelected($event)">
+              </app-autocomplete3>
             </div>
           </div>
 
@@ -104,7 +112,7 @@
           <div class="form-group row">
             <label class="col-sm-2 col-form-label col-form-label-sm"></label>
             <div class="col-8">
-              <input type="checkbox" [(ngModel)]="showpending" (change)="OnChange('showpending')">
+              <input type="checkbox" [(ngModel)]="ms.state.showpending" (change)="OnChange('showpending')">
               <span>Show Pending</span>
             </div>
           </div>
@@ -125,10 +133,10 @@
   </div>
 
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm mb-1">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}}
-            (Records-{{page_rowcount}})</a>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}}
+            (Records-{{ms.state.page_rowcount}})</a>
         </li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a>
@@ -164,7 +172,7 @@
           <th>REMARKS</th>
         </tr>
       </thead>
-      <tbody class="page-body-tbody" *ngFor="let rec of RecordList">
+      <tbody class="page-body-tbody" *ngFor="let rec of ms.state.RecordList">
         <tr>
           <td>{{rec.mbl_bkno}}</td>
           <td>{{rec.mbl_date}}</td>
@@ -199,10 +207,10 @@
     </table>
   </div>
   <div class="page-pager">
-    <div *ngIf="page_count">
+    <div *ngIf="ms.state.page_count">
       <ul class="pagination pagination-sm mb-1">
-        <li class="page-item"><a class="page-link">Page {{page_current}}/{{page_count}}
-            (Records-{{page_rowcount}})</a>
+        <li class="page-item"><a class="page-link">Page {{ms.state.page_current}}/{{ms.state.page_count}}
+            (Records-{{ms.state.page_rowcount}})</a>
         </li>
         <li class="page-item"><a class="page-link" (click)="List('FIRST')"><span class="fa fa-backward"></span></a></li>
         <li class="page-item"><a class="page-link" (click)="List('PREV')"><span class="fa fa-arrow-left"></span></a>
@@ -220,8 +228,8 @@
 
 <App-Wait [visible]="loading" [msg]="'Please Wait'"></App-Wait>
 
-<div *ngIf="ErrorMessage" class="alert alert-danger">
-  {{ErrorMessage}}
+<div *ngIf="ms.state.ErrorMessage" class="alert alert-danger">
+  {{ms.state.ErrorMessage}}
 </div>
 <app-memo #prealertmemo [type]="'PRE-ALERT-STATUS'" [btnshow]="false" [screentype]="'SINGLE-EDIT'"
   [title]="'Pre-Alert Status'" (callbackevent)="ModifiedRecords($event)"></app-memo>
