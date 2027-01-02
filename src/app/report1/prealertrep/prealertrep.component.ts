@@ -28,24 +28,24 @@ export class PreAlertRepComponent {
     urlid: string;
     modal: any;
 
-    ErrorMessage = "";
-    mode = '';
-    pkid = '';
+    /// ErrorMessage = "";
+    /// mode = '';
+    /// pkid = '';
 
-    page_count = 0;
-    page_current = 0;
-    page_rows = 0;
-    page_rowcount = 0;
+    /// page_count = 0;
+    /// page_current = 0;
+    /// page_rows = 0;
+    /// page_rowcount = 0;
 
     type_date: string = 'SOB';
-    from_date: string = '';
-    to_date: string = '';
+    /// from_date: string = '';
+    /// to_date: string = '';
     branch_name: string;
     branch_code: string;
-    shipper_id: string;
-    consignee_id: string;
-    agent_id: string;
-    carrier_id: string;
+    /// shipper_id: string;
+    /// consignee_id: string;
+    /// agent_id: string;
+    /// carrier_id: string;
     carriertype: string;
     pol_id: string;
     pod_id: string;
@@ -59,17 +59,21 @@ export class PreAlertRepComponent {
     bEmail = false;
     bEdit = false;
     loading = false;
-    currentTab = 'LIST';
+    /// currentTab = 'LIST';
     searchstring = '';
-    showpending: boolean = true;
+    /// showpending: boolean = true;
 
     SearchData = {
         type: '',
         pkid: '',
-        page_count: this.page_count,
-        page_current: this.page_current,
-        page_rows: this.page_rows,
-        page_rowcount: this.page_rowcount,
+        /// page_count: this.page_count,
+        /// page_current: this.page_current,
+        /// page_rows: this.page_rows,
+        /// page_rowcount: this.page_rowcount,
+        page_count: 0,
+        page_current: 0,
+        page_rows: 0,
+        page_rowcount: 0,
         report_folder: '',
         company_code: '',
         branch_code: '',
@@ -87,7 +91,8 @@ export class PreAlertRepComponent {
         pol_id: '',
         pod_id: '',
         allbranch: false,
-        showpending: this.showpending
+        /// showpending: this.showpending
+        showpending: false
     };
 
     sSubject: string = '';
@@ -96,27 +101,27 @@ export class PreAlertRepComponent {
     AttachList: any[] = [];
 
     // Array For Displaying List
-    RecordList: PreAlert[] = [];
+    /// RecordList: PreAlert[] = [];
     //  Single Record for add/edit/view details
     Record: PreAlert = new PreAlert;
 
     BRRECORD: SearchTable = new SearchTable();
-    EXPRECORD: SearchTable = new SearchTable();
-    IMPRECORD: SearchTable = new SearchTable();
-    AGENTRECORD: SearchTable = new SearchTable();
-    CARRIERRECORD: SearchTable = new SearchTable();
+    /// EXPRECORD: SearchTable = new SearchTable();
+    /// IMPRECORD: SearchTable = new SearchTable();
+    /// AGENTRECORD: SearchTable = new SearchTable();
+    /// CARRIERRECORD: SearchTable = new SearchTable();
     POLRECORD: SearchTable = new SearchTable();
     PODRECORD: SearchTable = new SearchTable();
 
     constructor(
         private modalService: NgbModal,
-        private mainService: PreAlertRepService,
+        public ms: PreAlertRepService,
         private route: ActivatedRoute,
         private gs: GlobalService
     ) {
-        this.page_count = 0;
-        this.page_rows = 15;
-        this.page_current = 0;
+        /// this.page_count = 0;
+        /// this.page_rows = 15;
+        /// this.page_current = 0;
         // URL Query Parameter 
         this.sub = this.route.queryParams.subscribe(params => {
             if (params["parameter"] != "") {
@@ -135,6 +140,7 @@ export class PreAlertRepComponent {
         if (!this.InitCompleted) {
             this.InitComponent();
         }
+        this.ms.init(this.menuid, this.type);
 
     }
 
@@ -171,12 +177,12 @@ export class PreAlertRepComponent {
         this.type_date = "SOB";
         this.branch_code = this.gs.globalVariables.branch_code;
         this.branch_name = this.gs.globalVariables.branch_name;
-        this.from_date = this.gs.defaultValues.lastmonthdate;
-        this.to_date = this.gs.defaultValues.today;
-        this.shipper_id = '';
-        this.consignee_id = '';
-        this.agent_id = '';
-        this.carrier_id = '';
+        /// this.from_date = this.gs.defaultValues.lastmonthdate;
+        /// this.to_date = this.gs.defaultValues.today;
+        /// this.shipper_id = '';
+        /// this.consignee_id = '';
+        /// this.agent_id = '';
+        /// this.carrier_id = '';
         this.pol_id = '';
         this.pod_id = '';
     }
@@ -186,6 +192,29 @@ export class PreAlertRepComponent {
         this.sub.unsubscribe();
     }
 
+    ngAfterViewInit() {
+        this.restoreRowPosition();
+    }
+
+    restoreRowPosition(){
+        setTimeout(() => {
+        this.scrollToRowPosition();
+        }, 100);
+    }
+
+    scrollToRowPosition() {
+        const row = document.getElementById('row-' + this.ms.state.selectedRowIndex);
+        if (row) {
+        row.scrollIntoView({
+            behavior: 'auto',
+            block: 'center'
+        });
+        }
+    }
+
+    shipper_where = " CUST_IS_SHIPPER = 'Y' ";
+    consingee_where = " CUST_IS_CONSIGNEE = 'Y' ";
+    agent_where = " CUST_IS_AGENT = 'Y' ";
 
     initLov(caption: string = '') {
 
@@ -196,60 +225,60 @@ export class PreAlertRepComponent {
         this.BRRECORD.id = "";
         this.BRRECORD.code = this.gs.globalVariables.branch_code;
 
-        this.EXPRECORD = new SearchTable();
-        this.EXPRECORD.controlname = "SHIPPER";
-        this.EXPRECORD.displaycolumn = "NAME";
-        this.EXPRECORD.type = "CUSTOMER";
-        this.EXPRECORD.where = " CUST_IS_SHIPPER = 'Y' ";
-        this.EXPRECORD.id = "";
-        this.EXPRECORD.code = "";
-        this.EXPRECORD.name = "";
-        this.EXPRECORD.parentid = "";
+        /// this.EXPRECORD = new SearchTable();
+        /// this.EXPRECORD.controlname = "SHIPPER";
+        /// this.EXPRECORD.displaycolumn = "NAME";
+        /// this.EXPRECORD.type = "CUSTOMER";
+        /// this.EXPRECORD.where = " CUST_IS_SHIPPER = 'Y' ";
+        /// this.EXPRECORD.id = "";
+        /// this.EXPRECORD.code = "";
+        /// this.EXPRECORD.name = "";
+        /// this.EXPRECORD.parentid = "";
 
-        this.IMPRECORD = new SearchTable();
-        this.IMPRECORD.controlname = "CONSIGNEE";
-        this.IMPRECORD.displaycolumn = "NAME";
-        this.IMPRECORD.type = "CUSTOMER";
-        this.IMPRECORD.where = " CUST_IS_CONSIGNEE = 'Y' ";
-        this.IMPRECORD.id = "";
-        this.IMPRECORD.code = "";
-        this.IMPRECORD.name = "";
-        this.IMPRECORD.parentid = "";
-
-
-        this.AGENTRECORD = new SearchTable();
-        this.AGENTRECORD.controlname = "AGENT";
-        this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
-        this.AGENTRECORD.displaycolumn = "NAME";
-        this.AGENTRECORD.type = "CUSTOMER";
-        this.AGENTRECORD.id = "";
-        this.AGENTRECORD.code = "";
-        this.AGENTRECORD.name = "";
-
-        this.CARRIERRECORD = new SearchTable();
-        this.CARRIERRECORD.controlname = "CARRIER";
-        this.CARRIERRECORD.displaycolumn = "NAME";
-        this.CARRIERRECORD.type = this.carriertype;
-        this.CARRIERRECORD.id = "";
-        this.CARRIERRECORD.code = "";
-        this.CARRIERRECORD.name = "";
-
-        this.POLRECORD = new SearchTable();
-        this.POLRECORD.controlname = "POL";
-        this.POLRECORD.displaycolumn = "NAME";
-        this.POLRECORD.type = this.porttype;
-        this.POLRECORD.id = "";
-        this.POLRECORD.code = "";
-        this.POLRECORD.name = "";
+        /// this.IMPRECORD = new SearchTable();
+        /// this.IMPRECORD.controlname = "CONSIGNEE";
+        /// this.IMPRECORD.displaycolumn = "NAME";
+        /// this.IMPRECORD.type = "CUSTOMER";
+        /// this.IMPRECORD.where = " CUST_IS_CONSIGNEE = 'Y' ";
+        /// this.IMPRECORD.id = "";
+        /// this.IMPRECORD.code = "";
+        /// this.IMPRECORD.name = "";
+        /// this.IMPRECORD.parentid = "";
 
 
-        this.PODRECORD = new SearchTable();
-        this.PODRECORD.controlname = "POD";
-        this.PODRECORD.displaycolumn = "NAME";
-        this.PODRECORD.type = this.porttype;
-        this.PODRECORD.id = "";
-        this.PODRECORD.code = "";
-        this.PODRECORD.name = "";
+        /// this.AGENTRECORD = new SearchTable();
+        /// this.AGENTRECORD.controlname = "AGENT";
+        /// this.AGENTRECORD.where = " CUST_IS_AGENT = 'Y' ";
+        /// this.AGENTRECORD.displaycolumn = "NAME";
+        /// this.AGENTRECORD.type = "CUSTOMER";
+        /// this.AGENTRECORD.id = "";
+        /// this.AGENTRECORD.code = "";
+        /// this.AGENTRECORD.name = "";
+
+        /// this.CARRIERRECORD = new SearchTable();
+        /// this.CARRIERRECORD.controlname = "CARRIER";
+        /// this.CARRIERRECORD.displaycolumn = "NAME";
+        /// this.CARRIERRECORD.type = this.carriertype;
+        /// this.CARRIERRECORD.id = "";
+        /// this.CARRIERRECORD.code = "";
+        /// this.CARRIERRECORD.name = "";
+
+        /// this.POLRECORD = new SearchTable();
+        /// this.POLRECORD.controlname = "POL";
+        /// this.POLRECORD.displaycolumn = "NAME";
+        /// this.POLRECORD.type = this.porttype;
+        /// this.POLRECORD.id = "";
+        /// this.POLRECORD.code = "";
+        /// this.POLRECORD.name = "";
+
+
+        /// this.PODRECORD = new SearchTable();
+        /// this.PODRECORD.controlname = "POD";
+        /// this.PODRECORD.displaycolumn = "NAME";
+        /// this.PODRECORD.type = this.porttype;
+        /// this.PODRECORD.id = "";
+        /// this.PODRECORD.code = "";
+        /// this.PODRECORD.name = "";
 
 
     }
@@ -261,22 +290,22 @@ export class PreAlertRepComponent {
             this.branch_name = _Record.name;
         }
         if (_Record.controlname == "SHIPPER") {
-            this.shipper_id = _Record.id;
-            // this.shipper_name = _Record.name;
+            this.ms.state.shipper_id = _Record.id;
+            this.ms.state.shipper_name = _Record.name;
         }
         if (_Record.controlname == "CONSIGNEE") {
-            this.consignee_id = _Record.id;
-            //  this.consignee_name = _Record.name;
+            this.ms.state.consignee_id = _Record.id;
+             this.ms.state.consignee_name = _Record.name;
         }
         if (_Record.controlname == "AGENT") {
-            this.agent_id = _Record.id;
+            this.ms.state.agent_id = _Record.id;
             // this.agent_code = _Record.code;
-            // this.agent_name = _Record.name;
+            this.ms.state.agent_name = _Record.name;
         }
         if (_Record.controlname == "CARRIER") {
-            this.carrier_id = _Record.id;
+            this.ms.state.carrier_id = _Record.id;
             // this.carrier_code = _Record.code;
-            // this.carrier_name = _Record.name;
+            this.ms.state.carrier_name = _Record.name;
         }
         if (_Record.controlname == "POL") {
             this.pol_id = _Record.id;
@@ -296,11 +325,11 @@ export class PreAlertRepComponent {
 
     //function for handling LIST/NEW/EDIT Buttons
     ActionHandler(action: string, id: string) {
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (action == 'LIST') {
-            this.mode = '';
-            this.pkid = '';
-            this.currentTab = 'LIST';
+            this.ms.state.mode = '';
+            this.ms.state.pkid = '';
+            this.ms.state.currentTab = 'LIST';
         }
     }
 
@@ -311,9 +340,9 @@ export class PreAlertRepComponent {
 
         if (this.menu_record.rights_admin)
             this.disableSave = false;
-        if (this.mode == "ADD" && this.menu_record.rights_add)
+        if (this.ms.state.mode == "ADD" && this.menu_record.rights_add)
             this.disableSave = false;
-        if (this.mode == "EDIT" && this.menu_record.rights_edit)
+        if (this.ms.state.mode == "EDIT" && this.menu_record.rights_edit)
             this.disableSave = false;
 
         return this.disableSave;
@@ -322,12 +351,12 @@ export class PreAlertRepComponent {
     // // Query List Data
     List(_type: string) {
 
-        this.ErrorMessage = '';
+        this.ms.state.ErrorMessage = '';
         if (_type == "MAIL") {
 
-            if (!this.showpending) {
-                this.ErrorMessage = "Please Select Show Pending and Continue...";
-                alert(this.ErrorMessage);
+            if (!this.ms.state.showpending) {
+                this.ms.state.ErrorMessage = "Please Select Show Pending and Continue...";
+                alert(this.ms.state.ErrorMessage);
                 return;
             }
 
@@ -346,8 +375,8 @@ export class PreAlertRepComponent {
         //}
 
         this.loading = true;
-        this.pkid = this.gs.getGuid();
-        this.SearchData.pkid = this.pkid;
+        this.ms.state.pkid = this.gs.getGuid();
+        this.SearchData.pkid = this.ms.state.pkid;
         this.SearchData.report_folder = this.gs.globalVariables.report_folder;
         this.SearchData.company_code = this.gs.globalVariables.comp_code;
 
@@ -364,25 +393,27 @@ export class PreAlertRepComponent {
         this.SearchData.searchstring = this.searchstring.toUpperCase();
         this.SearchData.type = _type;
         this.SearchData.type_date = this.type_date;
-        this.SearchData.from_date = this.from_date;
-        this.SearchData.to_date = this.to_date;
+        this.SearchData.from_date = this.ms.state.from_date;
+        this.SearchData.to_date = this.ms.state.to_date;
         this.SearchData.user_name = this.gs.globalVariables.user_name;
-        this.SearchData.shipper_id = this.shipper_id;
-        this.SearchData.consignee_id = this.consignee_id;
-        this.SearchData.agent_id = this.agent_id;
-        this.SearchData.carrier_id = this.carrier_id;
+        this.SearchData.shipper_id = this.ms.state.shipper_id;
+        this.SearchData.consignee_id = this.ms.state.consignee_id;
+        this.SearchData.agent_id = this.ms.state.agent_id;
+        this.SearchData.carrier_id = this.ms.state.carrier_id;
         this.SearchData.pol_id = this.pol_id;
         this.SearchData.pod_id = this.pod_id;
         this.SearchData.allbranch = this.allBranch;
-        this.SearchData.showpending = this.showpending;
+        this.SearchData.showpending = this.ms.state.showpending;
 
-        this.SearchData.page_count = this.page_count;
-        this.SearchData.page_current = this.page_current;
-        this.SearchData.page_rows = this.page_rows;
-        this.SearchData.page_rowcount = this.page_rowcount;
+        this.SearchData.page_count = this.ms.state.page_count;
+        this.SearchData.page_current = this.ms.state.page_current;
+        this.SearchData.page_rows = this.ms.state.page_rows;
+        this.SearchData.page_rowcount = this.ms.state.page_rowcount;
 
-        this.ErrorMessage = '';
-        this.mainService.List(this.SearchData)
+        this.ms.state.selectedRowIndex = 0;
+        this.restoreRowPosition();
+        this.ms.state.ErrorMessage = '';
+        this.ms.List(this.SearchData)
             .subscribe(response => {
                 this.loading = false;
                 if (_type == 'EXCEL')
@@ -395,17 +426,18 @@ export class PreAlertRepComponent {
                     alert(response.mailmsg);
                 }
                 else {
-                    this.RecordList = response.list;
-                    this.page_count = response.page_count;
-                    this.page_current = response.page_current;
-                    this.page_rowcount = response.page_rowcount;
+                    this.ms.state.RecordList = response.list;
+                    this.ms.state.page_count = response.page_count;
+                    this.ms.state.page_current = response.page_current;
+                    this.ms.state.page_rowcount = response.page_rowcount;
                 }
             },
                 error => {
                     this.loading = false;
-                    this.RecordList = null;
-                    this.ErrorMessage = this.gs.getError(error);
-                    alert(this.ErrorMessage);
+                    /// this.RecordList = null;
+                    this.ms.state.RecordList = [];
+                    this.ms.state.ErrorMessage = this.gs.getError(error);
+                    alert(this.ms.state.ErrorMessage);
                 });
     }
 
@@ -449,7 +481,7 @@ export class PreAlertRepComponent {
     }
     ModifiedRecords(params: any) {
         if (params.action == "SAVE-PREALERT") {
-            var REC = this.RecordList.find(rec => rec.mbl_pkid == params.id);
+            var REC = this.ms.state.RecordList.find(rec => rec.mbl_pkid == params.id);
             if (REC != null) {
                 REC.mbl_remarks =
                     params.remark && params.remark.length > 20
@@ -462,8 +494,8 @@ export class PreAlertRepComponent {
     callbackeventremarks(params: any) {
 
         if (params.action == "SAVE") {
-            if (this.RecordList != null) {
-                var REC = this.RecordList.find(rec => rec.mbl_pkid == params.id);
+            if (this.ms.state.RecordList != null) {
+                var REC = this.ms.state.RecordList.find(rec => rec.mbl_pkid == params.id);
                 if (REC != null) {
                     REC.mbl_remarks = params.remarks;
                 }

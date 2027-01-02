@@ -24,3 +24,66 @@ export class PreAlert {
     mbl_ref:string;
     _globalvariables: GlobalVariables;
 }
+
+export interface iPreAlertModel {
+  // filter Values
+  Initialized: boolean;
+  selectedRowIndex: number;
+  mode: string;
+  pkid: string;
+  list_format: string;
+  currentTab: string;
+  RecordList: PreAlert[];
+
+  ErrorMessage: string;
+
+  //Search Values
+  from_date: string;
+  to_date: string;
+  shipper_id: string;
+  shipper_name: string;
+  consignee_id: string;
+  consignee_name: string;
+  agent_id: string;
+  agent_name: string;
+  carrier_id: string;
+  carrier_name: string;
+  searchstring: string;
+  showpending: boolean;
+
+  // Page Values
+  page_count: number;
+  page_current: number;
+  page_rows: number;
+  page_rowcount: number;
+};
+
+export const initialState: iPreAlertModel = {
+  Initialized: false,
+  selectedRowIndex: 0,
+  mode: '',
+  pkid: '',
+  list_format: '',
+  currentTab: 'LIST',
+  RecordList: [],
+  
+  ErrorMessage: '',
+
+  from_date: '',
+  to_date: '',
+  shipper_id: '',
+  shipper_name: '',
+  consignee_id: '',
+  consignee_name: '',
+  agent_id: '',
+  agent_name: '',
+  carrier_id: '',
+  carrier_name: '',
+  searchstring: '',
+  showpending: false,
+
+  page_count: 0,
+  page_current: 0,
+  page_rows: 15,
+  page_rowcount: 0
+}
