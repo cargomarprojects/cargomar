@@ -165,6 +165,7 @@ export class FileUploadComponent {
       this.filesSelected = true;
       fname = e.target.files[i].name;
       fsize = e.target.files[i].size;
+      fname = this.gs.ProperFileName(fname);
       if (fname.indexOf('&') >= 0)
         isValidFile = false;
       if (fname.indexOf('%') >= 0)
@@ -219,6 +220,7 @@ export class FileUploadComponent {
       this.filesSelected = true;
       fname = _files[i].name;
       fsize = _files[i].size;
+      fname = this.gs.ProperFileName(fname);
       if (fname.indexOf('&') >= 0)
         isValidFile = false;
       if (fname.indexOf('%') >= 0)
